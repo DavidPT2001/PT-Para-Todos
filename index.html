@@ -2909,12 +2909,14 @@ const PT_IC={
 const PT_AREAS=[
  {id:'len',nm:'Lengua',pic:'lengua',c:'c-len',col:'l'},
  {id:'mat',nm:'Matemáticas',pic:'mates',c:'c-mat',col:'l'},
- {id:'fe',nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',col:'l',soon:1},
+ {id:'fe',nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',col:'l'},
  {id:'inc',nm:'Inclusión',pic:'inclusion',c:'c-inc',col:'r',soon:1},
  {id:'emo',nm:'Regulación emocional',pic:'emocion',c:'c-emo',col:'r',soon:1},
  {id:'com',nm:'Comunicación',pic:'comunicacion',c:'c-com',col:'r',soon:1}];
 const PT_MODS={
  len:{nm:'Lengua',pic:'lengua',c:'c-len',mods:[{id:'lecto',nm:'Lectoescritura',sub:'Sonidos, letras y palabras',pic:'c3',c:'c-len'},{id:'comp',nm:'Comprensión lectora',sub:'Leer y entender textos',pic:'c1',c:'c-inc',href:'comprension/'}]},
+ fe:{nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',mods:[{id:'c4',nm:'Cuatro en raya',sub:'Planifica y anticipa',pic:'fe',c:'c-fe',href:'cuatro/'}]},
+ rec:{nm:'Recursos',pic:'c0',c:'c-com',free:1,mods:[{id:'ruleta',nm:'Ruleta de la prosodia',sub:'Lee con emoción',pic:'c0',c:'c-emo',href:'prosodia/'}]},
  mat:{nm:'Matemáticas',pic:'mates',c:'c-mat',mods:[{id:'prob',nm:'Resolución de problemas',sub:'Problemas paso a paso',pic:'mates',c:'c-mat',href:'problemas/'}]}};
 let PT_PEND=null,PT_MOD='len';
 const PT_LECTO=['home','apartado','unit','camino','repaso','repint','dondeView','end','play'];
@@ -2939,10 +2941,11 @@ function portada(){
      ${me?'':`<div class="pt-circ">${[0,1,2,3,4].map(i=>`<img src="${PTPIC['c'+i]}" alt="" style="border-color:${ring[i]}">`).join('')}</div>`}
      <div class="pt-logo"><span class="p">P</span><span class="t">T</span></div>
      <h1 class="pt-name"><span class="p">P</span>ara <span class="t">T</span>odos</h1><div class="pt-line"></div>
-     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">¿Qué quieres trabajar hoy?</p><button class="pt-chg" id="pt_chg">Cambiar de explorador</button></div>`
+     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">¿Qué quieres trabajar hoy?</p><button class="pt-chg" id="pt_chg">Cambiar de explorador</button></div>
+     <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button data-soon="Retos">${PT_IC.target}Retos</button></div>`
       :`<p class="pt-sub">Recursos, actividades y seguimiento<br>para la atención a la diversidad</p>
      <button class="pt-go" id="pt_go">${PT_IC.play}Entrar</button>
-     <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button data-soon="Recursos">${PT_IC.layers}Recursos</button><button data-soon="Retos">${PT_IC.target}Retos</button></div>`}
+     <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button data-soon="Retos">${PT_IC.target}Retos</button></div>`}
     </div><div class="pt-col r">${col('r')}</div></div>
    ${typeof nubeOn==='function'&&nubeOn()?`<div class="pt-st nube-st">${nubeTxt()}</div>`:''}
   </div></div>`;
@@ -2950,6 +2953,7 @@ function portada(){
   g('pt_acc').onclick=ptTeacher;g('pt_cfg').onclick=ptTeacher;g('pt_inf').onclick=ptInfo;
   if(g('pt_go'))g('pt_go').onclick=()=>{PT_PEND=null;who()};
   if(g('pt_prog'))g('pt_prog').onclick=ptTeacher;
+  if(g('pt_rec'))g('pt_rec').onclick=()=>ptModulos('rec');
   if(g('pt_chg'))g('pt_chg').onclick=()=>{USER=null;PT_PEND=null;portada()};
   app.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>ptToast(b.dataset.soon+': muy pronto'));
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const a=PT_AREAS.find(x=>x.id===b.dataset.a);
@@ -2968,7 +2972,7 @@ function ptModulos(id){
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const m=A.mods.find(x=>x.id===b.dataset.a);
     if(m.soon)return ptToast(m.nm+': muy pronto');
     if(m.id==='lecto'){PT_FROM='ptmod';home();return}
-    if(m.href&&USER){try{localStorage.setItem('pt_cur',USER.id)}catch(e){}
+    if(m.href&&(USER||A.free)){try{if(USER)localStorage.setItem('pt_cur',USER.id)}catch(e){}
       try{if(typeof nubeOn==='function'&&nubeOn())_saveLocal()}catch(e){}
       location.href=m.href}});
   try{speak(A.nm)}catch(e){}
