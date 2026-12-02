@@ -1646,11 +1646,11 @@ function teacher(){
   VIEW='teacher';if(!TEACH)return who();
   const us=UNITS;
   app.innerHTML=topBar()+`<div class="ghead"><button class="back" id="back">⬅</button><div class="gtitle">🔒 Modo maestro</div></div>
-  <div class="panel"><h3>Alumnos</h3>
-    ${editId?`<p class="note"><b>✏️ Editando a ${esc(DB.users.find(x=>x.id===editId).name)}</b>: cambia el nombre o el personaje y guarda.</p>`:''}
-    <div class="addu"><input id="nm" maxlength="20" placeholder="Nombre o apodo"><div class="avs pjs">${PJS.map(p=>`<button class="avb pjb ${p.id===newAv?'on':''}" data-a="${p.id}" title="${p.nm}"><img src="${PJURL[p.id]}" alt=""><span>${p.nm}</span></button>`).join('')}</div>
+  <div class="panel"><h3>Alumnos</h3>${codHTML()}
+    ${editId?`<p class="note"><b>✏️ Editando a ${esc(DB.users.find(x=>x.id===editId).name)}</b>: cambia el personaje y guarda.</p>`:''}
+    <div class="addu"><p class="note" style="margin:0 0 6px">${editId?"Elige otro personaje y guarda.":"Elige su personaje y pulsa Añadir: la app le dará un código al azar."}</p><input id="nm" type="hidden"><div class="avs pjs">${PJS.map(p=>`<button class="avb pjb ${p.id===newAv?'on':''}" data-a="${p.id}" title="${p.nm}"><img src="${PJURL[p.id]}" alt=""><span>${p.nm}</span></button>`).join('')}</div>
     <div class="tools" style="justify-content:flex-start;margin:0"><button class="next" id="add">${editId?'💾 Guardar cambios':'➕ Añadir alumno'}</button>${editId?'<button class="sbtn" id="cancel">Cancelar</button>':''}</div></div>
-    <p class="note">Usa nombres de pila o apodos. ${nubeOn()?"Se guarda en este dispositivo y en la nube de la clase.":"Todo se guarda solo en este dispositivo (conecta la clase en la nube, más abajo, para compartirlo)."}</p>
+    <p class="note">🔐 La app no guarda nombres: cada alumno tiene un <b>código al azar</b> y su personaje. Apunta qué código es de quién <b>fuera de la app</b>. ${nubeOn()?"El progreso se guarda en este dispositivo y en la hoja de la clase.":"Ahora todo se guarda solo en este dispositivo (conecta la clase en la nube, más abajo, para compartirlo)."}</p>
   </div>
   <div class="panel"><h3>Progreso</h3>${DB.users.length?`<div class="tblw"><table class="ptab"><tr><th></th>${us.map(u=>`<th>${u.G}</th>`).join('')}<th></th></tr>
     ${DB.users.map(u=>`<tr><td class="nmc">${avHTML(u,"xs")} ${esc(u.name)}</td>${us.map(x=>`<td>${STATE_ICO[unitState(u.id,x.id)]}${medals(u.id,x.id)?`<sup class="tmed">${medals(u.id,x.id)}🏅</sup>`:''}</td>`).join('')}<td><button class="mini edit" data-id="${u.id}" title="Cambiar nombre o avatar">✏️</button> <button class="mini del" data-id="${u.id}">${armDel===u.id?'¿Seguro? Toca otra vez':'🗑️'}</button></td></tr>`).join('')}</table></div>
@@ -1671,8 +1671,8 @@ function teacher(){
   bindBar();
   document.getElementById('back').onclick=()=>{TEACH=false;editId=null;who()};
   app.querySelectorAll('.avb').forEach(b=>b.onclick=()=>{newAv=b.dataset.a;const v=document.getElementById('nm').value;teacher();document.getElementById('nm').value=v});
-  document.getElementById('add').onclick=()=>{const n=document.getElementById('nm').value.trim();if(!n)return;
-    if(editId){const u=DB.users.find(x=>x.id===editId);u.name=n;u.pj=newAv;if(USER&&USER.id===u.id)USER=u;editId=null}else DB.users.push({id:'u'+Date.now().toString(36),name:n,pj:newAv});
+  document.getElementById('add').onclick=()=>{const n=editId?DB.users.find(x=>x.id===editId).name:nuevoCodigo();NUEVO_COD=editId?null:n;
+    if(editId){const u=DB.users.find(x=>x.id===editId);u.name=n;u.pj=newAv;if(USER&&USER.id===u.id)USER=u;editId=null}else DB.users.push({id:nuevoId(),name:n,pj:newAv});
     newAv=PJS[0].id;save();teacher()};
   const cc=document.getElementById('cancel');if(cc)cc.onclick=()=>{editId=null;newAv=PJS[0].id;teacher()};
   app.querySelectorAll('.edit').forEach(b=>b.onclick=()=>{const u=DB.users.find(x=>x.id===b.dataset.id);editId=u.id;newAv=u.pj||PJS[0].id;teacher();const i=document.getElementById('nm');i.value=u.name;i.focus();window.scrollTo({top:0,behavior:'smooth'})});
@@ -2093,7 +2093,7 @@ function area(){
   const hot=pl.map(p=>{const q=POS[p.id],tag=p.href?'a':'button',attrs=p.href?`href="${p.href}" target="_blank" rel="noopener"`:'';
     return `<${tag} class="qx-hot ${p.c}" id="ar-${p.id}" ${attrs} style="left:${pct(q.x-pw/2,W)};top:${pct(q.y-ph*.92,H)};width:${pct(pw,W)};height:${pct(ph,H)}" aria-label="${p.nm}"><span class="qx-sign"><b class="txt">${p.nm}</b><span>${p.st}</span></span></${tag}>`}).join('');
   const crit=(S.slots[0]?critter('rabbit',S.slots[0].x,S.slots[0].y,W,H,'Conejo'):'')+(S.seaSlots[0]?critter('boat',S.seaSlots[0].x,S.seaSlots[0].y,W,H,'Barco'):'')+`<span class="qx-gulls" aria-hidden="true">${CRIT.gull}${CRIT.gull}</span>`;
-  app.innerHTML=topBar()+`<div class="qx-world" style="aspect-ratio:${W}/${H}">${scene}${crit}${hot}${pjHTML(me.x,me.y,W,H,'wave',`<b class="txt">¡Hola, ${esc(USER.name)}!</b> <span class="txt">¿Qué vamos a aprender hoy?</span>`)}</div>`;
+  app.innerHTML=topBar()+`<div class="qx-world" style="aspect-ratio:${W}/${H}">${scene}${crit}${hot}${pjHTML(me.x,me.y,W,H,'wave',`<b class="txt">¡Hola, ${esc(pjName(USER.pj)||USER.name)}!</b> <span class="txt">¿Qué vamos a aprender hoy?</span>`)}</div>`;
   bindBar();bindCritters();
   const len=document.getElementById('ar-len');len.onclick=()=>pjGo(POS.len.x-pw*.42,POS.len.y+6,W,H,home,len);
   document.getElementById('ar-mat').addEventListener('click',()=>{pjAct('celebrate');pjSay('<span class="txt">¡A por los números!</span>',2500)});
@@ -2135,7 +2135,7 @@ function home(){
     return `<${tag} class="qx-hot ${p.soon?'soon':''} ${p.id==='cam'?'big':''}" id="pl-${p.id}" ${attrs} style="left:${pct(q.x-p.w/2,W)};top:${pct(q.y-p.h*.92,H)};width:${pct(p.w,W)};height:${pct(p.h,H)}" aria-label="${p.nm}">
       <span class="qx-sign ${p.soon?'soon':''}"><b class="txt">${p.nm}</b><span>${p.st}</span></span></${tag}>`}).join('');
   const hello=fresh?`<b class="txt">¡Nueva letra: ${fresh.G}! ⭐</b> <span class="txt">Tu isla está creciendo.</span>`
-    :`<b class="txt">¡Hola, ${esc(USER.name)}!</b> <span class="txt">${nu?`Hoy seguimos con la letra <span class="qx-key">${nu.G}</span>`:'¡Tienes todas las letras!'}</span>`;
+    :`<b class="txt">¡Hola, ${esc(pjName(USER.pj)||USER.name)}!</b> <span class="txt">${nu?`Hoy seguimos con la letra <span class="qx-key">${nu.G}</span>`:'¡Tienes todas las letras!'}</span>`;
   app.innerHTML=topBar()+`<div class="ghead"><button class="back" id="back">⬅</button><div class="gtitle txt">📚 Lengua Castellana</div></div><div class="qx-world" style="aspect-ratio:${W}/${H}">${scene}${crit}${hot}${pjHTML(me.x,me.y,W,H,fresh?'celebrate':'wave',hello)}</div>
   <button class="qx-plank" id="cam2"><span class="qx-pk-t"><svg viewBox="0 0 48 48" class="qx-compass" aria-hidden="true">${LOGO_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><b class="txt">Mi camino de letras</b></span>${coins(USER.id)}<span class="qx-go">➜</span><span class="qx-grow">🌱 Tu isla crece con cada letra que consigues</span></button>`;
   bindBar();bindCritters();setTimeout(()=>{if(VIEW==='home'&&!BUSY)pjSay('')},fresh?7000:6000);
@@ -2402,7 +2402,7 @@ function home(){
   VIEW='home';mountDefs();mountHB();BUSY=false;
   const okU=UNITS.filter(u=>unitState(USER.id,u.id)==='ok'),done=okU.length,nu=nextUnit(USER.id);
   const vis=VIS[USER.id],fresh=vis&&done>vis.n?okU[okU.length-1]:null;VIS[USER.id]={n:done};saveVis();
-  const hello=`<b class="txt">¡Hola, ${esc(USER.name)}!</b><span class="txt">${fresh?`¡Conseguida: ${fresh.S}! ⭐`:nu?`Hoy toca: <span class="qx-key">${nu.S}</span>`:'¡Tienes todas las letras! 🏆'}</span>`;
+  const hello=`<b class="txt">¡Hola, ${esc(pjName(USER.pj)||USER.name)}!</b><span class="txt">${fresh?`¡Conseguida: ${fresh.S}! ⭐`:nu?`Hoy toca: <span class="qx-key">${nu.S}</span>`:'¡Tienes todas las letras! 🏆'}</span>`;
   const dots=`<span class="hb-pb"><i style="width:${Math.round(done/UNITS.length*100)}%"></i></span>${ETAPAS.map(e=>{const us=UNITS.filter(u=>u.et===e.n),ok=us.every(u=>unitState(USER.id,u.id)==='ok');return `<i class="hb-d ${ok?'ok':us.some(u=>unitState(USER.id,u.id)!=='pend')?'cur':'pend'}" title="Etapa ${e.n}"></i>`}).join('')}`;
   const tile=u=>{const s=unitState(USER.id,u.id);return `<span class="hb-t ${s} ${nu&&nu.id===u.id?'cur':''}"><span class="txt ${u.S.length>2?'lsm':''}">${u.S}</span>${s==='ok'?'<i class="lx-tok">✔</i>':''}</span>`};
   const narrow=appW()<700;
@@ -2710,14 +2710,31 @@ if(NUBE_URL_DEF.startsWith('https://'))NUBE.url=NUBE_URL_DEF;
 const saveNube=()=>{try{localStorage.setItem('lecto_nube',JSON.stringify(NUBE))}catch(e){}};
 const nubeOn=()=>!!(NUBE.url&&NUBE.clase&&NUBE.pin);
 let NUBE_ST={e:'off',t:0},NUBE_T=null,NUBE_BUSY=false,NUBE_AGAIN=false,NUBE_LAST=0;
-const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).'};
+const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).',bloqueo:'Demasiados intentos fallidos. Espera 15 minutos.',pin_corto:'El PIN de la clase debe tener al menos 6 cifras.'};
+/* ---- Alumnos identificados solo con códigos aleatorios ---- */
+const ALFA='ACDEFHJKMNPRTUVWXY3479';
+const esCodigo=s=>new RegExp('^['+ALFA+']{4}$').test(String(s||''));
+function azar(alfa,n){const a=new Uint32Array(n*2);let s='';while(s.length<n){crypto.getRandomValues(a);for(const v of a){if(s.length<n&&v<Math.floor(4294967296/alfa.length)*alfa.length)s+=alfa[v%alfa.length]}}return s}
+function nuevoCodigo(){let c;do{c=azar(ALFA,4)}while(DB.users.some(u=>u.name===c));return c}
+function nuevoId(){let c;do{c='u'+azar('abcdefghijkmnpqrstuvwxyz23456789',12)}while(DB.users.some(u=>u.id===c)||DB.prog[c]);return c}
+let NUEVO_COD=null;
+function migraNombres(){let n=0;
+  for(const u of DB.users){if(esCodigo(u.name))continue;
+    const antes=u.name,cod=nuevoCodigo(),old=u.id,nid=nuevoId();
+    u.name=cod;u.id=nid;u.m=Date.now();
+    if(DB.prog[old]){DB.prog[nid]=DB.prog[old];delete DB.prog[old]}
+    try{if(VIS[old]){VIS[nid]=VIS[old];delete VIS[old];saveVis()}}catch(e){}
+    if(USER&&USER.id===old)USER=u;
+    (DB.migra||(DB.migra=[])).push({antes:String(antes).slice(0,30),cod});n++}
+  return n}
 const _saveLocal=save;
 const nubeSig=u=>(u.name||'')+'|'+(u.pj||'');
+if(migraNombres())_saveLocal();
 let NUBE_SIG={};DB.users.forEach(u=>NUBE_SIG[u.id]=nubeSig(u));
 function nubeMarca(){const now=Date.now();
   for(const u of DB.users){const s=nubeSig(u);if(NUBE_SIG[u.id]!==s){u.m=now;NUBE_SIG[u.id]=s}}
   for(const id in NUBE_SIG)if(!DB.users.some(u=>u.id===id))delete NUBE_SIG[id]}
-save=function(){nubeMarca();_saveLocal();if(nubeOn())nubeSoon()};
+save=function(){migraNombres();nubeMarca();_saveLocal();if(nubeOn())nubeSoon()};
 function nubeBorrar(id){(DB.nubeDel||(DB.nubeDel=[])).push(id)}
 async function nubeCall(body,cfg){cfg=cfg||NUBE;
   const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{clase:cfg.clase,pin:cfg.pin}))});
@@ -2725,9 +2742,6 @@ async function nubeCall(body,cfg){cfg=cfg||NUBE;
 function nubeAplica(j){const norm=s=>String(s||'').trim().toLowerCase();
   const del=new Set(j.borrados||[]);
   if(del.size){DB.users=DB.users.filter(u=>!del.has(u.id));for(const id of del)delete DB.prog[id]}
-  for(const su of j.users){if(DB.users.some(u=>u.id===su.id))continue;
-    const lu=DB.users.find(u=>norm(u.name)===norm(su.name));
-    if(lu){const old=lu.id;lu.id=su.id;if(DB.prog[old]){DB.prog[su.id]=DB.prog[old];delete DB.prog[old]}}}
   const antes=DB.users.length;mergeDB(j);
   for(const su of j.users){const lu=DB.users.find(u=>u.id===su.id);if(lu&&(su.m||0)>=(lu.m||0)){lu.name=su.name;lu.pj=su.pj||lu.pj;lu.m=su.m}}
   if(USER&&!DB.users.includes(USER))USER=DB.users.find(u=>u.id===USER.id)||USER;
@@ -2751,6 +2765,10 @@ const nubeHora=t=>t?new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minut
 function nubeTxt(){if(!nubeOn())return '';const s=NUBE_ST;
   return s.e==='sync'?'☁️ Guardando…':s.e==='ok'?`☁️ Clase ${esc(NUBE.clase)} · al día (${nubeHora(s.t)})`:s.e==='offline'?'☁️ Sin conexión: se guarda aquí y se subirá luego':s.e==='err'?'⚠️ '+esc(s.msg||'Error en la nube'):`☁️ Clase ${esc(NUBE.clase)}`}
 function nubePinta(){document.querySelectorAll('.nube-st').forEach(el=>el.innerHTML=nubeTxt())}
+function codHTML(){let h='';
+  if(NUEVO_COD)h+=`<div class="syncbox" style="margin:0 0 10px"><b>Alumno nuevo: código <span style="font-size:1.4em;letter-spacing:.12em">${NUEVO_COD}</span></b><br>Anótalo junto a su nombre <b>fuera de la app</b> (en papel o en tu cuaderno). La app no guarda nombres.</div>`;
+  if(DB.migra&&DB.migra.length)h+=`<div class="syncbox" style="margin:0 0 10px;border-color:#e0a030;background:#fff8e8"><b>🔐 Los nombres se han cambiado por códigos.</b> Anota esta lista fuera de la app; al pulsar el botón se borrará para siempre:<ul style="margin:6px 0">${DB.migra.map(x=>`<li>${esc(x.antes)} → <b style="letter-spacing:.1em">${x.cod}</b></li>`).join('')}</ul><button class="sbtn" id="mig_ok">✅ Ya los he anotado</button></div>`;
+  return h}
 function nubeHTML(){
   const urlF=NUBE_URL_DEF.startsWith('https://')?'':`<label class="row2">Dirección de la hoja: <input id="nb_url" style="flex:1;min-width:220px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(NUBE.url||'')}"></label>`;
   return `<h3 style="margin:14px 0 4px">☁️ Clase en la nube</h3>
@@ -2762,6 +2780,7 @@ function nubeHTML(){
     <p class="note nube-msg" style="margin:6px 0 0"></p>`}`}
 function nubeBind(){
   const g=id=>document.getElementById(id);
+  if(g('mig_ok'))g('mig_ok').onclick=()=>{delete DB.migra;_saveLocal();teacher()};
   if(g('nb_now'))g('nb_now').onclick=()=>nubeSync(true);
   if(g('nb_off'))g('nb_off').onclick=()=>{NUBE.clase='';NUBE.pin='';saveNube();NUBE_ST={e:'off',t:0};teacher()};
   if(g('nb_go'))g('nb_go').onclick=async()=>{
