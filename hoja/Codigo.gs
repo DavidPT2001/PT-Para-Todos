@@ -34,7 +34,7 @@ function respuesta_(alumnos,borr){const prog={};alumnos.forEach(a=>prog[a.id]=a.
 
 /* ===== Conexión con la hoja ===== */
 const H_CLASES='Clases',H_ALUMNOS='Alumnos',H_BORRADOS='Borrados';
-const APP_URL='https://davidpt2001.github.io/pt-para-todos/';
+const APP_URL='https://davidpt2001.github.io/PT-Para-Todos/';
 const MAX_FALLOS=5,BLOQUEO_SEG=900;
 function onOpen(){SpreadsheetApp.getUi().createMenu('Lectoescritura').addItem('Crear clase nueva','crearClase').addToUi()}
 function preparar(){
