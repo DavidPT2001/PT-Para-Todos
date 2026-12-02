@@ -2704,10 +2704,15 @@ try{speechSynthesis.getVoices()}catch(e){}
 applySet();who();
 
 /* ============ NUBE: progreso compartido en una hoja de Google ============ */
-const NUBE_URL_DEF='';
+const NUBE_URL_DEF='https://script.google.com/macros/s/AKfycbytrtMfSuwqoEelVIHLAvrrLguGOizyamJS1o6ggbhVro2m3dqvwIJLlwWbuGDcD1AT9g/exec';
 let NUBE=(()=>{try{return JSON.parse(localStorage.getItem('lecto_nube')||'null')}catch(e){return null}})()||{url:'',clase:'',pin:''};
 if(NUBE_URL_DEF.startsWith('https://'))NUBE.url=NUBE_URL_DEF;
 const saveNube=()=>{try{localStorage.setItem('lecto_nube',JSON.stringify(NUBE))}catch(e){}};
+/* Enlace de clase: …/lectoescritura/#clase=XXXX-XXXX&pin=123456 (se abre una vez por dispositivo) */
+(()=>{try{const h=new URLSearchParams(location.hash.slice(1));const c=h.get('clase'),p=h.get('pin');
+  if(c&&p){history.replaceState(null,'',location.pathname+location.search);
+    if(NUBE_URL_DEF.startsWith('https://')){NUBE.url=NUBE_URL_DEF;NUBE.clase=c.trim().toUpperCase();NUBE.pin=p.trim();saveNube()}}}catch(e){}})();
+
 const nubeOn=()=>!!(NUBE.url&&NUBE.clase&&NUBE.pin);
 let NUBE_ST={e:'off',t:0},NUBE_T=null,NUBE_BUSY=false,NUBE_AGAIN=false,NUBE_LAST=0;
 const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).',bloqueo:'Demasiados intentos fallidos. Espera 15 minutos.',pin_corto:'El PIN de la clase debe tener al menos 6 cifras.'};

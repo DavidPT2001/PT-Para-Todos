@@ -34,6 +34,7 @@ function respuesta_(alumnos,borr){const prog={};alumnos.forEach(a=>prog[a.id]=a.
 
 /* ===== Conexión con la hoja ===== */
 const H_CLASES='Clases',H_ALUMNOS='Alumnos',H_BORRADOS='Borrados';
+const APP_URL='https://davidpt2001.github.io/lectoescritura/';
 const MAX_FALLOS=5,BLOQUEO_SEG=900;
 function onOpen(){SpreadsheetApp.getUi().createMenu('Lectoescritura').addItem('Crear clase nueva','crearClase').addToUi()}
 function preparar(){
@@ -53,8 +54,10 @@ function crearClase(){
   const usados=new Set(h.getDataRange().getDisplayValues().map(x=>x[0]));
   let cod;do{cod=azar_('ACDEFHJKMNPRTUVWXY3479',4)+'-'+azar_('ACDEFHJKMNPRTUVWXY3479',4)}while(usados.has(cod));
   const pin=azar_('0123456789',6).replace(/^0/,'7');
-  h.appendRow([cod,pin,r.getResponseText()]);
-  ui.alert('Clase creada','Código de clase: '+cod+'\nPIN: '+pin+'\n\nDáselos solo al docente de esta clase. Los verás siempre en la pestaña «Clases».',ui.ButtonSet.OK);
+  if(!h.getRange('D1').getValue())h.getRange('D1').setValue('Enlace de la clase').setFontWeight('bold');
+  const enlace=APP_URL+'#clase='+cod+'&pin='+pin;
+  h.appendRow([cod,pin,r.getResponseText(),enlace]);
+  ui.alert('Clase creada','Código de clase: '+cod+'\nPIN: '+pin+'\n\nEnlace para el docente (lo abre una vez en cada dispositivo):\n'+enlace+'\n\nEstá también en la pestaña «Clases». Pásalo solo a ese docente, por un medio privado.',ui.ButtonSet.OK);
 }
 function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
 function doGet(){return out_({ok:true})}
