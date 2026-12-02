@@ -1650,7 +1650,7 @@ function teacher(){
     ${editId?`<p class="note"><b>✏️ Editando a ${esc(DB.users.find(x=>x.id===editId).name)}</b>: cambia el nombre o el personaje y guarda.</p>`:''}
     <div class="addu"><input id="nm" maxlength="20" placeholder="Nombre o apodo"><div class="avs pjs">${PJS.map(p=>`<button class="avb pjb ${p.id===newAv?'on':''}" data-a="${p.id}" title="${p.nm}"><img src="${PJURL[p.id]}" alt=""><span>${p.nm}</span></button>`).join('')}</div>
     <div class="tools" style="justify-content:flex-start;margin:0"><button class="next" id="add">${editId?'💾 Guardar cambios':'➕ Añadir alumno'}</button>${editId?'<button class="sbtn" id="cancel">Cancelar</button>':''}</div></div>
-    <p class="note">Usa nombres de pila o apodos. Todo se guarda solo en este dispositivo.</p>
+    <p class="note">Usa nombres de pila o apodos. ${nubeOn()?"Se guarda en este dispositivo y en la nube de la clase.":"Todo se guarda solo en este dispositivo (conecta la clase en la nube, más abajo, para compartirlo)."}</p>
   </div>
   <div class="panel"><h3>Progreso</h3>${DB.users.length?`<div class="tblw"><table class="ptab"><tr><th></th>${us.map(u=>`<th>${u.G}</th>`).join('')}<th></th></tr>
     ${DB.users.map(u=>`<tr><td class="nmc">${avHTML(u,"xs")} ${esc(u.name)}</td>${us.map(x=>`<td>${STATE_ICO[unitState(u.id,x.id)]}${medals(u.id,x.id)?`<sup class="tmed">${medals(u.id,x.id)}🏅</sup>`:''}</td>`).join('')}<td><button class="mini edit" data-id="${u.id}" title="Cambiar nombre o avatar">✏️</button> <button class="mini del" data-id="${u.id}">${armDel===u.id?'¿Seguro? Toca otra vez':'🗑️'}</button></td></tr>`).join('')}</table></div>
@@ -1661,7 +1661,7 @@ function teacher(){
   <div class="panel"><h3>Ajustes</h3>
     <label class="row2">Para superar una letra hace falta: <select id="umb">${[60,70,80,90,100].map(v=>`<option ${v===DB.cfg.umbral?'selected':''}>${v}</option>`).join('')}</select> % de aciertos a la primera en cada paso</label>
     <label class="row2">Nuevo PIN: <input id="np" inputmode="numeric" maxlength="6" placeholder="4 a 6 números"> <button class="sbtn" id="spin">Cambiar PIN</button></label>
-    <h3 style="margin:14px 0 4px">🔄 Pasar el progreso entre dispositivos</h3><p class="note" style="margin:0 0 8px">Al terminar la sesión, pulsa <b>Enviar progreso</b> y guarda el archivo (correo, Drive…). En el otro dispositivo, pulsa <b>Recibir y fusionar</b>: se suma lo de los dos sin borrar nada (se queda con el mejor resultado de cada letra y con más medallas). Los alumnos con el mismo nombre se juntan.</p>
+    ${nubeHTML()}<h3 style="margin:14px 0 4px">🔄 Pasar el progreso entre dispositivos</h3><p class="note" style="margin:0 0 8px">Al terminar la sesión, pulsa <b>Enviar progreso</b> y guarda el archivo (correo, Drive…). En el otro dispositivo, pulsa <b>Recibir y fusionar</b>: se suma lo de los dos sin borrar nada (se queda con el mejor resultado de cada letra y con más medallas). Los alumnos con el mismo nombre se juntan.</p>
     <div class="row2"><button class="sbtn" id="sendp">📤 Enviar progreso</button> <label class="sbtn">📥 Recibir y fusionar<input type="file" id="mg" accept=".json,application/json" hidden></label></div>
     <div class="row2"><button class="sbtn" id="codep">📋 Copiar código de progreso</button> <button class="sbtn" id="pastep">📝 Pegar código y fusionar</button></div>
     <div id="syncbox" class="syncbox" hidden></div>
@@ -1676,7 +1676,7 @@ function teacher(){
     newAv=PJS[0].id;save();teacher()};
   const cc=document.getElementById('cancel');if(cc)cc.onclick=()=>{editId=null;newAv=PJS[0].id;teacher()};
   app.querySelectorAll('.edit').forEach(b=>b.onclick=()=>{const u=DB.users.find(x=>x.id===b.dataset.id);editId=u.id;newAv=u.pj||PJS[0].id;teacher();const i=document.getElementById('nm');i.value=u.name;i.focus();window.scrollTo({top:0,behavior:'smooth'})});
-  app.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(armDel===id){DB.users=DB.users.filter(u=>u.id!==id);delete DB.prog[id];armDel=null;save()}else armDel=id;teacher()});
+  app.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(armDel===id){DB.users=DB.users.filter(u=>u.id!==id);delete DB.prog[id];nubeBorrar(id);armDel=null;save()}else armDel=id;teacher()});
   app.querySelectorAll('.pl').forEach(b=>b.onclick=()=>playPh(b.dataset.p));
   app.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{delete AUD[b.dataset.p];saveAud();teacher()});
   app.querySelectorAll('.up input').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>400000){document.getElementById('tmsg').textContent='Ese audio es muy largo: graba solo el sonido (1-2 segundos).';return}
@@ -2702,6 +2702,86 @@ async function downloadFicha(btn,sol){
 
 try{speechSynthesis.getVoices()}catch(e){}
 applySet();who();
+
+/* ============ NUBE: progreso compartido en una hoja de Google ============ */
+const NUBE_URL_DEF='';
+let NUBE=(()=>{try{return JSON.parse(localStorage.getItem('lecto_nube')||'null')}catch(e){return null}})()||{url:'',clase:'',pin:''};
+if(NUBE_URL_DEF.startsWith('https://'))NUBE.url=NUBE_URL_DEF;
+const saveNube=()=>{try{localStorage.setItem('lecto_nube',JSON.stringify(NUBE))}catch(e){}};
+const nubeOn=()=>!!(NUBE.url&&NUBE.clase&&NUBE.pin);
+let NUBE_ST={e:'off',t:0},NUBE_T=null,NUBE_BUSY=false,NUBE_AGAIN=false,NUBE_LAST=0;
+const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).'};
+const _saveLocal=save;
+const nubeSig=u=>(u.name||'')+'|'+(u.pj||'');
+let NUBE_SIG={};DB.users.forEach(u=>NUBE_SIG[u.id]=nubeSig(u));
+function nubeMarca(){const now=Date.now();
+  for(const u of DB.users){const s=nubeSig(u);if(NUBE_SIG[u.id]!==s){u.m=now;NUBE_SIG[u.id]=s}}
+  for(const id in NUBE_SIG)if(!DB.users.some(u=>u.id===id))delete NUBE_SIG[id]}
+save=function(){nubeMarca();_saveLocal();if(nubeOn())nubeSoon()};
+function nubeBorrar(id){(DB.nubeDel||(DB.nubeDel=[])).push(id)}
+async function nubeCall(body,cfg){cfg=cfg||NUBE;
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{clase:cfg.clase,pin:cfg.pin}))});
+  const j=await r.json();if(!j.ok){const e=new Error(NUBE_ERR[j.error]||('Error: '+j.error));e.srv=true;throw e}return j}
+function nubeAplica(j){const norm=s=>String(s||'').trim().toLowerCase();
+  const del=new Set(j.borrados||[]);
+  if(del.size){DB.users=DB.users.filter(u=>!del.has(u.id));for(const id of del)delete DB.prog[id]}
+  for(const su of j.users){if(DB.users.some(u=>u.id===su.id))continue;
+    const lu=DB.users.find(u=>norm(u.name)===norm(su.name));
+    if(lu){const old=lu.id;lu.id=su.id;if(DB.prog[old]){DB.prog[su.id]=DB.prog[old];delete DB.prog[old]}}}
+  const antes=DB.users.length;mergeDB(j);
+  for(const su of j.users){const lu=DB.users.find(u=>u.id===su.id);if(lu&&(su.m||0)>=(lu.m||0)){lu.name=su.name;lu.pj=su.pj||lu.pj;lu.m=su.m}}
+  if(USER&&!DB.users.includes(USER))USER=DB.users.find(u=>u.id===USER.id)||USER;
+  DB.users.forEach(u=>NUBE_SIG[u.id]=nubeSig(u));
+  return DB.users.length!==antes||del.size>0}
+async function nubeSync(force){
+  if(!nubeOn())return;
+  if(NUBE_BUSY){NUBE_AGAIN=true;return}
+  NUBE_BUSY=true;NUBE_LAST=Date.now();NUBE_ST={e:'sync',t:NUBE_ST.t};nubePinta();
+  try{
+    const dels=(DB.nubeDel||[]).slice();
+    const j=await nubeCall({accion:'sync',users:DB.users.map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog:DB.prog,borrar:dels});
+    DB.nubeDel=(DB.nubeDel||[]).filter(id=>!dels.includes(id));
+    const changed=nubeAplica(j);_saveLocal();
+    NUBE_ST={e:'ok',t:Date.now()};
+    if(changed&&VIEW==='who')who();
+  }catch(e){NUBE_ST={e:e.srv?'err':'offline',t:NUBE_ST.t,msg:e.message};clearTimeout(NUBE_T);NUBE_T=setTimeout(nubeSync,60000)}
+  finally{NUBE_BUSY=false;nubePinta();if(NUBE_AGAIN){NUBE_AGAIN=false;nubeSoon()}}}
+function nubeSoon(){clearTimeout(NUBE_T);NUBE_T=setTimeout(nubeSync,2000)}
+const nubeHora=t=>t?new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
+function nubeTxt(){if(!nubeOn())return '';const s=NUBE_ST;
+  return s.e==='sync'?'☁️ Guardando…':s.e==='ok'?`☁️ Clase ${esc(NUBE.clase)} · al día (${nubeHora(s.t)})`:s.e==='offline'?'☁️ Sin conexión: se guarda aquí y se subirá luego':s.e==='err'?'⚠️ '+esc(s.msg||'Error en la nube'):`☁️ Clase ${esc(NUBE.clase)}`}
+function nubePinta(){document.querySelectorAll('.nube-st').forEach(el=>el.innerHTML=nubeTxt())}
+function nubeHTML(){
+  const urlF=NUBE_URL_DEF.startsWith('https://')?'':`<label class="row2">Dirección de la hoja: <input id="nb_url" style="flex:1;min-width:220px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(NUBE.url||'')}"></label>`;
+  return `<h3 style="margin:14px 0 4px">☁️ Clase en la nube</h3>
+  ${nubeOn()?`<p class="note" style="margin:0 0 8px">Este dispositivo guarda el progreso en la clase <b>${esc(NUBE.clase)}</b>. Todo se sincroniza solo: al terminar cada actividad y al elegir alumno.</p>
+    <p class="note nube-st" style="margin:0 0 8px">${nubeTxt()}</p>
+    <div class="row2"><button class="sbtn" id="nb_now">🔄 Sincronizar ahora</button> <button class="sbtn" id="nb_off">Desconectar este dispositivo</button></div>`
+  :`<p class="note" style="margin:0 0 8px">Escribe el código de tu clase y su PIN para que el progreso se comparta entre todos los dispositivos. Los alumnos que ya haya en este dispositivo se suman a esa clase.</p>
+    ${urlF}<div class="row2"><input id="nb_cl" maxlength="20" placeholder="Código de clase" style="text-transform:uppercase"> <input id="nb_pin" maxlength="12" inputmode="numeric" placeholder="PIN de la clase"> <button class="next" id="nb_go">Conectar</button></div>
+    <p class="note nube-msg" style="margin:6px 0 0"></p>`}`}
+function nubeBind(){
+  const g=id=>document.getElementById(id);
+  if(g('nb_now'))g('nb_now').onclick=()=>nubeSync(true);
+  if(g('nb_off'))g('nb_off').onclick=()=>{NUBE.clase='';NUBE.pin='';saveNube();NUBE_ST={e:'off',t:0};teacher()};
+  if(g('nb_go'))g('nb_go').onclick=async()=>{
+    const m=document.querySelector('.nube-msg'),cfg={url:(g('nb_url')?g('nb_url').value.trim():NUBE.url),clase:g('nb_cl').value.trim().toUpperCase(),pin:g('nb_pin').value.trim()};
+    if(!cfg.url.startsWith('https://'))return m.textContent='Falta la dirección de la hoja.';
+    if(!cfg.clase||!cfg.pin)return m.textContent='Escribe el código de clase y el PIN.';
+    m.textContent='Conectando…';
+    try{await nubeCall({accion:'probar'},cfg);NUBE=cfg;saveNube();await nubeSync(true);teacher()}
+    catch(e){m.textContent=e.srv?e.message:'No se ha podido conectar. Revisa internet y la dirección de la hoja.'}};
+}
+const _teacherN=teacher;teacher=function(){const r=_teacherN.apply(this,arguments);if(VIEW==='teacher')nubeBind();return r};
+const _whoN=who;who=function(){const r=_whoN.apply(this,arguments);
+  if(nubeOn()){const p=document.createElement('p');p.className='note nube-st';p.style.cssText='text-align:center;margin:10px 0 0;opacity:.8';p.innerHTML=nubeTxt();app.appendChild(p);
+    if(Date.now()-NUBE_LAST>15000)nubeSync()}
+  return r};
+window.addEventListener('online',()=>nubeSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-NUBE_LAST>30000)nubeSync()});
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-NUBE_LAST>180000)nubeSync()},60000);
+if(nubeOn())setTimeout(()=>nubeSync(),800);
+
 </script>
 </body>
 </html>
