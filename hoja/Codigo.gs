@@ -3,7 +3,7 @@
    2) Ejecuta una vez la función «preparar».
    3) Implementar → Nueva implementación → Aplicación web (Ejecutar como: yo · Acceso: cualquier usuario).
    4) Recarga la hoja y usa el menú «Lectoescritura → Crear clase nueva» para cada docente.
-   En la hoja NO hay nombres: cada alumno es un código aleatorio de 4 caracteres. */
+   Los alumnos se guardan con un seudónimo (nunca su nombre real). */
 /* ===== Núcleo de la sincronización (lo usa la hoja de Google) ===== */
 function mergeUnit_(a,b){const o=Object.assign({},a);let ch=false;
   for(const k in b){const v=b[k];
@@ -21,7 +21,7 @@ function syncCore_(alumnos,borr,req){
   alumnos=alumnos.filter(a=>!borr.has(a.id));
   for(const u of (req.users||[])){
     if(!u||!u.id||borr.has(u.id))continue;
-    if(!esCodigo_(u.name))continue;
+    if(!String(u.name||'').trim())continue;
     let a=alumnos.find(x=>x.id===u.id);
     if(!a){a={id:u.id,name:String(u.name||'').slice(0,40),pj:u.pj||'',m:u.m||0,prog:{}};alumnos.push(a);nuevos.push(a)}
     else if((u.m||0)>(a.m||0)){a.name=String(u.name||'').slice(0,40);a.pj=u.pj||a.pj;a.m=u.m;cambiados.add(a)}
@@ -41,7 +41,7 @@ function preparar(){
   const ss=SpreadsheetApp.getActive();
   const mk=(n,cab)=>{let h=ss.getSheetByName(n);if(!h){h=ss.insertSheet(n);h.appendRow(cab);h.setFrozenRows(1);h.getRange(1,1,1,cab.length).setFontWeight('bold')}return h};
   mk(H_CLASES,['Clase','PIN','Docente']).getRange('A:B').setNumberFormat('@');
-  mk(H_ALUMNOS,['Clase','Id','Código','Personaje','Progreso','Modificado','Actualizado']);
+  mk(H_ALUMNOS,['Clase','Id','Seudónimo','Personaje','Progreso','Modificado','Actualizado']);
   mk(H_BORRADOS,['Clase','Id','Fecha']);
   const h1=ss.getSheets()[0];if(/^(Hoja|Sheet) ?1$/.test(h1.getName())&&h1.getLastRow()===0)ss.deleteSheet(h1);
 }
