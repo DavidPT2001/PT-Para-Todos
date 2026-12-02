@@ -1,4 +1,4 @@
-/* Lectoescritura · programa de la hoja de progreso (privada)
+/* PT Para Todos · programa de la hoja de progreso (privada)
    1) Pega TODO este código en Extensiones → Apps Script (sustituyendo lo que haya) y guarda.
    2) Ejecuta una vez la función «preparar».
    3) Implementar → Nueva implementación → Aplicación web (Ejecutar como: yo · Acceso: cualquier usuario).
@@ -34,7 +34,7 @@ function respuesta_(alumnos,borr){const prog={};alumnos.forEach(a=>prog[a.id]=a.
 
 /* ===== Conexión con la hoja ===== */
 const H_CLASES='Clases',H_ALUMNOS='Alumnos',H_BORRADOS='Borrados';
-const APP_URL='https://davidpt2001.github.io/lectoescritura/';
+const APP_URL='https://davidpt2001.github.io/pt-para-todos/';
 const MAX_FALLOS=5,BLOQUEO_SEG=900;
 function onOpen(){SpreadsheetApp.getUi().createMenu('Lectoescritura').addItem('Crear clase nueva','crearClase').addToUi()}
 function preparar(){
