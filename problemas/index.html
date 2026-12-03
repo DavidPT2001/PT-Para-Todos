@@ -745,5 +745,254 @@ PT.onMerge(p=>{prog=PT.merge(prog,p)});
 PT.sync();
 applySet();home();
 </script>
+<style>.pl{max-width:1040px;margin:0 auto}
+.pl-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:6px 0 14px}
+.pl-st{position:relative;background:#fff;border:3px solid #222;border-radius:10px;padding:4px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Arial,Helvetica,sans-serif;font-size:.68rem;line-height:1.1;text-transform:uppercase;color:#222;cursor:pointer;min-height:96px}
+.pl-st img{width:62%;aspect-ratio:1;object-fit:contain}
+.pl-st span{text-align:center}
+.pl-st.ok{border-color:#2f9e44;background:#ebfbee}
+.pl-st.ok b{position:absolute;top:-10px;right:-8px;background:#2f9e44;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.pl-st.cur{border-color:#f59f00;box-shadow:0 0 0 4px #ffe066;transform:translateY(-3px)}
+.pl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pl-head h2{margin:0;font-size:1.6rem}
+.pl-lee{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.15rem}
+.pl-chk{width:34px;height:34px;border:3px solid #333;border-radius:6px;background:#fff;cursor:pointer}
+.pl-chk.on{background:#2f9e44;border-color:#2f9e44;position:relative}
+.pl-chk.on::after{content:"✓";color:#fff;font-weight:900;font-size:1.3rem;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pl-spk{border:0;background:#4fb0c6;color:#fff;border-radius:12px;font-size:1.3rem;width:46px;height:42px;cursor:pointer}
+.pl-spk.sm{width:38px;height:34px;font-size:1rem;margin-left:auto}
+.pl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;font-weight:700}
+.pl-tool{border:3px solid #ccc;background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;cursor:pointer;font-size:1rem}
+.pl-tool.azul{color:#1c5fd1}.pl-tool.rojo{color:#e03131}.pl-tool.goma{color:#555}
+.pl-tool.on.azul{border-color:#1c5fd1;background:#e7f0ff}.pl-tool.on.rojo{border-color:#e03131;background:#ffecec}.pl-tool.on.goma{border-color:#555;background:#eee}
+.pl-text{border:3px solid #222;border-radius:6px;background:#fff;padding:12px 14px;font-size:calc(1.45rem*var(--fs,1));line-height:2.1}
+.pl-w{cursor:pointer;padding:0 1px;border-bottom:4px solid transparent;border-radius:2px}
+.pl-w:hover{background:#fff7d6}
+.pl-w.azul{border-bottom-color:#1c5fd1;color:#1c5fd1}.pl-w.rojo{border-bottom-color:#e03131;color:#c92a2a}
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pl-box{border:3px solid #222;border-radius:14px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:250px}
+.pl-box.pl-flash{animation:plf 1s}
+@keyframes plf{30%{box-shadow:0 0 0 8px #ffe066}}
+.pl-bh{display:flex;align-items:center;gap:10px}
+.pl-bh img{width:46px;height:46px;border:2px solid #222;border-radius:4px;object-fit:contain;background:#fff}
+.pl-bh b{font-family:Arial,Helvetica,sans-serif;font-size:1.25rem}
+.pl-dtools{display:flex;flex-wrap:wrap;gap:5px}
+.pl-dt{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px #bbb;cursor:pointer}
+.pl-dt.on{box-shadow:0 0 0 3px #222}
+.pl-db{min-width:38px;height:36px;border:2px solid #ccc;border-radius:10px;background:#fff;font-size:1.15rem;cursor:pointer}
+.pl-db.on{border-color:#222;background:#fff3bf}
+.pl-cv{width:100%;flex:1;min-height:220px;border:2px dashed #ccc;border-radius:10px;touch-action:none;background:#fff;cursor:crosshair}
+.pl-line{width:100%;border:0;border-bottom:2px solid #bbb;font-size:calc(1.3rem*var(--fs,1));padding:8px 4px;font-family:inherit;background:transparent}
+.pl-line:focus{outline:none;border-bottom-color:#1c5fd1}
+.pl-ops{display:flex;gap:6px}
+.pl-op{width:48px;height:44px;border:3px solid #ccc;border-radius:12px;background:#fff;font-size:1.5rem;font-weight:900;cursor:pointer}
+.pl-op.on{border-color:#4fb0c6;background:#e3f6fa}
+.pl-paper{flex:1;border-radius:8px;background-color:#fff;background-image:linear-gradient(#dfe7ee 1px,transparent 1px),linear-gradient(90deg,#dfe7ee 1px,transparent 1px);background-size:26px 26px;display:flex;justify-content:center;align-items:center;padding:10px}
+.pl-col{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pl-row2{display:flex;align-items:center;gap:6px}
+.pl-sign{font-size:2rem;font-weight:900;width:30px;text-align:center}
+.pl-num{width:120px;font-size:2rem;font-weight:800;text-align:right;border:2px solid #cfd8e3;border-radius:8px;padding:2px 8px;background:#fffffff2;font-family:inherit;letter-spacing:.12em}
+.pl-num.res{border-color:#4fb0c6}
+.pl-bar{width:160px;border-top:4px solid #222}
+.pl-sl{display:flex;align-items:center;gap:8px;font-size:1.25rem;font-weight:700}
+.pl-cb{display:flex;align-items:center;gap:8px;font-size:1.1rem;font-weight:700;cursor:pointer}
+.pl-cb input{width:26px;height:26px}
+.pl-go{align-self:flex-start;margin-top:4px}
+.pl-msg{font-weight:700;min-height:1.4em;font-size:1.1rem}
+.pl-msg.ok{color:#2b8a3e}.pl-msg.ko{color:#c92a2a}
+.pl-nav{justify-content:space-between;margin-top:16px}
+.pl-open{display:flex;align-items:center;gap:10px;width:100%;margin:16px 0 4px;background:#fff;border:3px solid #b07bd8;border-radius:22px;padding:12px 16px;cursor:pointer;text-align:left;box-shadow:0 5px 0 #b07bd8}
+.pl-open img{width:52px;height:52px;border:2px solid #222;border-radius:6px;background:#fff;object-fit:contain}
+.pl-open span{display:flex;flex-direction:column;margin-left:6px}.pl-open b{font-size:1.3rem}.pl-open small{color:#6d6a7c;font-size:.95rem}
+.pl-fmt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;margin-top:6px}
+.pl-fmt button{border:2px solid #ccc;background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;cursor:pointer}
+.pl-fmt button.on{border-color:#b07bd8;background:#f3e9fb}
+@media (max-width:820px){.pl-strip{grid-template-columns:repeat(5,1fr)}.pl-grid{grid-template-columns:1fr}.pl-st{min-height:84px}}
+@media (max-width:480px){.pl-strip{grid-template-columns:repeat(3,1fr)}}
+/* ficha en papel */
+.pf-host{position:absolute;left:-12000px;top:0}
+.pf-page{width:794px;height:1123px;padding:34px 40px;background:#fff;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#111;display:flex;flex-direction:column;gap:10px}
+.pf-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.pf-strip div{border:2.5px solid #111;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:3px 2px;box-sizing:border-box}
+.pf-strip img{width:46px;height:46px;object-fit:contain}
+.pf-strip span{font-size:8px;text-align:center;line-height:1.1}
+.pf-meta{display:flex;justify-content:space-between;font-size:12px}
+.pf-meta i{display:inline-block;width:220px;border-bottom:1px solid #111}
+.pf-p{display:flex;flex-direction:column;gap:7px;flex:1}
+.pf-t{display:flex;justify-content:space-between;align-items:baseline}.pf-t b{font-size:20px}.pf-t span{font-size:15px}
+.pf-txt{border:1.5px solid #111;padding:6px 8px;font-size:16px;line-height:1.8}
+.pf-g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1}
+.pf-b{border:1.5px solid #111;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+.pf-bh{display:flex;align-items:center;gap:8px}.pf-bh img{width:34px;height:34px;border:1px solid #111;object-fit:contain}.pf-bh b{font-size:15px}
+.pf-l{border-bottom:1px solid #999;height:26px}
+.pf-cuad{flex:1;background-image:linear-gradient(#d0d0d0 1px,transparent 1px),linear-gradient(90deg,#d0d0d0 1px,transparent 1px);background-size:18px 18px}
+.pf-sol{font-size:15px;margin-top:14px}.pf-sol i{display:inline-block;width:190px;border-bottom:1px solid #111}
+.pf-cbs{font-size:12px;margin-top:10px}
+.pf-h1{font-size:24px;margin:0 0 10px}
+.pf-soln{font-size:14px;line-height:1.5;border-bottom:1px solid #ddd;padding:8px 0}
+</style>
+<script>
+/* ============ PLANTILLA «RESUELVO PROBLEMAS» (secuencia visual) ============ */
+const PL_STEPS=[
+ {k:'leo',t:'Leo 2 veces',say:'Lee el problema dos veces. Puedes escucharlo con el altavoz.'},
+ {k:'azul',t:'Subrayo azul datos',say:'Subraya en azul los datos: los números que necesitas.'},
+ {k:'rojo',t:'Subrayo rojo pregunta',say:'Subraya en rojo la pregunta.'},
+ {k:'dibujo',t:'Dibujo problema',say:'Haz un dibujo del problema.'},
+ {k:'datos',t:'Escribo datos',say:'Escribe los datos.'},
+ {k:'pienso',t:'Leo pregunta y pienso operación',say:'Lee la pregunta y piensa: ¿qué operación tienes que hacer?'},
+ {k:'opero',t:'Opero',say:'Haz la operación.'},
+ {k:'compruebo',t:'Leo pregunta y compruebo',say:'Vuelve a leer la pregunta, escribe la solución y comprueba.'},
+ {k:'corrijo',t:'Corrijo',say:'Pulsa comprobar. Si algo no está bien, corrígelo.'}];
+const PL_OPS=['+','-','×',':'];const PL_OPV={'+':'+','-':'−','×':'×',':':':'};
+let PL=null;
+const plList=()=>buildLevel(S.level)[SES].solo;
+function plNew(i){const q=plList()[i];
+  const words=(q.t+' '+q.q).split(/\s+/).filter(Boolean),qStart=q.t.split(/\s+/).filter(Boolean).length;
+  PL={i,q,words,qStart,marks:{},tool:'azul',lee:0,strokes:[],cur:null,pen:'#1f3a93',mode:'pen',datos:['','',''],n1:'',n2:'',op:'',res:'',sol:'',comp:false,corr:false,checked:false,ok:false,tries:0}}
+function plNeed(){const {q,words}=PL,need=[],bad=[];
+  words.forEach((w,i)=>{const n=(w.match(/\d+/)||[])[0];if(!n||i>=PL.qStart)return;
+    if(q.ex!=null&&+n===q.ex&&+n!==q.a&&+n!==q.b)bad.push(i);else if(+n===q.a||+n===q.b)need.push(i)});return {need,bad}}
+function plDone(){const {q}=PL,d={};const {need,bad}=plNeed();
+  d.leo=PL.lee>=2;
+  d.azul=need.length>0&&need.every(i=>PL.marks[i]==='azul')&&bad.every(i=>PL.marks[i]!=='azul');
+  const qi=PL.words.map((_,i)=>i).filter(i=>i>=PL.qStart);d.rojo=qi.filter(i=>PL.marks[i]==='rojo').length>=Math.ceil(qi.length*.6);
+  d.dibujo=PL.strokes.length>0;
+  const dat=PL.datos.join(' ');d.datos=[q.a,q.b].every(n=>new RegExp('(^|\\D)'+n+'(\\D|$)').test(dat));
+  d.pienso=PL.op===q.op;
+  d.opero=+PL.res===q.res&&PL.res!=='';
+  d.compruebo=new RegExp('(^|\\D)'+q.res+'(\\D|$)').test(PL.sol)&&PL.comp;
+  d.corrijo=PL.ok;return d}
+function plStrip(){const d=plDone();let cur=PL_STEPS.findIndex(s=>!d[s.k]);
+  return `<div class="pl-strip">${PL_STEPS.map((s,i)=>`<button class="pl-st ${d[s.k]?'ok':''} ${i===cur?'cur':''}" data-st="${i}"><img src="img/${s.k}.webp" alt=""><span>${s.t}</span>${d[s.k]?'<b>✓</b>':''}</button>`).join('')}</div>`}
+function plText(){return PL.words.map((w,i)=>`<span class="pl-w ${PL.marks[i]||''}" data-w="${i}">${esc(w)}</span>`).join(' ')}
+function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=(q.draw&&q.draw.e)||'⚫';
+  app.innerHTML=topBar()+`
+  <div class="ghead"><button class="back" id="back" title="Volver a la sesión">⬅</button><div class="gtitle txt">Resuelvo problemas · ${PL.i+1} de ${n}</div><div class="stars">${(prog[pk(S.level,SES,'plantilla')]||0)} ✅</div></div>
+  <div class="pl" id="pl">
+   <div id="plStrip">${plStrip()}</div>
+   <div class="pl-head"><h2>Problema ${PL.i+1}</h2><div class="pl-lee">Leo 2 veces: <button class="pl-chk ${PL.lee>0?'on':''}" data-lee="1" aria-label="Primera lectura"></button><button class="pl-chk ${PL.lee>1?'on':''}" data-lee="2" aria-label="Segunda lectura"></button><button class="pl-spk" id="plRead" aria-label="Escuchar el problema">🔊</button></div></div>
+   <div class="pl-tools"><span>Subrayo:</span><button class="pl-tool azul ${PL.tool==='azul'?'on':''}" data-tool="azul">Azul · datos</button><button class="pl-tool rojo ${PL.tool==='rojo'?'on':''}" data-tool="rojo">Rojo · pregunta</button><button class="pl-tool goma ${PL.tool==='goma'?'on':''}" data-tool="goma">Quitar</button></div>
+   <div class="pl-text txt" id="plText">${plText()}</div>
+   <div class="pl-grid">
+    <section class="pl-box" id="bxDib"><div class="pl-bh"><img src="img/dibujo.webp" alt=""><b>DIBUJO</b></div>
+      <div class="pl-dtools"><button class="pl-dt on" data-pen="#1f3a93" style="--c:#1f3a93" aria-label="Lápiz azul"></button><button class="pl-dt" data-pen="#222" style="--c:#222" aria-label="Lápiz negro"></button><button class="pl-dt" data-pen="#e03131" style="--c:#e03131" aria-label="Lápiz rojo"></button><button class="pl-dt" data-pen="#2f9e44" style="--c:#2f9e44" aria-label="Lápiz verde"></button>
+        <button class="pl-db" data-stamp="${E}" title="Poner ${E}">${E}</button><button class="pl-db" data-stamp="●" title="Poner un círculo">●</button><button class="pl-db" data-stamp="✕" title="Tachar">✕</button>
+        <button class="pl-db" data-mode="goma" title="Goma">🧽</button><button class="pl-db" id="plUndo" title="Deshacer">↶</button><button class="pl-db" id="plClear" title="Borrar todo">🗑</button></div>
+      <canvas id="plCv" class="pl-cv"></canvas></section>
+    <section class="pl-box" id="bxDat"><div class="pl-bh"><img src="img/datos.webp" alt=""><b>DATOS</b></div>
+      ${PL.datos.map((v,i)=>`<input class="pl-line txt" data-dat="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" placeholder="${i===0?'Ej.: '+q.a+' …':''}">`).join('')}</section>
+    <section class="pl-box" id="bxOp"><div class="pl-bh"><img src="img/opero.webp" alt=""><b>OPERACIÓN</b></div>
+      <div class="pl-ops">${PL_OPS.map(o=>`<button class="pl-op ${PL.op===o?'on':''}" data-op="${o}" aria-label="Operación ${PL_OPV[o]}">${PL_OPV[o]}</button>`).join('')}</div>
+      <div class="pl-paper"><div class="pl-col">
+        <input class="pl-num" id="plN1" inputmode="numeric" maxlength="5" value="${esc(PL.n1)}" aria-label="Primer número">
+        <div class="pl-row2"><span class="pl-sign">${PL.op?PL_OPV[PL.op]:'?'}</span><input class="pl-num" id="plN2" inputmode="numeric" maxlength="5" value="${esc(PL.n2)}" aria-label="Segundo número"></div>
+        <div class="pl-bar"></div>
+        <input class="pl-num res" id="plRes" inputmode="numeric" maxlength="6" value="${esc(PL.res)}" aria-label="Resultado"></div></div></section>
+    <section class="pl-box" id="bxSol"><div class="pl-bh"><img src="img/compruebo.webp" alt=""><b>SOLUCIÓN</b><button class="pl-spk sm" id="plReadQ" aria-label="Escuchar la pregunta">🔊</button></div>
+      <label class="pl-sl txt">Solución: <input class="pl-line" id="plSol" value="${esc(PL.sol)}" maxlength="50" autocomplete="off" placeholder="${q.res>=0?'número y palabra':''}"></label>
+      <label class="pl-cb"><input type="checkbox" id="plComp" ${PL.comp?'checked':''}> He comprobado</label>
+      <label class="pl-cb"><input type="checkbox" id="plCorr" ${PL.corr?'checked':''}> He corregido</label>
+      <button class="next pl-go" id="plCheck">✔ Comprobar</button>
+      <div class="pl-msg txt" id="plMsg"></div></section>
+   </div>
+   <div class="tools pl-nav"><button class="btn2" id="plPrev" ${PL.i?'':'disabled'}>⬅ Anterior</button><button class="btn2" id="plNext">${PL.i<n-1?'Siguiente problema ➜':'Terminar'}</button></div>
+  </div>`;
+  bindBar();plBind();plCanvas();
+}
+function plRefresh(){const st=document.getElementById('plStrip');if(st){st.innerHTML=plStrip();st.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>plGoStep(+b.dataset.st))}}
+function plGoStep(i){const s=PL_STEPS[i];if(S.audio)speak(s.say);
+  const map={leo:'plText',azul:'plText',rojo:'plText',dibujo:'bxDib',datos:'bxDat',pienso:'bxOp',opero:'bxOp',compruebo:'bxSol',corrijo:'bxSol'};
+  const el=document.getElementById(map[s.k]);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('pl-flash');void el.offsetWidth;el.classList.add('pl-flash')}
+  if(s.k==='azul'||s.k==='rojo'){PL.tool=s.k;document.querySelectorAll('.pl-tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===PL.tool))}}
+function plBind(){const $=id=>document.getElementById(id);
+  $('back').onclick=()=>sessionView();
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>plGoStep(+b.dataset.st));
+  app.querySelectorAll('[data-lee]').forEach(b=>b.onclick=()=>{const v=+b.dataset.lee;PL.lee=PL.lee>=v?v-1:v;app.querySelectorAll('[data-lee]').forEach(x=>x.classList.toggle('on',PL.lee>=+x.dataset.lee));plRefresh()});
+  $('plRead').onclick=()=>{speak(PL.q.t+' '+PL.q.q);if(PL.lee<2){PL.lee++;app.querySelectorAll('[data-lee]').forEach(x=>x.classList.toggle('on',PL.lee>=+x.dataset.lee));plRefresh()}};
+  $('plReadQ').onclick=()=>speak(PL.q.q);
+  app.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{PL.tool=b.dataset.tool;app.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('plText').onclick=e=>{const w=e.target.closest('[data-w]');if(!w)return;const i=+w.dataset.w;
+    if(PL.tool==='goma'||PL.marks[i]===PL.tool)delete PL.marks[i];else PL.marks[i]=PL.tool;w.className='pl-w '+(PL.marks[i]||'');plRefresh()};
+  app.querySelectorAll('[data-dat]').forEach(inp=>inp.oninput=()=>{PL.datos[+inp.dataset.dat]=inp.value;plRefresh()});
+  app.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{PL.op=b.dataset.op;app.querySelectorAll('[data-op]').forEach(x=>x.classList.toggle('on',x===b));app.querySelector('.pl-sign').textContent=PL_OPV[PL.op];plRefresh()});
+  const num=(id,key)=>{const el=$(id);el.oninput=()=>{el.value=el.value.replace(/\D/g,'');PL[key]=el.value;plRefresh()}};num('plN1','n1');num('plN2','n2');num('plRes','res');
+  $('plSol').oninput=e=>{PL.sol=e.target.value;plRefresh()};
+  $('plComp').onchange=e=>{PL.comp=e.target.checked;plRefresh()};$('plCorr').onchange=e=>{PL.corr=e.target.checked;plRefresh()};
+  $('plCheck').onclick=plCheck;
+  $('plPrev').onclick=()=>{plNew(PL.i-1);plangView()};
+  $('plNext').onclick=()=>{if(PL.i<plList().length-1){plNew(PL.i+1);plangView()}else sessionView()}}
+function plCheck(){const q=PL.q,d=plDone(),m=document.getElementById('plMsg');PL.tries++;
+  const solN=+((PL.sol.match(/\d+/)||[])[0]);
+  let msg='',good=false;
+  if(!d.pienso&&PL.op)msg=`Revisa la operación: ¿tienes que ${q.op==='+'?'juntar o añadir':'quitar o buscar la diferencia'}? Vuelve a leer la pregunta.`;
+  else if(!PL.op)msg='Elige la operación en el recuadro de OPERACIÓN.';
+  else if(!d.opero)msg='Revisa la cuenta: el resultado no es correcto. ¡Puedes hacerlo otra vez!';
+  else if(solN!==q.res)msg='Escribe la solución con el número y la palabra. Por ejemplo: «'+q.res+' …».';
+  else if(!PL.comp)msg='¡Casi! Vuelve a leer la pregunta y marca «He comprobado».';
+  else good=true;
+  if(good){PL.ok=true;const k=pk(S.level,SES,'plantilla');prog[pk(S.level,SES,'pl'+PL.i)]=1;
+    prog[k]=plList().reduce((a,_,j)=>a+(prog[pk(S.level,SES,'pl'+j)]?1:0),0);save();
+    m.innerHTML='🎉 ¡Muy bien! Has resuelto el problema siguiendo todos los pasos.'+(d.azul&&d.rojo&&d.dibujo&&d.datos?'':' <br><small>Para la próxima, completa también los pasos que no tienen ✓ arriba.</small>');m.className='pl-msg txt ok';
+    tone(true);try{confetti()}catch(e){}if(S.audio)speak('¡Muy bien! Problema resuelto.')}
+  else{m.textContent=msg;m.className='pl-msg txt ko';tone(false);if(S.audio)speak(msg);PL.corr=false;const c=document.getElementById('plCorr');if(c)c.checked=false}
+  plRefresh()}
+/* ---- lienzo para dibujar ---- */
+function plCanvas(){const cv=document.getElementById('plCv');if(!cv)return;const ctx=cv.getContext('2d');
+  const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
+  const draw=()=>{const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+    for(const s of PL.strokes){if(s.st){ctx.font=`${Math.round(r.width*.09)}px system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=s.st==='✕'?'#e03131':s.st==='●'?'#1f3a93':'#000';ctx.fillText(s.st,s.x*r.width,s.y*r.height);continue}
+      ctx.strokeStyle=s.c;ctx.lineWidth=s.g?18:4;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=s.g?'destination-out':'source-over';
+      ctx.beginPath();s.p.forEach(([x,y],i)=>{const X=x*r.width,Y=y*r.height;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});if(s.p.length===1)ctx.lineTo(s.p[0][0]*r.width+.1,s.p[0][1]*r.height);ctx.stroke();ctx.globalCompositeOperation='source-over'}};
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);
+    if(PL.mode==='stamp'){PL.strokes.push({st:PL.stamp,x,y});draw();plRefresh();return}
+    PL.cur={c:PL.pen,g:PL.mode==='goma',p:[[x,y]]};PL.strokes.push(PL.cur);draw()};
+  cv.onpointermove=e=>{if(!PL.cur)return;PL.cur.p.push(pos(e));draw()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(PL.cur){PL.cur=null;plRefresh()}};
+  app.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{PL.mode='pen';PL.pen=b.dataset.pen;plTools(b)});
+  app.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>{PL.mode='stamp';PL.stamp=b.dataset.stamp;plTools(b)});
+  app.querySelectorAll('[data-mode="goma"]').forEach(b=>b.onclick=()=>{PL.mode='goma';plTools(b)});
+  document.getElementById('plUndo').onclick=()=>{PL.strokes.pop();draw();plRefresh()};
+  document.getElementById('plClear').onclick=()=>{PL.strokes=[];draw();plRefresh()};
+  fit();window.onresize=()=>{if(VIEW==='plantilla')fit()}}
+function plTools(b){app.querySelectorAll('.pl-dt,.pl-db').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+
+/* ---- ficha en papel con la plantilla ---- */
+function plFichaPages(L,s,sol){const list=buildLevel(L)[s].solo.slice(0,6);
+  const strip=`<div class="pf-strip">${PL_STEPS.map(x=>`<div><img src="img/${x.k}.webp" alt=""><span>${x.t.toUpperCase().replace('AZUL','<b style="color:#1c5fd1">AZUL</b>').replace('ROJO','<b style="color:#e03131">ROJO</b>')}</span></div>`).join('')}</div>`;
+  const head=`<div class="pf-meta"><span>Problemas – Sesión ${s+1} · ${SES_INFO(s).txt.toLowerCase()} (sumas y restas)</span><span>Nombre: <i></i></span></div>`;
+  const prob=(q,n)=>`<div class="pf-p"><div class="pf-t"><b>Problema ${n}</b><span>Leo 2 veces: ☐ ☐</span></div><div class="pf-txt">${esc(q.t)} ${esc(q.q)}</div>
+   <div class="pf-g"><div class="pf-b"><div class="pf-bh"><img src="img/dibujo.webp" alt=""><b>DIBUJO</b></div></div>
+   <div class="pf-b"><div class="pf-bh"><img src="img/datos.webp" alt=""><b>DATOS</b></div><div class="pf-l"></div><div class="pf-l"></div><div class="pf-l"></div></div>
+   <div class="pf-b"><div class="pf-bh"><img src="img/opero.webp" alt=""><b>OPERACIÓN</b></div><div class="pf-cuad"></div></div>
+   <div class="pf-b"><div class="pf-bh"><img src="img/compruebo.webp" alt=""><b>SOLUCIÓN</b></div><div class="pf-sol">Solución: <i></i></div><div class="pf-cbs">☐ He comprobado &nbsp;&nbsp; ☐ He corregido</div></div></div></div>`;
+  const pages=[];
+  if(sol){pages.push(`<div class="pf-page"><h1 class="pf-h1">🔑 Soluciones · Sesión ${s+1}</h1>${list.map((q,i)=>`<div class="pf-soln"><b>Problema ${i+1}.</b> ${esc(q.t)} ${esc(q.q)}<br>Datos: ${q.a} y ${q.b} · Operación: <b>${q.a} ${PL_OPV[q.op]} ${q.b} = ${q.res}</b>${q.ex!=null?` · Dato que sobra: ${q.ex} años`:''}</div>`).join('')}</div>`)}
+  else for(let i=0;i<list.length;i+=2)pages.push(`<div class="pf-page">${strip}${head}${prob(list[i],i+1)}${list[i+1]?prob(list[i+1],i+2):''}</div>`);
+  return pages}
+async function plFichaPDF(btn,sol){const msg=document.getElementById('dlmsg'),set=t=>{if(msg)msg.textContent=t};btn.disabled=true;set('Preparando la ficha…');
+  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const host=document.createElement('div');host.className='pf-host';host.innerHTML=plFichaPages(S.level,SES,sol).join('');document.body.appendChild(host);
+    await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));try{await document.fonts.ready}catch(e){}
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),pgs=host.querySelectorAll('.pf-page');
+    for(let i=0;i<pgs.length;i++){set(`Preparando la página ${i+1} de ${pgs.length}…`);const c=await html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
+    host.remove();await DL.save({filename:`Problemas_Plantilla_${sol?'Soluciones':'Ficha'}_Sesion${SES+1}.pdf`,data:pdf.output('blob')});set(sol?'✅ Soluciones descargadas.':'✅ Ficha descargada.')}
+  catch(e){set('No se ha podido crear la ficha. Inténtalo otra vez.')}finally{btn.disabled=false}}
+
+/* ---- enganchar en la sesión ---- */
+let PL_FMT=(()=>{try{return localStorage.getItem('pt_plfmt')||'conv'}catch(e){return 'conv'}})();
+const _sessionViewPL=sessionView;
+sessionView=function(){_sessionViewPL();const k=pk(S.level,SES,'plantilla'),n=plList().length;
+  const menu=app.querySelector('.menu');
+  if(menu)menu.insertAdjacentHTML('afterend',`<button class="pl-open" id="plOpen"><img src="img/leo.webp" alt=""><img src="img/dibujo.webp" alt=""><img src="img/opero.webp" alt=""><span><b class="txt">Resuelvo con la plantilla</b><small>Subrayo, dibujo, escribo datos, opero y compruebo · ${prog[k]||0} de ${n} resueltos</small></span></button>`);
+  const o=document.getElementById('plOpen');if(o)o.onclick=()=>{plNew(0);plangView();if(S.audio)speak('Vamos a resolver problemas paso a paso.')};
+  const fb=app.querySelector('.fichabox');
+  if(fb){fb.insertAdjacentHTML('beforeend',`<div class="pl-fmt">Formato: <button data-fmt="conv" class="${PL_FMT==='conv'?'on':''}">Convencional</button><button data-fmt="plantilla" class="${PL_FMT==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button></div>`);
+    const wire=()=>{const f=document.getElementById('dlF'),s=document.getElementById('dlS');
+      if(PL_FMT==='plantilla'){f.onclick=()=>plFichaPDF(f);s.onclick=()=>plFichaPDF(s,true)}else{f.onclick=()=>downloadFicha(f);s.onclick=()=>downloadFicha(s,true)}};
+    fb.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{PL_FMT=b.dataset.fmt;try{localStorage.setItem('pt_plfmt',PL_FMT)}catch(e){}fb.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));wire()});wire()}};
+const _renderPL=render;render=function(){if(VIEW==='plantilla'&&PL)return plangView();return _renderPL()};
+
+</script>
 </body>
 </html>
