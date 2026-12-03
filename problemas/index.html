@@ -846,6 +846,19 @@ applySet();home();
 .pf-ctx{font-size:16px;line-height:1.7}
 .pf-cg{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1}
 .pf-cg>div{display:flex;flex-direction:column;gap:6px}.pf-cg span{font-size:14px;font-weight:700}
+
+.pl-dl{font-weight:800;font-size:.95rem;margin-right:2px;align-self:center}
+.pl-emo{font-size:1.7rem;min-width:52px;height:48px}
+.pl-cnt{align-self:center;font-weight:800;color:#5b2a86;margin-left:auto}
+.pv{position:fixed;inset:0;background:rgba(30,30,40,.72);z-index:60;display:flex;flex-direction:column}
+.pv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;padding:10px 14px}
+.pv-bar b{font-size:1.2rem}.pv-sp{flex:1}
+.pv-tabs{display:inline-flex;border:2px solid #ddd;border-radius:12px;overflow:hidden}
+.pv-tabs button{border:0;background:#fff;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit}
+.pv-tabs button.on{background:#b07bd8;color:#fff}
+.pv-body{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pv-pg{position:relative;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4);flex:none;overflow:hidden}
+.pv-pg>span{position:absolute;right:8px;bottom:6px;font-size:.75rem;color:#888}
 </style>
 <script>
 /* ============ PLANTILLA «RESUELVO PROBLEMAS» (secuencia visual) ============ */
@@ -864,7 +877,8 @@ let PL=null,PL_LIST=null;
 const plList=()=>PL_LIST||buildLevel(S.level)[SES].solo;
 function plNew(i){const q=plList()[i];
   const words=(q.t+' '+q.q).split(/\s+/).filter(Boolean),qStart=q.t.split(/\s+/).filter(Boolean).length;
-  PL={i,q,words,qStart,marks:{},tool:'azul',lee:0,strokes:[],cur:null,pen:'#1f3a93',mode:'pen',datos:['','',''],n1:'',n2:'',op:'',res:'',sol:'',comp:false,corr:false,checked:false,ok:false,tries:0}}
+  const E=plEmojis(q);
+  PL={i,q,words,qStart,marks:{},tool:'azul',lee:0,strokes:[],cur:null,pen:'#1f3a93',mode:'stamp',stamp:E[0],datos:['','',''],n1:'',n2:'',op:'',res:'',sol:'',comp:false,corr:false,checked:false,ok:false,tries:0}}
 function plNeed(){const {q,words}=PL,need=[],bad=[];
   words.forEach((w,i)=>{const n=(w.match(/\d+/)||[])[0];if(!n||i>=PL.qStart)return;
     if(q.ex!=null&&+n===q.ex&&+n!==q.a&&+n!==q.b)bad.push(i);else if(+n===q.a||+n===q.b)need.push(i)});return {need,bad}}
@@ -881,7 +895,8 @@ function plDone(){const {q}=PL,d={};const {need,bad}=plNeed();
 function plStrip(){const d=plDone();let cur=PL_STEPS.findIndex(s=>!d[s.k]);
   return `<div class="pl-strip">${PL_STEPS.map((s,i)=>`<button class="pl-st ${d[s.k]?'ok':''} ${i===cur?'cur':''}" data-st="${i}"><img src="img/${s.k}.webp" alt=""><span>${s.t}</span>${d[s.k]?'<b>✓</b>':''}</button>`).join('')}</div>`}
 function plText(){return PL.words.map((w,i)=>`<span class="pl-w ${PL.marks[i]||''}" data-w="${i}">${esc(w)}</span>`).join(' ')}
-function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=(q.draw&&q.draw.e)||'⚫';
+function plEmojis(q){const d=q.draw||{},out=[];[d.e,d.e2].forEach(e=>{if(e&&!out.includes(e))out.push(e)});return out.length?out:['⚫']}
+function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=plEmojis(q);
   app.innerHTML=topBar()+`
   <div class="ghead"><button class="back" id="back" title="Volver a la sesión">⬅</button><div class="gtitle txt">${PL_LIST?'Generador · ':''}Resuelvo problemas · ${PL.i+1} de ${n}</div><div class="stars">${PL_LIST?(prog['gen-ok']||0):(prog[pk(S.level,SES,'plantilla')]||0)} ✅</div></div>
   <div class="pl" id="pl">
@@ -891,9 +906,9 @@ function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=(q
    <div class="pl-text txt" id="plText">${plText()}</div>
    <div class="pl-grid">
     <section class="pl-box" id="bxDib"><div class="pl-bh"><img src="img/dibujo.webp" alt=""><b>DIBUJO</b></div>
-      <div class="pl-dtools"><button class="pl-dt on" data-pen="#1f3a93" style="--c:#1f3a93" aria-label="Lápiz azul"></button><button class="pl-dt" data-pen="#222" style="--c:#222" aria-label="Lápiz negro"></button><button class="pl-dt" data-pen="#e03131" style="--c:#e03131" aria-label="Lápiz rojo"></button><button class="pl-dt" data-pen="#2f9e44" style="--c:#2f9e44" aria-label="Lápiz verde"></button>
-        <button class="pl-db" data-stamp="${E}" title="Poner ${E}">${E}</button><button class="pl-db" data-stamp="●" title="Poner un círculo">●</button><button class="pl-db" data-stamp="✕" title="Tachar">✕</button>
-        <button class="pl-db" data-mode="goma" title="Goma">🧽</button><button class="pl-db" id="plUndo" title="Deshacer">↶</button><button class="pl-db" id="plClear" title="Borrar todo">🗑</button></div>
+      <div class="pl-dtools"><span class="pl-dl">Dibujo con:</span>${E.map(e=>`<button class="pl-db pl-emo ${PL.mode==='stamp'&&PL.stamp===e?'on':''}" data-stamp="${e}" title="Dibujar con ${e}">${e}</button>`).join('')}<button class="pl-db ${PL.mode==='stamp'&&PL.stamp==='●'?'on':''}" data-stamp="●" title="Círculos para contar">●</button><button class="pl-db ${PL.mode==='stamp'&&PL.stamp==='✕'?'on':''}" data-stamp="✕" title="Tachar">✕</button></div>
+      <div class="pl-dtools"><span class="pl-dl">Lápiz:</span>${['#1f3a93','#222','#e03131','#2f9e44'].map(c=>`<button class="pl-dt ${PL.mode==='pen'&&PL.pen===c?'on':''}" data-pen="${c}" style="--c:${c}" aria-label="Lápiz"></button>`).join('')}
+        <button class="pl-db ${PL.mode==='goma'?'on':''}" data-mode="goma" title="Goma">🧽</button><button class="pl-db" id="plUndo" title="Deshacer">↶</button><button class="pl-db" id="plClear" title="Borrar todo">🗑</button><span class="pl-cnt" id="plCnt"></span></div>
       <canvas id="plCv" class="pl-cv"></canvas></section>
     <section class="pl-box" id="bxDat"><div class="pl-bh"><img src="img/datos.webp" alt=""><b>DATOS</b></div>
       ${PL.datos.map((v,i)=>`<input class="pl-line txt" data-dat="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" placeholder="${i===0?'Ej.: '+q.a+' …':''}">`).join('')}</section>
@@ -957,15 +972,18 @@ function plCheck(){const q=PL.q,d=plDone(),m=document.getElementById('plMsg');PL
 function plCanvas(){const cv=document.getElementById('plCv');if(!cv)return;const ctx=cv.getContext('2d');
   const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
   const draw=()=>{const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
-    for(const s of PL.strokes){if(s.st){ctx.font=`${Math.round(r.width*.09)}px system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=s.st==='✕'?'#e03131':s.st==='●'?'#1f3a93':'#000';ctx.fillText(s.st,s.x*r.width,s.y*r.height);continue}
+    const cnt=document.getElementById('plCnt');if(cnt){const k=PL.strokes.filter(s=>s.st&&s.st!=='✕').length;cnt.textContent=k?`Has puesto ${k}`:''}
+    for(const s of PL.strokes){if(s.st){ctx.font=`${Math.round(r.width*.1)}px system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=s.st==='✕'?'#e03131':s.st==='●'?'#1f3a93':'#000';ctx.fillText(s.st,s.x*r.width,s.y*r.height);continue}
       ctx.strokeStyle=s.c;ctx.lineWidth=s.g?18:4;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=s.g?'destination-out':'source-over';
       ctx.beginPath();s.p.forEach(([x,y],i)=>{const X=x*r.width,Y=y*r.height;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});if(s.p.length===1)ctx.lineTo(s.p[0][0]*r.width+.1,s.p[0][1]*r.height);ctx.stroke();ctx.globalCompositeOperation='source-over'}};
   const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);
-    if(PL.mode==='stamp'){PL.strokes.push({st:PL.stamp,x,y});draw();plRefresh();return}
+    if(PL.mode==='stamp'){PL.strokes.push({st:PL.stamp,x,y});PL.last=[x,y];PL.dragSt=true;draw();plRefresh();return}
     PL.cur={c:PL.pen,g:PL.mode==='goma',p:[[x,y]]};PL.strokes.push(PL.cur);draw()};
-  cv.onpointermove=e=>{if(!PL.cur)return;PL.cur.p.push(pos(e));draw()};
-  cv.onpointerup=cv.onpointercancel=()=>{if(PL.cur){PL.cur=null;plRefresh()}};
+  cv.onpointermove=e=>{const [x,y]=pos(e);
+    if(PL.dragSt){const r=cv.getBoundingClientRect(),dx=(x-PL.last[0])*r.width,dy=(y-PL.last[1])*r.height;if(Math.hypot(dx,dy)>r.width*.1){PL.strokes.push({st:PL.stamp,x,y});PL.last=[x,y];draw()}return}
+    if(!PL.cur)return;PL.cur.p.push([x,y]);draw()};
+  cv.onpointerup=cv.onpointercancel=()=>{PL.dragSt=false;if(PL.cur){PL.cur=null;plRefresh()}};
   app.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{PL.mode='pen';PL.pen=b.dataset.pen;plTools(b)});
   app.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>{PL.mode='stamp';PL.stamp=b.dataset.stamp;plTools(b)});
   app.querySelectorAll('[data-mode="goma"]').forEach(b=>b.onclick=()=>{PL.mode='goma';plTools(b)});
@@ -1039,7 +1057,7 @@ function genView(){VIEW='gen';G=null;if(!PL_LIST)genMake();
     <button class="next" id="genPlay">▶ Resolver en la app con la plantilla</button>
    </div>
    <div class="fichabox gen-fb"><div><b>📄 Ficha para imprimir</b><br><span>Estos mismos problemas, en papel.</span></div>
-    <div class="dlbtns"><button class="btn2" id="dlF">Descargar ficha</button><button class="btn2 solb" id="dlS">🔑 Soluciones</button></div>
+    <div class="dlbtns"><button class="btn2" id="genPv">👁 Vista previa</button><button class="btn2" id="dlF">Descargar ficha</button><button class="btn2 solb" id="dlS">🔑 Soluciones</button></div>
     <div class="pl-fmt">Formato: <button data-fmt="plantilla" class="${GEN.fmt==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button><button data-fmt="conv" class="${GEN.fmt==='conv'?'on':''}">Convencional</button></div>
     <div id="dlmsg" class="dlmsg"></div></div>
   </div>`;
@@ -1052,7 +1070,25 @@ function genView(){VIEW='gen';G=null;if(!PL_LIST)genMake();
   app.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.fmt;genSave();app.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b))});
   $('genNew').onclick=()=>{PL_LIST=null;genView()};
   $('genPlay').onclick=()=>{plNew(0);plangView();if(S.audio)speak('Vamos a resolver problemas paso a paso.')};
+  $('genPv').onclick=()=>genPreview(false);
   $('dlF').onclick=()=>plFichaPDF($('dlF'),false,true);$('dlS').onclick=()=>plFichaPDF($('dlS'),true,true)}
+function genPreview(sol){document.querySelectorAll('.pv').forEach(x=>x.remove());
+  const pages=plPages(PL_LIST,GEN_TITLE(),sol,GEN.fmt),sc=Math.min(1,(Math.min(innerWidth,900)-48)/794);
+  const d=document.createElement('div');d.className='pv';
+  d.innerHTML=`<div class="pv-bar"><b>Vista previa</b>
+     <span class="pv-tabs"><button data-pv="0" class="${sol?'':'on'}">Ficha</button><button data-pv="1" class="${sol?'on':''}">Soluciones</button></span>
+     ${sol?'':`<span class="pv-tabs"><button data-pf="plantilla" class="${GEN.fmt==='plantilla'?'on':''}">Plantilla</button><button data-pf="conv" class="${GEN.fmt==='conv'?'on':''}">Convencional</button></span>`}
+     <span class="pv-sp"></span><button class="next" id="pvDl">⬇ Descargar PDF</button><button class="btn2" id="pvX">✕ Cerrar</button></div>
+   <div class="pv-body">${pages.map((h,i)=>`<div class="pv-pg" style="width:${794*sc}px;height:${1123*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:794px">${h}</div><span>Página ${i+1} de ${pages.length}</span></div>`).join('')}</div>
+   <div id="dlmsg2" class="dlmsg" style="text-align:center"></div>`;
+  document.body.appendChild(d);document.body.style.overflow='hidden';
+  const close=()=>{d.remove();document.body.style.overflow=''};
+  d.querySelector('#pvX').onclick=close;
+  d.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>genPreview(b.dataset.pv==='1'));
+  d.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.pf;genSave();app.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===GEN.fmt));genPreview(false)});
+  d.querySelector('#pvDl').onclick=()=>{const b=d.querySelector('#pvDl'),m=document.getElementById('dlmsg');const t=document.getElementById('dlmsg2');
+    const obs=new MutationObserver(()=>{if(t&&m)t.textContent=m.textContent});if(m)obs.observe(m,{childList:true,characterData:true,subtree:true});
+    plFichaPDF(b,sol,true).then(()=>{setTimeout(()=>obs.disconnect(),3000)})}}
 if(location.hash==='#generador')genView();
 
 </script>
