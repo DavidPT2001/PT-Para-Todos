@@ -830,6 +830,22 @@ applySet();home();
 .pf-cbs{font-size:12px;margin-top:10px}
 .pf-h1{font-size:24px;margin:0 0 10px}
 .pf-soln{font-size:14px;line-height:1.5;border-bottom:1px solid #ddd;padding:8px 0}
+
+.gen{max-width:1000px;margin:0 auto}
+.gen-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.gen-f b{display:block;margin-bottom:6px;font-size:1.05rem}
+.gen-f>div{display:flex;flex-wrap:wrap;gap:6px}
+.gen-chip{border:2px solid #ddd;background:#fff;border-radius:14px;padding:7px 12px;font-weight:800;cursor:pointer;font-size:1rem;font-family:inherit}
+.gen-chip.on{border-color:#b07bd8;background:#f3e9fb;color:#5b2a86}
+.gen-list{margin:14px 0;display:grid;gap:8px}
+.gen-q{background:#fff;border-radius:14px;padding:10px 14px;border:2px solid #efe4d2;font-size:calc(1.15rem*var(--fs,1));display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline}
+.gen-q small{margin-left:auto;background:#f3e9fb;color:#5b2a86;border-radius:10px;padding:2px 8px;font-weight:700}
+.gen-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.gen-fb{margin-top:16px}
+.pf-cv{border-bottom:1px dashed #999;padding:10px 0 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pf-ctx{font-size:16px;line-height:1.7}
+.pf-cg{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1}
+.pf-cg>div{display:flex;flex-direction:column;gap:6px}.pf-cg span{font-size:14px;font-weight:700}
 </style>
 <script>
 /* ============ PLANTILLA «RESUELVO PROBLEMAS» (secuencia visual) ============ */
@@ -844,8 +860,8 @@ const PL_STEPS=[
  {k:'compruebo',t:'Leo pregunta y compruebo',say:'Vuelve a leer la pregunta, escribe la solución y comprueba.'},
  {k:'corrijo',t:'Corrijo',say:'Pulsa comprobar. Si algo no está bien, corrígelo.'}];
 const PL_OPS=['+','-','×',':'];const PL_OPV={'+':'+','-':'−','×':'×',':':':'};
-let PL=null;
-const plList=()=>buildLevel(S.level)[SES].solo;
+let PL=null,PL_LIST=null;
+const plList=()=>PL_LIST||buildLevel(S.level)[SES].solo;
 function plNew(i){const q=plList()[i];
   const words=(q.t+' '+q.q).split(/\s+/).filter(Boolean),qStart=q.t.split(/\s+/).filter(Boolean).length;
   PL={i,q,words,qStart,marks:{},tool:'azul',lee:0,strokes:[],cur:null,pen:'#1f3a93',mode:'pen',datos:['','',''],n1:'',n2:'',op:'',res:'',sol:'',comp:false,corr:false,checked:false,ok:false,tries:0}}
@@ -867,7 +883,7 @@ function plStrip(){const d=plDone();let cur=PL_STEPS.findIndex(s=>!d[s.k]);
 function plText(){return PL.words.map((w,i)=>`<span class="pl-w ${PL.marks[i]||''}" data-w="${i}">${esc(w)}</span>`).join(' ')}
 function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=(q.draw&&q.draw.e)||'⚫';
   app.innerHTML=topBar()+`
-  <div class="ghead"><button class="back" id="back" title="Volver a la sesión">⬅</button><div class="gtitle txt">Resuelvo problemas · ${PL.i+1} de ${n}</div><div class="stars">${(prog[pk(S.level,SES,'plantilla')]||0)} ✅</div></div>
+  <div class="ghead"><button class="back" id="back" title="Volver a la sesión">⬅</button><div class="gtitle txt">${PL_LIST?'Generador · ':''}Resuelvo problemas · ${PL.i+1} de ${n}</div><div class="stars">${PL_LIST?(prog['gen-ok']||0):(prog[pk(S.level,SES,'plantilla')]||0)} ✅</div></div>
   <div class="pl" id="pl">
    <div id="plStrip">${plStrip()}</div>
    <div class="pl-head"><h2>Problema ${PL.i+1}</h2><div class="pl-lee">Leo 2 veces: <button class="pl-chk ${PL.lee>0?'on':''}" data-lee="1" aria-label="Primera lectura"></button><button class="pl-chk ${PL.lee>1?'on':''}" data-lee="2" aria-label="Segunda lectura"></button><button class="pl-spk" id="plRead" aria-label="Escuchar el problema">🔊</button></div></div>
@@ -905,7 +921,7 @@ function plGoStep(i){const s=PL_STEPS[i];if(S.audio)speak(s.say);
   const el=document.getElementById(map[s.k]);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('pl-flash');void el.offsetWidth;el.classList.add('pl-flash')}
   if(s.k==='azul'||s.k==='rojo'){PL.tool=s.k;document.querySelectorAll('.pl-tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===PL.tool))}}
 function plBind(){const $=id=>document.getElementById(id);
-  $('back').onclick=()=>sessionView();
+  $('back').onclick=()=>PL_LIST?genView():sessionView();
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>plGoStep(+b.dataset.st));
   app.querySelectorAll('[data-lee]').forEach(b=>b.onclick=()=>{const v=+b.dataset.lee;PL.lee=PL.lee>=v?v-1:v;app.querySelectorAll('[data-lee]').forEach(x=>x.classList.toggle('on',PL.lee>=+x.dataset.lee));plRefresh()});
   $('plRead').onclick=()=>{speak(PL.q.t+' '+PL.q.q);if(PL.lee<2){PL.lee++;app.querySelectorAll('[data-lee]').forEach(x=>x.classList.toggle('on',PL.lee>=+x.dataset.lee));plRefresh()}};
@@ -920,7 +936,7 @@ function plBind(){const $=id=>document.getElementById(id);
   $('plComp').onchange=e=>{PL.comp=e.target.checked;plRefresh()};$('plCorr').onchange=e=>{PL.corr=e.target.checked;plRefresh()};
   $('plCheck').onclick=plCheck;
   $('plPrev').onclick=()=>{plNew(PL.i-1);plangView()};
-  $('plNext').onclick=()=>{if(PL.i<plList().length-1){plNew(PL.i+1);plangView()}else sessionView()}}
+  $('plNext').onclick=()=>{if(PL.i<plList().length-1){plNew(PL.i+1);plangView()}else PL_LIST?genView():sessionView()}}
 function plCheck(){const q=PL.q,d=plDone(),m=document.getElementById('plMsg');PL.tries++;
   const solN=+((PL.sol.match(/\d+/)||[])[0]);
   let msg='',good=false;
@@ -930,8 +946,9 @@ function plCheck(){const q=PL.q,d=plDone(),m=document.getElementById('plMsg');PL
   else if(solN!==q.res)msg='Escribe la solución con el número y la palabra. Por ejemplo: «'+q.res+' …».';
   else if(!PL.comp)msg='¡Casi! Vuelve a leer la pregunta y marca «He comprobado».';
   else good=true;
-  if(good){PL.ok=true;const k=pk(S.level,SES,'plantilla');prog[pk(S.level,SES,'pl'+PL.i)]=1;
-    prog[k]=plList().reduce((a,_,j)=>a+(prog[pk(S.level,SES,'pl'+j)]?1:0),0);save();
+  if(good&&!PL.counted){PL.counted=true;if(PL_LIST){prog['gen-ok']=(prog['gen-ok']||0)+1}else{const k=pk(S.level,SES,'plantilla');prog[pk(S.level,SES,'pl'+PL.i)]=1;
+    prog[k]=plList().reduce((a,_,j)=>a+(prog[pk(S.level,SES,'pl'+j)]?1:0),0)}save()}
+  if(good){PL.ok=true;
     m.innerHTML='🎉 ¡Muy bien! Has resuelto el problema siguiendo todos los pasos.'+(d.azul&&d.rojo&&d.dibujo&&d.datos?'':' <br><small>Para la próxima, completa también los pasos que no tienen ✓ arriba.</small>');m.className='pl-msg txt ok';
     tone(true);try{confetti()}catch(e){}if(S.audio)speak('¡Muy bien! Problema resuelto.')}
   else{m.textContent=msg;m.className='pl-msg txt ko';tone(false);if(S.audio)speak(msg);PL.corr=false;const c=document.getElementById('plCorr');if(c)c.checked=false}
@@ -958,40 +975,85 @@ function plCanvas(){const cv=document.getElementById('plCv');if(!cv)return;const
 function plTools(b){app.querySelectorAll('.pl-dt,.pl-db').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 
 /* ---- ficha en papel con la plantilla ---- */
-function plFichaPages(L,s,sol){const list=buildLevel(L)[s].solo.slice(0,6);
+function plFichaPages(L,s,sol){return plPages(buildLevel(L)[s].solo.slice(0,6),`Sesión ${s+1} · ${SES_INFO(s).txt.toLowerCase()} (sumas y restas)`,sol,'plantilla')}
+function plPages(list,title,sol,fmt){
   const strip=`<div class="pf-strip">${PL_STEPS.map(x=>`<div><img src="img/${x.k}.webp" alt=""><span>${x.t.toUpperCase().replace('AZUL','<b style="color:#1c5fd1">AZUL</b>').replace('ROJO','<b style="color:#e03131">ROJO</b>')}</span></div>`).join('')}</div>`;
-  const head=`<div class="pf-meta"><span>Problemas – Sesión ${s+1} · ${SES_INFO(s).txt.toLowerCase()} (sumas y restas)</span><span>Nombre: <i></i></span></div>`;
+  const head=`<div class="pf-meta"><span>Problemas – ${title}</span><span>Nombre: <i></i></span></div>`;
   const prob=(q,n)=>`<div class="pf-p"><div class="pf-t"><b>Problema ${n}</b><span>Leo 2 veces: ☐ ☐</span></div><div class="pf-txt">${esc(q.t)} ${esc(q.q)}</div>
    <div class="pf-g"><div class="pf-b"><div class="pf-bh"><img src="img/dibujo.webp" alt=""><b>DIBUJO</b></div></div>
    <div class="pf-b"><div class="pf-bh"><img src="img/datos.webp" alt=""><b>DATOS</b></div><div class="pf-l"></div><div class="pf-l"></div><div class="pf-l"></div></div>
    <div class="pf-b"><div class="pf-bh"><img src="img/opero.webp" alt=""><b>OPERACIÓN</b></div><div class="pf-cuad"></div></div>
    <div class="pf-b"><div class="pf-bh"><img src="img/compruebo.webp" alt=""><b>SOLUCIÓN</b></div><div class="pf-sol">Solución: <i></i></div><div class="pf-cbs">☐ He comprobado &nbsp;&nbsp; ☐ He corregido</div></div></div></div>`;
   const pages=[];
-  if(sol){pages.push(`<div class="pf-page"><h1 class="pf-h1">🔑 Soluciones · Sesión ${s+1}</h1>${list.map((q,i)=>`<div class="pf-soln"><b>Problema ${i+1}.</b> ${esc(q.t)} ${esc(q.q)}<br>Datos: ${q.a} y ${q.b} · Operación: <b>${q.a} ${PL_OPV[q.op]} ${q.b} = ${q.res}</b>${q.ex!=null?` · Dato que sobra: ${q.ex} años`:''}</div>`).join('')}</div>`)}
+  const conv=(q,n)=>`<div class="pf-cv"><div class="pf-t"><b>${n}.</b></div><div class="pf-ctx">${esc(q.t)} <b>${esc(q.q)}</b></div><div class="pf-cg"><div><span>Datos:</span><div class="pf-l"></div><div class="pf-l"></div></div><div><span>Operación:</span><div class="pf-cuad"></div></div></div><div class="pf-sol">Solución: <i></i></div></div>`;
+  if(sol){pages.push(`<div class="pf-page"><h1 class="pf-h1">🔑 Soluciones · ${title}</h1>${list.map((q,i)=>`<div class="pf-soln"><b>Problema ${i+1}.</b> ${esc(q.t)} ${esc(q.q)}<br>Datos: ${q.a} y ${q.b} · Operación: <b>${q.a} ${PL_OPV[q.op]} ${q.b} = ${q.res}</b>${q.ex!=null?` · Dato que sobra: ${q.ex} años`:''}</div>`).join('')}</div>`)}
+  else if(fmt==='conv'){for(let i=0;i<list.length;i+=3)pages.push(`<div class="pf-page"><h1 class="pf-h1" style="font-size:20px;margin:0">Problemas</h1>${head}${list.slice(i,i+3).map((q,j)=>conv(q,i+j+1)).join('')}</div>`)}
   else for(let i=0;i<list.length;i+=2)pages.push(`<div class="pf-page">${strip}${head}${prob(list[i],i+1)}${list[i+1]?prob(list[i+1],i+2):''}</div>`);
   return pages}
-async function plFichaPDF(btn,sol){const msg=document.getElementById('dlmsg'),set=t=>{if(msg)msg.textContent=t};btn.disabled=true;set('Preparando la ficha…');
+async function plFichaPDF(btn,sol,gen){const msg=document.getElementById('dlmsg'),set=t=>{if(msg)msg.textContent=t};btn.disabled=true;set('Preparando la ficha…');
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    const host=document.createElement('div');host.className='pf-host';host.innerHTML=plFichaPages(S.level,SES,sol).join('');document.body.appendChild(host);
+    const host=document.createElement('div');host.className='pf-host';host.innerHTML=(gen?plPages(PL_LIST,GEN_TITLE(),sol,GEN.fmt):plFichaPages(S.level,SES,sol)).join('');document.body.appendChild(host);
     await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));try{await document.fonts.ready}catch(e){}
     const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),pgs=host.querySelectorAll('.pf-page');
     for(let i=0;i<pgs.length;i++){set(`Preparando la página ${i+1} de ${pgs.length}…`);const c=await html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
-    host.remove();await DL.save({filename:`Problemas_Plantilla_${sol?'Soluciones':'Ficha'}_Sesion${SES+1}.pdf`,data:pdf.output('blob')});set(sol?'✅ Soluciones descargadas.':'✅ Ficha descargada.')}
+    host.remove();await DL.save({filename:gen?`Problemas_Generador_${sol?'Soluciones':(GEN.fmt==='conv'?'Ficha':'Plantilla')}.pdf`:`Problemas_Plantilla_${sol?'Soluciones':'Ficha'}_Sesion${SES+1}.pdf`,data:pdf.output('blob')});set(sol?'✅ Soluciones descargadas.':'✅ Ficha descargada.')}
   catch(e){set('No se ha podido crear la ficha. Inténtalo otra vez.')}finally{btn.disabled=false}}
 
 /* ---- enganchar en la sesión ---- */
 let PL_FMT=(()=>{try{return localStorage.getItem('pt_plfmt')||'conv'}catch(e){return 'conv'}})();
 const _sessionViewPL=sessionView;
-sessionView=function(){_sessionViewPL();const k=pk(S.level,SES,'plantilla'),n=plList().length;
-  const menu=app.querySelector('.menu');
-  if(menu)menu.insertAdjacentHTML('afterend',`<button class="pl-open" id="plOpen"><img src="img/leo.webp" alt=""><img src="img/dibujo.webp" alt=""><img src="img/opero.webp" alt=""><span><b class="txt">Resuelvo con la plantilla</b><small>Subrayo, dibujo, escribo datos, opero y compruebo · ${prog[k]||0} de ${n} resueltos</small></span></button>`);
-  const o=document.getElementById('plOpen');if(o)o.onclick=()=>{plNew(0);plangView();if(S.audio)speak('Vamos a resolver problemas paso a paso.')};
+sessionView=function(){PL_LIST=null;_sessionViewPL();
   const fb=app.querySelector('.fichabox');
   if(fb){fb.insertAdjacentHTML('beforeend',`<div class="pl-fmt">Formato: <button data-fmt="conv" class="${PL_FMT==='conv'?'on':''}">Convencional</button><button data-fmt="plantilla" class="${PL_FMT==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button></div>`);
     const wire=()=>{const f=document.getElementById('dlF'),s=document.getElementById('dlS');
       if(PL_FMT==='plantilla'){f.onclick=()=>plFichaPDF(f);s.onclick=()=>plFichaPDF(s,true)}else{f.onclick=()=>downloadFicha(f);s.onclick=()=>downloadFicha(s,true)}};
     fb.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{PL_FMT=b.dataset.fmt;try{localStorage.setItem('pt_plfmt',PL_FMT)}catch(e){}fb.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));wire()});wire()}};
-const _renderPL=render;render=function(){if(VIEW==='plantilla'&&PL)return plangView();return _renderPL()};
+const _renderPL=render;render=function(){if(VIEW==='plantilla'&&PL)return plangView();if(VIEW==='gen')return genView();return _renderPL()};
+
+/* ============ GENERADOR DE PROBLEMAS ============ */
+const GEN_TYPES=[['añadir','Añadir'],['quitar','Quitar'],['juntar','Juntar'],['bus','Suben y bajan'],['parte','Parte que falta'],['comparar','Comparar'],['igualar','Igualar']];
+const GEN_R=[[10,'Hasta el 10',3],[20,'Hasta el 20',6],[50,'Hasta el 50',9]];
+let GEN=Object.assign({r:20,types:['añadir','quitar','juntar'],extra:false,n:6,fmt:'plantilla'},(()=>{try{return JSON.parse(localStorage.getItem('pt_gen')||'{}')}catch(e){return {}}})());
+const genSave=()=>{try{localStorage.setItem('pt_gen',JSON.stringify(GEN))}catch(e){}};
+const GEN_TITLE=()=>`generador · números ${GEN_R.find(x=>x[0]===GEN.r)[1].toLowerCase()} (sumas y restas)`;
+function genMake(){const s=GEN_R.find(x=>x[0]===GEN.r)[2],used=new Set(),out=[];rnd=Math.random;let g=0;
+  const types=GEN.types.length?GEN.types:['añadir','quitar'];
+  while(out.length<GEN.n&&g++<800){const q=makeProblem(s,types[out.length%types.length]);
+    if(!GEN.extra&&q.ex!=null)continue;if(GEN.extra&&GEN.r>10&&g<600&&((out.length%2===0)!==(q.ex!=null)))continue;
+    const k=q.t+q.q;if(used.has(k))continue;used.add(k);out.push(q)}
+  PL_LIST=shuffle(out)}
+function genView(){VIEW='gen';G=null;if(!PL_LIST)genMake();
+  const chip=(on,attr,label)=>`<button class="gen-chip ${on?'on':''}" ${attr}>${label}</button>`;
+  app.innerHTML=topBar()+`
+  <div class="ghead"><button class="back" id="back" title="Volver">⬅</button><div class="gtitle txt">🧩 Generador de problemas</div><div class="stars">${prog['gen-ok']||0} ✅</div></div>
+  <div class="gen">
+   <div class="gen-opts">
+    <div class="gen-f"><b>Números</b><div>${GEN_R.map(([v,l])=>chip(GEN.r===v,`data-r="${v}"`,l)).join('')}</div></div>
+    <div class="gen-f"><b>Tipos de problema</b><div>${GEN_TYPES.map(([k,l])=>chip(GEN.types.includes(k),`data-ty="${k}"`,l)).join('')}</div></div>
+    <div class="gen-f"><b>Dato que sobra</b><div>${chip(!GEN.extra,'data-ex="0"','No')}${chip(GEN.extra,'data-ex="1"','Sí, a veces')}</div></div>
+    <div class="gen-f"><b>¿Cuántos problemas?</b><div>${[4,6,8,10].map(n=>chip(GEN.n===n,`data-n="${n}"`,n)).join('')}</div></div>
+   </div>
+   <div class="gen-list">${PL_LIST.map((q,i)=>`<div class="gen-q"><b>${i+1}.</b> <span class="txt">${esc(q.t)} ${esc(q.q)}</span><small>${TLABEL[q.type]||''}</small></div>`).join('')}</div>
+   <div class="gen-acts">
+    <button class="btn2" id="genNew">🔄 Otros problemas</button>
+    <button class="next" id="genPlay">▶ Resolver en la app con la plantilla</button>
+   </div>
+   <div class="fichabox gen-fb"><div><b>📄 Ficha para imprimir</b><br><span>Estos mismos problemas, en papel.</span></div>
+    <div class="dlbtns"><button class="btn2" id="dlF">Descargar ficha</button><button class="btn2 solb" id="dlS">🔑 Soluciones</button></div>
+    <div class="pl-fmt">Formato: <button data-fmt="plantilla" class="${GEN.fmt==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button><button data-fmt="conv" class="${GEN.fmt==='conv'?'on':''}">Convencional</button></div>
+    <div id="dlmsg" class="dlmsg"></div></div>
+  </div>`;
+  bindBar();const $=id=>document.getElementById(id),re=()=>{genSave();PL_LIST=null;genView()};
+  $('back').onclick=()=>{location.href='../'};
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{GEN.r=+b.dataset.r;re()});
+  app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{const k=b.dataset.ty,i=GEN.types.indexOf(k);if(i>=0){if(GEN.types.length>1)GEN.types.splice(i,1)}else GEN.types.push(k);re()});
+  app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{GEN.extra=b.dataset.ex==='1';re()});
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{GEN.n=+b.dataset.n;re()});
+  app.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.fmt;genSave();app.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('genNew').onclick=()=>{PL_LIST=null;genView()};
+  $('genPlay').onclick=()=>{plNew(0);plangView();if(S.audio)speak('Vamos a resolver problemas paso a paso.')};
+  $('dlF').onclick=()=>plFichaPDF($('dlF'),false,true);$('dlS').onclick=()=>plFichaPDF($('dlS'),true,true)}
+if(location.hash==='#generador')genView();
 
 </script>
 </body>
