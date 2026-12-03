@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aventura de cálculo · PT Para Todos</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego infantil cálido, claro, sin ruido; pensado para PT.
+   IDEA: un jardín-tablero donde el explorador camina hasta la piedra con la solución.
+   PICTURE: el tablero ES la imagen: casillas de hierba, árboles, piedras con números, muñeco.
+   COLOUR y TYPE: verde hierba dominante, tierra/madera de apoyo, amarillo sol de acento; Baloo 2 + Nunito.
+   LAYOUT: cabecera de madera (operación + tiempo), tablero grande, cruceta táctil debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#eaf6d9,#10200f);--ink:light-dark(#1f2a14,#eef6e4);--grass:light-dark(#7cc84f,#2f6b2a);--grass2:light-dark(#6fbb45,#2a6125);--wood:light-dark(#8a5a2b,#5b3a1c);--wood2:light-dark(#b07a40,#7a5028);--sun:#ffc531;--card:light-dark(#fffdf5,#1b2e19);--muted:light-dark(#566046,#b5c4a6);--ok:#2f9e44;--bad:#e03131}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:0}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:14px max(3vw,12px) 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font-size:clamp(28px,5vw,40px);color:var(--wood)}
+.pill{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.ghost{background:var(--card);color:var(--ink);padding:0 14px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+</style>
+<div class="wrap">
+<div class="top"><h1>Aventura de cálculo</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="homeBtn" onclick="location.href='../'">🏠 Inicio</button><button class="ghost" id="sndBtn" aria-pressed="true">Sonido: sí</button><button class="ghost" id="menuBtn" hidden>Menú</button></div></div>
+
+<style>
+.menu{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 var(--wood)}
+.menu h2{font-size:28px;margin-bottom:4px}
+.menu p{margin:0 0 14px;color:var(--muted)}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:20px}
+.lvl{background:var(--grass);color:#fff;text-align:left;padding:14px 16px;box-shadow:0 5px 0 var(--grass2);display:grid;gap:2px}
+:root .lvl{color:#14300c}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lvl{color:#fff}}:root[data-theme=dark] .lvl{color:#fff}
+.lvl b{font-family:"Baloo 2";font-size:22px;line-height:1.1}
+.lvl small{font-size:14px;font-weight:700;opacity:.85}
+.lvl[aria-pressed=true]{background:var(--sun);color:#3a2a00;box-shadow:0 5px 0 #c9921a}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-bottom:20px}
+.opts fieldset{border:2px solid color-mix(in srgb,var(--wood2) 45%,transparent);border-radius:16px;padding:10px 12px 12px;margin:0}
+.opts legend{font-weight:800;padding:0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:color-mix(in srgb,var(--wood2) 18%,transparent);color:var(--ink);padding:0 12px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--wood);color:#fff}
+.go{background:var(--sun);color:#3a2a00;font-family:"Baloo 2";font-size:26px;padding:6px 30px;box-shadow:0 5px 0 #c9921a}
+.rec{font-size:14px;color:var(--muted);margin-top:10px}
+</style>
+<section class="menu" id="menu">
+<h2>Elige la misión</h2>
+<p>Mueve al explorador con las flechas del teclado o con los botones hasta la piedra que tiene el resultado correcto.</p>
+<div class="lvls" id="lvls"></div>
+<div class="opts">
+<fieldset><legend>Tiempo</legend><div class="seg" id="segTime"></div></fieldset>
+<fieldset><legend>Tamaño de los números</legend><div class="seg" id="segSize"></div></fieldset>
+<fieldset><legend>Operaciones por partida</legend><div class="seg" id="segN"></div></fieldset>
+<fieldset><legend>Ayudas</legend><div class="seg" id="segHelp"></div></fieldset>
+</div>
+<button class="go" id="startBtn">¡A jugar!</button>
+<div class="rec" id="recs"></div>
+</section>
+
+<style>
+.game{display:none;gap:12px}
+.game.on{display:grid}
+.hud{background:var(--wood);color:#fff;border-radius:20px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 16px;align-items:center;box-shadow:0 5px 0 #5b3a1c}
+.op{font-family:"Baloo 2";font-size:clamp(30px,6vw,48px);text-align:center;font-weight:800;white-space:nowrap}
+.stat{font-weight:800;font-size:15px;line-height:1.2}
+.stat span{display:block;font-family:"Baloo 2";font-size:24px}
+.hearts{letter-spacing:2px;color:#ff8787}
+.bar{grid-column:1/-1;height:12px;background:rgba(0,0,0,.25);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--sun);transition:width .25s linear}
+.bar i.low{background:#ff6b6b}
+.play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+@media(max-width:700px){.play{grid-template-columns:minmax(0,1fr)}}
+.board{position:relative;aspect-ratio:9/7;border-radius:20px;overflow:hidden;background:var(--grass);box-shadow:0 6px 0 var(--grass2),inset 0 0 0 4px rgba(0,0,0,.06);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(7,1fr)}
+.cell{position:relative}
+.cell:nth-child(odd){background:rgba(255,255,255,.07)}
+.cell svg{position:absolute;inset:6%;width:88%;height:88%}
+.ans{position:absolute;inset:7%;border-radius:40%;background:linear-gradient(#f1ebe0,#c9bfae);box-shadow:0 5px 0 #8b8173;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;color:#2b2416;font-size:clamp(13px,2.6vw,26px);transition:transform .2s,opacity .3s}
+.ans.gone{opacity:0;transform:scale(.3)}
+.ans.shake{animation:sh .4s}
+.ans.win{background:linear-gradient(#ffe066,#fab005);box-shadow:0 5px 0 #c9921a}
+@keyframes sh{25%{transform:translateX(-12%)}75%{transform:translateX(12%)}}
+.hero{position:absolute;left:0;top:0;width:calc(100%/9);height:calc(100%/7);transition:transform .16s ease-out;pointer-events:none;z-index:3}
+.hero svg{width:100%;height:100%}
+.hero.flip svg{transform:scaleX(-1)}
+.toast{position:absolute;inset:auto 0 8% 0;margin:auto;width:max-content;max-width:90%;background:var(--card);color:var(--ink);padding:8px 18px;border-radius:999px;font-weight:800;z-index:4;opacity:0;transform:translateY(10px);transition:.25s}
+.toast.on{opacity:1;transform:none}
+.side{display:grid;gap:12px;justify-items:center}
+.col{background:var(--card);border-radius:18px;padding:10px 16px;font-family:"Baloo 2";font-size:28px;line-height:1.1;text-align:right;min-width:130px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.col .r{border-top:3px solid var(--ink);margin-top:2px}
+.col .t{font-family:Nunito;font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px}
+.pad button{background:var(--wood2);color:#fff;font-size:28px;box-shadow:0 4px 0 var(--wood)}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood)}
+@media(max-width:700px){.side{grid-template-columns:auto auto;justify-content:center;align-items:center}}
+</style>
+<section class="game" id="game" aria-live="polite">
+<div class="hud">
+<div class="stat">Operación<span id="qNum">1/10</span></div>
+<div class="op" id="op">23 + 14 = ?</div>
+<div class="stat" style="text-align:right">Puntos<span id="pts">0</span></div>
+<div class="stat hearts" id="hearts">♥♥♥</div><div></div><div class="stat" id="clock" style="text-align:right">∞</div>
+<div class="bar" id="barWrap"><i id="bar"></i></div>
+</div>
+<div class="play">
+<div class="board" id="board"><div class="hero" id="hero"></div><div class="toast" id="toast"></div></div>
+<div class="side">
+<div class="col" id="colBox"></div>
+<div class="pad" aria-label="Mover al explorador">
+<span></span><button data-d="0,-1" aria-label="Arriba">▲</button><span></span>
+<button data-d="-1,0" aria-label="Izquierda">◀</button><button id="pauseBtn" aria-label="Pausa" style="font-size:18px">II</button><button data-d="1,0" aria-label="Derecha">▶</button>
+<span></span><button data-d="0,1" aria-label="Abajo">▼</button><span></span>
+</div>
+</div>
+</div>
+</section>
+
+<style>
+.end{display:none;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,36px);text-align:center;box-shadow:0 6px 0 var(--wood)}
+.end.on{display:block}
+.end h2{font-size:clamp(34px,6vw,52px);color:var(--wood)}
+.stars{font-size:54px;color:var(--sun);letter-spacing:6px;margin:6px 0}
+.sum{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 20px}
+.fails{max-width:520px;margin:0 auto 18px;text-align:left;color:var(--muted);font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:10}
+.ov.on{display:grid}
+.ov div{background:var(--card);padding:24px 30px;border-radius:22px;text-align:center}
+</style>
+<section class="end" id="end">
+<h2 id="endT">¡Misión cumplida!</h2>
+<div class="stars" id="stars">★★★</div>
+<div class="sum" id="sum"></div>
+<div class="fails" id="fails"></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="go" id="againBtn">Otra vez</button><button class="ghost" id="backBtn">Cambiar misión</button></div>
+</section>
+</div>
+<div class="ov" id="ov"><div><h2 class="big" style="font-size:34px;margin-bottom:12px">Pausa</h2><button class="go" id="resumeBtn">Seguir</button></div></div>
+
+<script src="../ptmod.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLS=9,ROWS=7;
+const LEVELS=[
+ {id:'s0',name:'Sumas',sub:'sin llevada',sign:'+'},
+ {id:'s1',name:'Sumas',sub:'con llevada',sign:'+'},
+ {id:'r0',name:'Restas',sub:'sin llevada',sign:'−'},
+ {id:'r1',name:'Restas',sub:'con llevada',sign:'−'},
+ {id:'m',name:'Multiplicaciones',sub:'por una cifra',sign:'×'},
+ {id:'d',name:'Divisiones',sub:'exactas',sign:':'},
+ {id:'mix',name:'Mezcla',sub:'de todo un poco',sign:'?'}];
+const TIMES=[{l:'Sin tiempo',v:0},{l:'45 s',v:45},{l:'30 s',v:30},{l:'15 s',v:15},{l:'Contrarreloj 2 min',v:-120}];
+const SIZES=[{l:'Muy fácil (1 cifra)',v:1},{l:'Fácil (2 cifras)',v:2},{l:'Difícil (3 cifras)',v:3}];
+const NS=[{l:'5',v:5},{l:'10',v:10},{l:'15',v:15}];
+const HELPS=[{l:'Ver en columna',v:'col'},{l:'Sin ayuda',v:'no'}];
+let cfg={lvl:'s0',time:30,size:2,n:10,help:'col'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('ac-cfg')||'{}'))}catch(e){}
+const seg=(el,arr,key)=>{el.innerHTML=arr.map((o,i)=>`<button data-i="${i}" aria-pressed="${cfg[key]===o.v}">${o.l}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=arr[b.dataset.i].v;seg(el,arr,key);save()}};
+const save=()=>{try{localStorage.setItem('ac-cfg',JSON.stringify(cfg))}catch(e){}};
+function drawMenu(){
+ $('lvls').innerHTML=LEVELS.map(l=>`<button class="lvl" data-l="${l.id}" aria-pressed="${cfg.lvl===l.id}"><b>${l.name}</b><small>${l.sub}</small></button>`).join('');
+ seg($('segTime'),TIMES,'time');seg($('segSize'),SIZES,'size');seg($('segN'),NS,'n');seg($('segHelp'),HELPS,'help');
+ let rec={};try{rec=PT.load('calc')}catch(e){}
+ const r=LEVELS.filter(l=>rec[l.id]).map(l=>`${l.name} ${l.sub}: ${rec[l.id]} pts`);
+ $('recs').textContent=r.length?'Tus mejores puntuaciones: '+r.join(' · '):'';
+}
+$('lvls').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;cfg.lvl=b.dataset.l;save();drawMenu()};
+
+/* ---------- generadores de operaciones ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const digits=(n,len)=>String(n).padStart(len,'0').split('').map(Number).reverse();
+function gen(kind,size){
+ const lo=10**(size-1),hi=10**size-1;let a,b,res,sign,trap=null;
+ for(let k=0;k<500;k++){
+  if(kind==='s0'||kind==='s1'){a=R(lo,hi);b=R(lo,hi);sign='+';res=a+b;
+   const da=digits(a,size),db=digits(b,size);const carry=da.some((x,i)=>x+db[i]>9);
+   if(kind==='s0'&&carry)continue;if(kind==='s1'&&!carry)continue;
+   trap=+da.map((x,i)=>(x+db[i])%10).reverse().join('');break}
+  if(kind==='r1'&&size===1){/* 1 cifra con llevada: 1X − Y (p. ej. 13 − 7) */
+   b=R(2,9);a=10+R(0,b-1);sign='−';res=a-b;trap=Math.abs(a%10-b)+10;break}
+  if(kind==='r0'||kind==='r1'){a=R(lo,hi);b=R(lo,a-1>=lo?a-1:lo);if(b>=a)continue;sign='−';res=a-b;
+   const da=digits(a,size),db=digits(b,size);const borrow=da.some((x,i)=>x<db[i]);
+   if(kind==='r0'&&borrow)continue;if(kind==='r1'&&!borrow)continue;
+   trap=+da.map((x,i)=>Math.abs(x-db[i])).reverse().join('');break}
+  if(kind==='m'){a=size===1?R(2,9):R(lo,size===2?99:999);b=R(2,9);sign='×';res=a*b;
+   trap=size===1?a*b+(Math.random()<.5?a:-a):+digits(a,size).map(x=>x*b%10).reverse().join('');break}
+  if(kind==='d'){b=R(2,9);const q=size===1?R(2,9):size===2?R(3,20):R(12,120);a=q*b;sign=':';res=q;trap=q+(Math.random()<.5?1:-1)*b%10||q+2;break}
+ }
+ const opts=new Set([res]);
+ const near=[trap,res+1,res-1,res+10,res-10,res+2,res-9,res+11,res+b,res-b];
+ for(const v of near.sort(()=>Math.random()-.5)){if(opts.size>=4)break;if(v>0&&v!==res&&Number.isFinite(v))opts.add(v)}
+ while(opts.size<4)opts.add(res+R(3,15));
+ return{a,b,sign,res,opts:[...opts].sort(()=>Math.random()-.5)};
+}
+
+/* ---------- dibujos ---------- */
+const HERO=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="16" ry="4" fill="rgba(0,0,0,.25)"/><rect x="22" y="40" width="7" height="16" rx="3" fill="#3b5bdb"/><rect x="35" y="40" width="7" height="16" rx="3" fill="#3b5bdb"/><rect x="18" y="26" width="28" height="20" rx="9" fill="#f76707"/><rect x="21" y="28" width="6" height="14" rx="3" fill="#ff922b"/><circle cx="32" cy="18" r="12" fill="#ffd8a8"/><path d="M19 15c2-9 24-9 26 0-6-3-20-3-26 0z" fill="#5c3d1e"/><path d="M17 15h30v-3c-4-6-26-6-30 0z" fill="#2f9e44"/><circle cx="27" cy="19" r="2" fill="#222"/><circle cx="37" cy="19" r="2" fill="#222"/><path d="M28 24q4 3 8 0" stroke="#c2410c" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="23" cy="23" r="2" fill="#ffa8a8"/><circle cx="41" cy="23" r="2" fill="#ffa8a8"/></svg>`;
+const TREE=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="18" ry="4" fill="rgba(0,0,0,.25)"/><rect x="28" y="38" width="8" height="20" rx="3" fill="#8a5a2b"/><circle cx="32" cy="28" r="20" fill="#2b8a3e"/><circle cx="25" cy="22" r="10" fill="#40c057"/><circle cx="40" cy="31" r="6" fill="#37b24d"/></svg>`;
+const BUSH=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="22" ry="4" fill="rgba(0,0,0,.2)"/><circle cx="20" cy="42" r="13" fill="#2f9e44"/><circle cx="42" cy="42" r="13" fill="#2b8a3e"/><circle cx="31" cy="34" r="14" fill="#40c057"/><circle cx="24" cy="36" r="3" fill="#ff6b6b"/><circle cx="38" cy="30" r="3" fill="#ff6b6b"/></svg>`;
+const FLOWER=`<svg viewBox="0 0 64 64"><g opacity=".9"><circle cx="18" cy="20" r="3" fill="#fff"/><circle cx="18" cy="20" r="1.4" fill="#ffd43b"/><circle cx="46" cy="44" r="3" fill="#fff"/><circle cx="46" cy="44" r="1.4" fill="#ffd43b"/></g></svg>`;
+
+/* ---------- estado ---------- */
+let S=null,timerId=null,paused=false,sound=true,ac=null;
+function beep(f,d=.12,t='sine'){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const KINDS=['s0','s1','r0','r1','m','d'];
+function start(){
+ S={pts:0,ok:0,bad:0,lives:3,q:0,fails:[],streak:0,total:cfg.time<0?Infinity:cfg.n,
+   left:cfg.time<0?-cfg.time:0,t0:Date.now()};
+ $('menu').style.display='none';$('end').classList.remove('on');$('game').classList.add('on');$('menuBtn').hidden=false;
+ $('barWrap').style.display=cfg.time===0?'none':'';
+ $('hearts').style.visibility=cfg.time<0?'hidden':'visible';
+ next();clearInterval(timerId);timerId=setInterval(tick,250);
+}
+function next(){
+ if(S.q>=S.total||S.lives<=0)return finish();
+ S.q++;const kind=cfg.lvl==='mix'?KINDS[R(0,5)]:cfg.lvl;
+ S.cur=gen(kind,cfg.size);S.cur.kind=kind;S.busy=false;S.qLeft=cfg.time>0?cfg.time:0;S.qStart=Date.now();
+ layout();render();
+}
+function free(m,x,y){return x>=0&&y>=0&&x<COLS&&y<ROWS&&m[y][x]!=='o'}
+function layout(){
+ for(let tries=0;tries<200;tries++){
+  const m=[...Array(ROWS)].map(()=>Array(COLS).fill(''));
+  const p={x:R(0,COLS-1),y:R(0,ROWS-1)};
+  const nObs=R(7,11);for(let i=0;i<nObs;i++){const x=R(0,COLS-1),y=R(0,ROWS-1);if(Math.abs(x-p.x)+Math.abs(y-p.y)>1)m[y][x]='o'}
+  const spots=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(m[y][x]===''&&Math.abs(x-p.x)+Math.abs(y-p.y)>=3)spots.push({x,y});
+  spots.sort(()=>Math.random()-.5);const ans=[];
+  for(const s of spots){if(ans.length===4)break;if(ans.every(a=>Math.abs(a.x-s.x)+Math.abs(a.y-s.y)>=2))ans.push(s)}
+  if(ans.length<4)continue;
+  /* comprobar que se llega a todas */
+  const seen=new Set([p.x+','+p.y]),qq=[p];
+  while(qq.length){const c=qq.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n={x:c.x+dx,y:c.y+dy},k=n.x+','+n.y;if(free(m,n.x,n.y)&&!seen.has(k)){seen.add(k);qq.push(n)}}}
+  if(!ans.every(a=>seen.has(a.x+','+a.y)))continue;
+  S.map=m;S.p=p;S.ans=ans.map((a,i)=>({...a,v:S.cur.opts[i],gone:false}));return;
+ }
+}
+function render(){
+ const c=S.cur,b=$('board');
+ $('op').textContent=`${c.a} ${c.sign} ${c.b} = ?`;
+ $('qNum').textContent=cfg.time<0?S.q:`${S.q}/${S.total}`;
+ $('pts').textContent=S.pts;$('hearts').textContent='♥'.repeat(S.lives)+'♡'.repeat(3-S.lives);
+ let h='';for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const a=S.ans.find(a=>a.x===x&&a.y===y);let inner='';
+  if(S.map[y][x]==='o')inner=(x*7+y*3)%3?TREE:BUSH;else if(a)inner=`<div class="ans${a.gone?' gone':''}" id="a${x}_${y}">${a.v}</div>`;else if((x*5+y*11)%7===0)inner=FLOWER;
+  h+=`<div class="cell">${inner}</div>`}
+ b.querySelectorAll('.cell').forEach(e=>e.remove());b.insertAdjacentHTML('afterbegin',h);
+ $('hero').innerHTML=HERO;placeHero();
+ const box=$('colBox');
+ if(cfg.help==='col'&&c.sign!==':'){box.style.display='';box.innerHTML=`<div class="t">En columna</div><div>${c.a}</div><div>${c.sign} ${c.b}</div><div class="r">?</div>`}
+ else if(cfg.help==='col'){box.style.display='';box.innerHTML=`<div class="t">Piensa</div><div style="text-align:center;font-size:22px">? × ${c.b} = ${c.a}</div>`}
+ else box.style.display='none';
+}
+function placeHero(){$('hero').style.transform=`translate(${S.p.x*100}%,${S.p.y*100}%)`}
+function move(dx,dy){
+ if(!S||S.busy||paused||!$('game').classList.contains('on'))return;
+ if(dx)$('hero').classList.toggle('flip',dx<0);
+ const nx=S.p.x+dx,ny=S.p.y+dy;if(!free(S.map,nx,ny)){beep(140,.06,'square');return}
+ S.p={x:nx,y:ny};placeHero();beep(520,.04);
+ const a=S.ans.find(a=>!a.gone&&a.x===nx&&a.y===ny);if(a)setTimeout(()=>pick(a),170);
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1100)}
+function pick(a){
+ const el=$(`a${a.x}_${a.y}`),c=S.cur;
+ if(a.v===c.res){
+  S.busy=true;el.classList.add('win');S.ok++;S.streak++;
+  const secs=(Date.now()-S.qStart)/1000;const bonus=cfg.time>0?Math.max(0,Math.round(S.qLeft)):Math.max(0,Math.round(10-secs));
+  const gain=10+bonus+(S.streak>=3?5:0);S.pts+=gain;
+  toast(S.streak>=3?`¡Racha de ${S.streak}! +${gain}`:`¡Muy bien! +${gain}`);
+  beep(660,.1);setTimeout(()=>beep(880,.15),110);
+  if(cfg.time<0)S.left+=3;
+  setTimeout(next,850);
+ }else{
+  a.gone=true;el.classList.add('shake');setTimeout(()=>el.classList.add('gone'),380);
+  S.bad++;S.streak=0;S.fails.push(`${c.a} ${c.sign} ${c.b} = ${c.res} (elegiste ${a.v})`);
+  beep(200,.2,'triangle');
+  if(cfg.time<0){S.left=Math.max(0,S.left-5);toast('¡Uy! −5 segundos')}
+  else{S.lives--;$('hearts').textContent='♥'.repeat(S.lives)+'♡'.repeat(3-S.lives);toast(S.lives>0?'Prueba otra piedra':'Sin vidas');if(S.lives<=0){S.busy=true;setTimeout(finish,900)}}
+ }
+}
+function tick(){
+ if(!S||paused||!$('game').classList.contains('on'))return;
+ const bar=$('bar');
+ if(cfg.time>0&&!S.busy){S.qLeft-=.25;const f=S.qLeft/cfg.time;bar.style.width=Math.max(0,f*100)+'%';bar.classList.toggle('low',f<.3);$('clock').textContent=Math.ceil(Math.max(0,S.qLeft))+' s';
+  if(S.qLeft<=0){S.busy=true;S.lives--;S.bad++;S.streak=0;const c=S.cur;S.fails.push(`${c.a} ${c.sign} ${c.b} = ${c.res} (se acabó el tiempo)`);
+   const w=S.ans.find(a=>a.v===c.res);$(`a${w.x}_${w.y}`).classList.add('win');toast(`¡Tiempo! Era ${c.res}`);beep(180,.3,'triangle');render2();setTimeout(next,1500)}}
+ else if(cfg.time<0){S.left-=.25;bar.style.width=Math.max(0,S.left/120*100)+'%';bar.classList.toggle('low',S.left<20);$('clock').textContent=Math.ceil(Math.max(0,S.left))+' s';if(S.left<=0){S.busy=true;finish()}}
+ else if(cfg.time===0)$('clock').textContent='Sin tiempo';
+}
+function render2(){$('hearts').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives))}
+function finish(){
+ clearInterval(timerId);$('game').classList.remove('on');$('end').classList.add('on');
+ const tot=S.ok+S.bad,ratio=tot?S.ok/tot:0;const st=S.lives<=0&&cfg.time>=0?1:ratio>=.9?3:ratio>=.6?2:1;
+ $('endT').textContent=S.lives<=0&&cfg.time>=0?'¡Casi! Vuelve a intentarlo':'¡Misión cumplida!';
+ $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ const min=Math.round((Date.now()-S.t0)/1000);
+ $('sum').innerHTML=[['Aciertos',S.ok],['Fallos',S.bad],['Puntos',S.pts],['Tiempo',`${Math.floor(min/60)}:${String(min%60).padStart(2,'0')}`]].map(([k,v])=>`<span class="pill">${k}: ${v}</span>`).join('');
+ const f=$('fails');f.innerHTML='';if(S.fails.length){const h=document.createElement('b');h.textContent='Para repasar:';f.append(h);const ul=document.createElement('ul');S.fails.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});f.append(ul)}
+ try{const rec=PT.load('calc');if(!rec[cfg.lvl]||S.pts>rec[cfg.lvl]){rec[cfg.lvl]=S.pts;PT.save('calc',rec)}}catch(e){}
+ beep(523,.12);setTimeout(()=>beep(659,.12),130);setTimeout(()=>beep(784,.2),260);
+}
+function toMenu(){clearInterval(timerId);$('game').classList.remove('on');$('end').classList.remove('on');$('menu').style.display='';$('menuBtn').hidden=true;drawMenu()}
+function pause(on){paused=on;$('ov').classList.toggle('on',on)}
+
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('backBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
+$('pauseBtn').onclick=()=>pause(true);$('resumeBtn').onclick=()=>pause(false);
+$('sndBtn').onclick=()=>{sound=!sound;$('sndBtn').textContent='Sonido: '+(sound?'sí':'no');$('sndBtn').setAttribute('aria-pressed',sound)};
+document.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){const[dx,dy]=b.dataset.d.split(',').map(Number);move(dx,dy)}});
+document.addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
+ if(k&&$('game').classList.contains('on')){e.preventDefault();move(...k)}
+ if(e.key==='p'||e.key==='Escape'){if($('game').classList.contains('on'))pause(!paused)}});
+/* deslizar el dedo sobre el tablero */
+let tx=0,ty=0;$('board').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('board').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;Math.abs(dx)>Math.abs(dy)?move(Math.sign(dx),0):move(0,Math.sign(dy))});
+PT.onMerge(()=>{if($('menu').style.display!=='none')drawMenu()});PT.sync();
+drawMenu();
+}
+</script>
+</body>
+</html>
