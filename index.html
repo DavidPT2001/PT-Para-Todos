@@ -2914,7 +2914,8 @@ const PT_AREAS=[
  {id:'emo',nm:'Regulación emocional',pic:'emocion',c:'c-emo',col:'r',soon:1},
  {id:'com',nm:'Comunicación',pic:'comunicacion',c:'c-com',col:'r',soon:1}];
 const PT_MODS={
- len:{nm:'Lengua',pic:'lengua',c:'c-len',mods:[{id:'lecto',nm:'Lectoescritura',sub:'Sonidos, letras y palabras',pic:'c3',c:'c-len'},{id:'comp',nm:'Comprensión lectora',sub:'Leer y entender textos',pic:'c1',c:'c-inc',href:'comprension/'}]},
+ len:{nm:'Lengua',pic:'lengua',c:'c-len',mods:[{id:'lecto',nm:'Lectoescritura',sub:'Sonidos, letras y palabras',pic:'c3',c:'c-len'},{id:'comp',nm:'Comprensión lectora',sub:'Leer y entender textos',pic:'c1',c:'c-inc',href:'comprension/'},{id:'gram',nm:'Gramática',sub:'Sustantivo, adjetivo, determinantes',pic:'lengua',c:'c-emo',to:'gram'}]},
+ gram:{nm:'Gramática',pic:'lengua',c:'c-len',parent:'len',mods:[{id:'gsus',nm:'El sustantivo',sub:'Nombres de personas, animales y cosas',pic:'c1',c:'c-inc',href:'sustantivo/'},{id:'gadj',nm:'El adjetivo',sub:'Cómo es y cómo está',pic:'c2',c:'c-emo',href:'adjetivo/'},{id:'gdet',nm:'Los determinantes',sub:'Las palabras que van delante',pic:'c3',c:'c-fe',href:'determinantes/'}]},
  fe:{nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',mods:[{id:'c4',nm:'Cuatro en raya',sub:'Planifica y anticipa',pic:'fe',c:'c-fe',href:'cuatro/'}]},
  rec:{nm:'Recursos',pic:'c0',c:'c-com',free:1,mods:[{id:'ruleta',nm:'Ruleta de la prosodia',sub:'Lee con emoción',pic:'c0',c:'c-emo',href:'prosodia/'}]},
  mat:{nm:'Matemáticas',pic:'mates',c:'c-mat',mods:[{id:'res',nm:'Resolución de problemas',sub:'Sesiones y generador',pic:'mates',c:'c-mat',to:'res'},{id:'ops',nm:'Operaciones',sub:'Sumas, restas, multiplicaciones…',pic:'mates',c:'c-fe',to:'ops'}]},
@@ -2956,7 +2957,7 @@ function portada(){
   if(g('pt_go'))g('pt_go').onclick=()=>{PT_PEND=null;who()};
   if(g('pt_prog'))g('pt_prog').onclick=ptTeacher;
   if(g('pt_rec'))g('pt_rec').onclick=()=>ptModulos('rec');
-  if(g('pt_chg'))g('pt_chg').onclick=()=>{USER=null;PT_PEND=null;portada()};
+  if(g('pt_chg'))g('pt_chg').onclick=()=>{USER=null;PT_PEND=null;try{localStorage.removeItem('pt_cur')}catch(e){}portada()};
   app.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>ptToast(b.dataset.soon+': muy pronto'));
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const a=PT_AREAS.find(x=>x.id===b.dataset.a);
     if(a.soon)return ptToast(a.nm+': muy pronto');
@@ -2983,6 +2984,7 @@ function ptModulos(id){
 let PT_FROM=null;
 /* Después de elegir alumno (o personaje) → portada personal o el área pedida */
 area=function(){
+  try{if(USER)localStorage.setItem('pt_cur',USER.id)}catch(e){}
   if(PT_LECTO.includes(VIEW))return ptModulos('len');
   if(PT_PEND){const p=PT_PEND;PT_PEND=null;return ptModulos(p)}
   return portada()};
@@ -2991,7 +2993,9 @@ const _whoPT=who;who=function(){const r=_whoPT.apply(this,arguments);
   const t=app.querySelector('.tools');if(t){const b=document.createElement('button');b.className='sbtn';b.textContent='🏠 Inicio';b.onclick=()=>{PT_PEND=null;portada()};t.prepend(b)}
   return r};
 window.addEventListener('resize',()=>{if(VIEW==='portada'||VIEW==='ptmod'){}});
-if(VIEW==='who'&&!USER)portada();
+/* El alumno elegido se recuerda: no se vuelve a preguntar «¿Quién eres?» al moverse por la app */
+try{const c=localStorage.getItem('pt_cur'),u=c&&DB.users.find(x=>x.id===c);if(u&&!USER)USER=u}catch(e){}
+if(VIEW==='who')portada();
 
 /* Si otro módulo (en otra pestaña) cambia el progreso, lo juntamos aquí para no pisarlo */
 window.addEventListener('storage',e=>{if(e.key!=='lecto_db'||!e.newValue)return;try{const x=JSON.parse(e.newValue);mergeDB({users:x.users||[],prog:x.prog||{}})}catch(_){}});

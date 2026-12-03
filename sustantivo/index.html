@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gramática: el sustantivo · PT Para Todos</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cuaderno de gramática cálido y claro, pensado para PT (letra grande, poco texto, apoyo visual y voz).
+   IDEA: un cuaderno con pestañas (Aprende · Practica · Juega) y tres niveles por colores.
+   PICTURE: la propia actividad es la imagen: tarjetas grandes de palabras; el sustantivo siempre en azul.
+   COLOUR y TYPE: papel claro, azul «sustantivo» dominante, amarillo de acento, verde/rojo solo para acierto/error; Baloo 2 + Nunito.
+   LAYOUT: cabecera con niveles, pestañas, zona de trabajo grande; en móvil todo en una columna. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7ff,#0f1724);--card:light-dark(#ffffff,#18243a);--ink:light-dark(#152034,#e9f0fb);--muted:light-dark(#55627a,#a8b6cc);--noun:#1c64f2;--noun2:#1648b8;--nounbg:light-dark(#e3edff,#1c2f55);--sun:#ffc531;--ok:#2b9348;--bad:#d63b3b;--line:light-dark(#d9e2f2,#2a3a57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.n{color:var(--noun);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.head h1{font-size:clamp(30px,5.5vw,46px)}
+.head h1 span{color:var(--noun)}
+.lv{display:flex;gap:6px;flex-wrap:wrap}
+.lv button{background:var(--card);padding:4px 14px;font-weight:800;box-shadow:0 3px 0 var(--line);text-align:left;line-height:1.15}
+.lv button small{display:block;font-weight:700;font-size:13px;color:var(--muted)}
+.lv button[aria-pressed=true]{background:var(--noun);color:#fff;box-shadow:0 3px 0 var(--noun2)}
+.lv button[aria-pressed=true] small{color:#dbe7ff}
+.tabs{display:flex;gap:6px;margin-bottom:-2px;position:relative;z-index:1;flex-wrap:wrap}
+.tabs button{background:color-mix(in srgb,var(--card) 60%,transparent);padding:4px 20px;border-radius:16px 16px 0 0;font-family:"Baloo 2";font-size:22px;font-weight:800;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--noun)}
+.sheet{background:var(--card);border-radius:0 20px 20px 20px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 0 var(--line);min-height:420px}
+.say{background:var(--nounbg);color:var(--noun2);font-weight:800;padding:0 12px;font-size:15px;white-space:nowrap}
+:root[data-theme=dark] .say{color:#a9c4ff}
+.ghost{background:var(--bg);padding:0 16px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.go{background:var(--sun);color:#3a2a00;font-family:"Baloo 2";font-size:24px;font-weight:800;padding:4px 26px;box-shadow:0 4px 0 #c9921a}
+</style>
+<div class="wrap">
+<div class="head">
+<h1>Gramática: el <span>sustantivo</span></h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="ghost" onclick="location.href='../'">🏠 Inicio</button><div class="lv" id="lv" role="group" aria-label="Nivel"></div><button class="chbtn" id="chOpen">Chuleta</button></div>
+</div>
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-t="aprende" aria-selected="true">Aprende</button>
+<button role="tab" data-t="practica" aria-selected="false">Practica</button>
+<button role="tab" data-t="juega" aria-selected="false">Juega</button>
+</div>
+
+<style>
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.lc{border:2px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.lc h2{font-size:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.lc p{margin:0}
+.lc h2 .say{flex:none}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--nounbg);color:var(--noun2);border-radius:12px;padding:4px 12px;font-weight:800;font-size:19px}
+:root[data-theme=dark] .chip{color:#bcd2ff}
+.chip.pl{background:color-mix(in srgb,var(--sun) 30%,transparent);color:inherit}
+.tip{background:color-mix(in srgb,var(--sun) 22%,transparent);border-radius:14px;padding:10px 14px;font-weight:700}
+.rule{display:grid;gap:2px;font-size:17px}
+.rule b{margin-top:6px;color:var(--noun2)}
+:root[data-theme=dark] .rule b{color:#a9c4ff}
+.rule span{padding-left:12px;border-left:3px solid var(--line)}
+.hero{grid-column:1/-1;background:var(--nounbg);border:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:center}
+.hero .big{font-size:clamp(38px,6vw,60px);color:var(--noun);text-wrap:balance}
+.hero .chip{background:var(--card)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}}
+.chbtn{background:var(--sun);color:#3a2a00;font-weight:800;padding:0 16px;box-shadow:0 3px 0 #c9921a}
+.chov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}
+.chov.on{display:block}
+.chp{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);box-shadow:-6px 0 0 var(--sun);display:flex;flex-direction:column}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:2px solid var(--line)}
+.chh h2{font-size:30px}
+.chb{overflow-y:auto;padding:14px 18px 30px;display:grid;gap:12px}
+.cs{border:2px solid var(--line);border-radius:16px;padding:12px 14px;scroll-margin-top:10px}
+.cs.focus{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,var(--card))}
+.cs h3{font-size:22px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;color:var(--noun2)}
+:root[data-theme=dark] .cs h3{color:var(--noun)}
+.cs ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:17px}
+.hint{background:color-mix(in srgb,var(--sun) 25%,transparent);color:inherit;font-weight:800;padding:0 14px;font-size:16px}
+</style>
+<section class="sheet" id="sheet"></section>
+<div class="chov" id="chov"><div class="chp" role="dialog" aria-modal="true" aria-labelledby="chT"><div class="chh"><h2 id="chT">Chuleta</h2><button class="ghost" id="chX">Cerrar</button></div><div class="chb" id="chB"></div></div></div>
+</div>
+
+<style>
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.set{background:var(--bg);text-align:left;padding:16px;border:2px solid var(--line);display:grid;gap:4px;min-height:110px;align-content:start}
+.set b{font-family:"Baloo 2";font-size:22px;line-height:1.1}
+.set small{color:var(--muted);font-weight:700}
+.set .st{color:var(--sun);font-size:22px;letter-spacing:2px}
+.run{display:grid;gap:16px;justify-items:center;text-align:center}
+.bar{width:100%;height:10px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--noun);transition:width .3s}
+.prompt{font-size:20px;font-weight:800;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.word{font-family:"Baloo 2";font-weight:800;font-size:clamp(40px,8vw,68px);line-height:1.1}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.opt{background:var(--bg);border:3px solid var(--line);font-size:22px;font-weight:800;padding:8px 22px;min-width:120px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{background:var(--bad);border-color:var(--bad);color:#fff;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sent{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:clamp(24px,4.5vw,34px);font-weight:800}
+.tok{background:var(--bg);border:3px solid var(--line);padding:2px 12px;border-radius:12px;font-family:"Baloo 2"}
+.tok.sel{border-color:var(--noun);background:var(--nounbg);color:var(--noun2)}
+:root[data-theme=dark] .tok.sel{color:#bcd2ff}
+.tok.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tok.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.tok.miss{border-style:dashed;border-color:var(--ok)}
+.fb{min-height:56px;font-weight:800;font-size:19px;max-width:620px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.done{text-align:center;display:grid;gap:12px;justify-items:center}
+.done .st{font-size:56px;color:var(--sun);letter-spacing:6px}
+.rev{text-align:left;color:var(--muted);font-size:16px;max-width:560px}
+</style>
+
+<style>
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gtop .pill{background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:800}
+.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;aspect-ratio:3/2;max-height:420px;margin:0 auto}
+.slot{border-radius:18px;background:var(--bg);border:2px dashed var(--line);display:grid;place-items:center;position:relative;overflow:hidden}
+.bub{position:absolute;inset:8%;border-radius:999px;background:var(--card);border:3px solid var(--noun);font-family:"Baloo 2";font-weight:800;font-size:clamp(18px,3.6vw,30px);display:grid;place-items:center;animation:pop .25s;padding:0 6px}
+.bub::after{content:"";position:absolute;left:12%;right:12%;bottom:6%;height:5px;border-radius:4px;background:var(--line);transform-origin:left;animation:life var(--life) linear forwards}
+@keyframes pop{from{transform:scale(.3)}}
+@keyframes life{from{transform:scaleX(1);background:var(--noun)}to{transform:scaleX(0);background:var(--bad)}}
+.bub.hit{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.1);transition:.15s}
+.bub.bad{background:var(--bad);border-color:var(--bad);color:#fff;animation:sh .35s}
+.gintro{text-align:center;display:grid;gap:14px;justify-items:center;padding:20px 0}
+</style>
+
+<script src="../ptmod.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- contenidos ---------- */
+const LV=[
+{n:'Nivel 1',c:'1.º y 2.º',
+ learn:[
+  {h:'¿Qué es un nombre?',hero:1,p:'Los nombres o <span class="n">sustantivos</span> son las palabras que sirven para <b>nombrar</b>.',ex:['🧒 niño','🐶 perro','🪑 silla','🏫 colegio']},
+  {h:'Nombramos…',rule:[['Personas','mamá, Lucía, médico'],['Animales','gato, pez, Toby'],['Cosas','mesa, lápiz, pelota'],['Lugares','casa, parque, Madrid']]},
+  {h:'Común y propio',p:'El nombre <b>común</b> nombra a cualquiera: <span class="n">niña</span>. El nombre <b>propio</b> nombra a uno en concreto: <span class="n">Lucía</span>.',tip:'Los nombres propios empiezan con MAYÚSCULA.'},
+  {h:'Uno o muchos',p:'Si nombra <b>uno</b> está en singular. Si nombra <b>muchos</b> está en plural.',ex:['gato','gatos','flor','flores'],pl:[1,3]}],
+ sets:[
+  {t:'¿Es un nombre?',d:'Mira la palabra y decide',type:'c',q:'¿Esta palabra es un nombre?',o:['Sí','No'],it:[['🐶 perro','Sí','Nombra un animal.'],['🏃 correr','No','Es una acción, no un nombre.'],['🪑 mesa','Sí','Nombra una cosa.'],['🔵 azul','No','Dice cómo es algo; no es un nombre.'],['👧 María','Sí','Nombra a una persona.'],['🦘 saltar','No','Es una acción.'],['🏠 casa','Sí','Nombra un lugar o una cosa.'],['🐘 grande','No','Dice cómo es algo.']]},
+  {t:'Común o propio',d:'¿Nombra a cualquiera o a uno en concreto?',type:'c',q:'¿Qué clase de nombre es?',o:['Común','Propio'],it:[['niña','Común','Puede ser cualquier niña.'],['Lucía','Propio','Es una niña en concreto. Lleva mayúscula.'],['ciudad','Común','Puede ser cualquier ciudad.'],['Madrid','Propio','Es una ciudad en concreto.'],['perro','Común','Puede ser cualquier perro.'],['Toby','Propio','Es el nombre de un perro en concreto.'],['río','Común','Puede ser cualquier río.'],['Ebro','Propio','Es un río en concreto.']]},
+  {t:'Uno o muchos',d:'Singular o plural',type:'c',q:'¿Nombra uno o muchos?',o:['Uno','Muchos'],it:[['🐱 gato','Uno','«gato» es singular.'],['🌸 flores','Muchos','«flores» es plural: termina en -es.'],['🍎 manzanas','Muchos','«manzanas» es plural: termina en -s.'],['⚽ pelota','Uno','«pelota» es singular.'],['🐟 peces','Muchos','«peces» es plural.'],['📕 libro','Uno','«libro» es singular.']]},
+  {t:'Busca los nombres',d:'Toca los nombres de la frase',type:'f',it:[{s:'El perro come pan.',n:['perro','pan']},{s:'Lucía juega con su gato.',n:['Lucía','gato']},{s:'Mi abuela vive en Sevilla.',n:['abuela','Sevilla']},{s:'La niña tiene una pelota roja.',n:['niña','pelota']},{s:'Los pájaros cantan en el árbol.',n:['pájaros','árbol']}]}],
+ game:{yes:['perro','casa','mesa','niño','gato','pan','sol','luna','flor','lápiz','coche','pez','Ana','Toby','mamá','árbol','libro','pelota','tren','leche'],no:['correr','azul','grande','saltar','comer','rojo','feliz','dormir','bonito','alto','jugar','pequeño','cantar','frío'],life:4200,every:1300}},
+
+{n:'Nivel 2',c:'3.º y 4.º',
+ learn:[
+  {h:'El sustantivo',hero:1,p:'El <span class="n">sustantivo</span> nombra personas, animales, cosas, lugares… y cambia de <b>género</b> y <b>número</b>.',ex:['actor','actriz','lápiz','lápices']},
+  {h:'Común y propio',p:'<b>Común</b>: nombra a cualquiera (<span class="n">río</span>). <b>Propio</b>: nombra a uno en concreto (<span class="n">Tajo</span>).',tip:'Los propios llevan mayúscula.'},
+  {h:'Individual y colectivo',p:'<b>Individual</b>: nombra a uno (<span class="n">oveja</span>). <b>Colectivo</b>: en singular nombra a un grupo (<span class="n">rebaño</span>).',ex:['abeja → enjambre','árbol → arboleda','músico → orquesta','barco → flota']},
+  {h:'El género',p:'Puede ser <b>masculino</b> (el) o <b>femenino</b> (la). El femenino se forma así:',rule:[['-o → -a','niño → niña'],['+ a','pintor → pintora'],['-esa, -isa, -triz','príncipe → princesa · actor → actriz'],['Otra palabra','caballo → yegua'],['Cambia el artículo','el estudiante → la estudiante']]},
+  {h:'El número',p:'<b>Singular</b> (uno) o <b>plural</b> (varios). El plural se forma así:',rule:[['+ s','casa → casas · sofá → sofás'],['+ es','flor → flores · mes → meses'],['-z → -ces','lápiz → lápices · pez → peces'],['No cambia','el lunes → los lunes']]}],
+ sets:[
+  {t:'Individual o colectivo',d:'¿Uno o un grupo?',type:'c',q:'¿Qué clase de sustantivo es?',o:['Individual','Colectivo'],it:[['rebaño','Colectivo','En singular nombra un grupo de ovejas.'],['oveja','Individual','Nombra a un solo animal.'],['enjambre','Colectivo','Es un grupo de abejas.'],['abeja','Individual','Nombra a una sola abeja.'],['arboleda','Colectivo','Es un grupo de árboles.'],['orquesta','Colectivo','Es un grupo de músicos.'],['músico','Individual','Nombra a una persona.'],['flota','Colectivo','Es un grupo de barcos.']]},
+  {t:'El femenino',d:'Elige el femenino correcto',type:'c',q:'¿Cuál es el femenino?',it:[['el niño','la niña','-o cambia a -a.',['la niña','la niñesa','la niñatriz']],['el actor','la actriz','Se forma con -triz.',['la actora','la actriz','la actoresa']],['el caballo','la yegua','Es una palabra distinta.',['la caballa','la yegua','la caballesa']],['el príncipe','la princesa','Se forma con -esa.',['la príncipa','la princesa','la principisa']],['el gallo','la gallina','Se forma con -ina.',['la galla','la gallina','la gallesa']],['el estudiante','la estudiante','Solo cambia el artículo.',['la estudianta','la estudiante','la estudiantesa']],['el toro','la vaca','Es una palabra distinta.',['la tora','la vaca','la toresa']],['el rey','la reina','Se forma con -ina.',['la reya','la reina','la reyesa']]]},
+  {t:'El plural',d:'Elige el plural correcto',type:'c',q:'¿Cuál es el plural?',it:[['lápiz','lápices','La -z cambia a -ces.',['lápizs','lápices','lápizes']],['flor','flores','Termina en consonante: + es.',['flors','flores','floros']],['sofá','sofás','Termina en -á: + s.',['sofás','sofaes','sofases']],['pez','peces','La -z cambia a -ces.',['pezs','peces','pezes']],['mes','meses','Termina en consonante: + es.',['mess','meses','mesos']],['lunes','lunes','No cambia: los lunes.',['luneses','lunes','lunss']],['camión','camiones','+ es y pierde la tilde.',['camións','camiones','camiónes']],['árbol','árboles','Termina en consonante: + es.',['árbols','árboles','arboles']]]},
+  {t:'Busca los sustantivos',d:'Toca todos los sustantivos',type:'f',it:[{s:'El rebaño de ovejas cruzó el río Tajo.',n:['rebaño','ovejas','río','Tajo']},{s:'Mi hermano Pablo compró tres lápices nuevos.',n:['hermano','Pablo','lápices']},{s:'La orquesta tocó en la plaza del pueblo.',n:['orquesta','plaza','pueblo']},{s:'Los peces nadan en el acuario de Valencia.',n:['peces','acuario','Valencia']},{s:'La actriz saludó al público con alegría.',n:['actriz','público','alegría']}]}],
+ game:{yes:['rebaño','actriz','lápices','peces','orquesta','Valencia','jardín','camiones','reina','enjambre','flota','sofá','río','pueblo','yegua','meses','princesa','árboles'],no:['nadar','rápido','nuevos','cantaba','verde','feliz','saltan','lejos','bonita','escribe','muy','fuerte','encima','corrieron'],life:3600,every:1150}},
+
+{n:'Nivel 3',c:'5.º y 6.º',
+ learn:[
+  {h:'El sustantivo',hero:1,p:'Es la palabra que nombra seres, objetos, lugares, sentimientos o ideas. Es el <b>núcleo del sintagma nominal</b> y tiene <b>género</b> y <b>número</b>.',ex:['la amistad','un enjambre','el Mediterráneo']},
+  {h:'Clases de sustantivos',rule:[['Común / propio','ciudad / Toledo'],['Concreto / abstracto','mesa (se percibe) / alegría (se piensa o se siente)'],['Individual / colectivo','abeja / enjambre'],['Contable / incontable','silla (se cuenta) / arena (no se cuenta)']]},
+  {h:'El género',p:'Además del femenino con terminación (<span class="n">león → leona</span>), hay casos especiales:',rule:[['Heterónimos','padre / madre · caballo / yegua'],['Comunes en cuanto al género','el / la pianista · el / la joven'],['Epicenos','la jirafa macho / la jirafa hembra']]},
+  {h:'El número',p:'Plural con <b>-s</b>, <b>-es</b> o <b style="white-space:nowrap">-z → -ces</b>, y algunos casos especiales:',rule:[['Invariables','la crisis → las crisis'],['Solo plural','gafas, tijeras, víveres'],['Cambia la tilde','examen → exámenes · carácter → caracteres']],tip:'Truco: pon «el» o «la» delante. Si suena bien, es un sustantivo.'}],
+ sets:[
+  {t:'Concreto o abstracto',d:'¿Se percibe con los sentidos o se piensa?',type:'c',q:'¿Qué clase de sustantivo es?',o:['Concreto','Abstracto'],it:[['alegría','Abstracto','No se ve ni se toca: se siente.'],['mesa','Concreto','Se puede ver y tocar.'],['libertad','Abstracto','Es una idea.'],['viento','Concreto','Se percibe con los sentidos: lo notamos.'],['miedo','Abstracto','Es un sentimiento.'],['ordenador','Concreto','Se puede ver y tocar.'],['amistad','Abstracto','Es una relación, una idea.'],['perfume','Concreto','Se percibe con el olfato.']]},
+  {t:'Contable o incontable',d:'¿Se puede contar?',type:'c',q:'¿Qué clase de sustantivo es?',o:['Contable','Incontable'],it:[['arena','Incontable','No decimos «tres arenas».'],['silla','Contable','Podemos decir «tres sillas».'],['agua','Incontable','No decimos «dos aguas» para cantidad.'],['manzana','Contable','Podemos decir «cinco manzanas».'],['harina','Incontable','Se mide, no se cuenta.'],['moneda','Contable','Podemos decir «dos monedas».'],['leche','Incontable','Se mide en litros, no se cuenta.'],['oro','Incontable','Se mide en gramos.']]},
+  {t:'Géneros especiales',d:'¿Cómo forma el femenino?',type:'c',q:'¿Qué tipo de género tiene?',o:['Terminación','Heterónimo','Común en género','Epiceno'],it:[['caballo / yegua','Heterónimo','Son palabras distintas.'],['jirafa','Epiceno','Una sola forma: jirafa macho / jirafa hembra.'],['el / la pianista','Común en género','Solo cambia el artículo.'],['león / leona','Terminación','Se añade -a.'],['ballena','Epiceno','Una sola forma: ballena macho / ballena hembra.'],['padre / madre','Heterónimo','Son palabras distintas.'],['el / la joven','Común en género','Solo cambia el artículo.'],['actor / actriz','Terminación','Cambia a -triz.']]},
+  {t:'Plurales difíciles',d:'Elige el plural correcto',type:'c',q:'¿Cuál es el plural?',it:[['la crisis','las crisis','Es invariable.',['las crisises','las crisis','las crisiss']],['el examen','los exámenes','Añade -es y lleva tilde.',['los examenes','los exámenes','los exámens']],['el carácter','los caracteres','Cambia el acento de sílaba.',['los carácteres','los caracteres','los carácters']],['el virus','los virus','Es invariable.',['los viruses','los virus','los virusos']],['el joven','los jóvenes','Añade -es y lleva tilde.',['los jovenes','los jóvenes','los jóvens']],['el régimen','los regímenes','Cambia el acento de sílaba.',['los régimenes','los regímenes','los régimens']],['el cáliz','los cálices','La -z cambia a -ces.',['los cálizes','los cálices','los cálizs']],['el menú','los menús','Termina en -ú: + s.',['los menúes','los menús','los menuses']]]},
+  {t:'Busca los sustantivos',d:'Toca todos los sustantivos',type:'f',it:[{s:'La amistad de Clara y Marta es un tesoro.',n:['amistad','Clara','Marta','tesoro']},{s:'El enjambre de abejas produjo miel en primavera.',n:['enjambre','abejas','miel','primavera']},{s:'Sentí una gran alegría al ver el mar Mediterráneo.',n:['alegría','mar','Mediterráneo']},{s:'La valentía del bombero salvó a la familia.',n:['valentía','bombero','familia']},{s:'Las tijeras y las gafas están en el cajón.',n:['tijeras','gafas','cajón']}]}],
+ game:{yes:['amistad','enjambre','libertad','crisis','tijeras','valentía','alegría','Pirineos','arena','jóvenes','regímenes','belleza','pianista','miedo','justicia','felicidad','orquesta','exámenes'],no:['feliz','valiente','libre','bello','justo','temeroso','amable','alegremente','entre','aunque','construyeron','brillante','nunca','sobre','tranquilo','escribiremos'],life:3000,every:1000}}];
+
+const CHEAT=[
+[{h:'¿Es un nombre?',l:['Nombra personas, animales, cosas o lugares.','Truco: ¿puedo decir «el» o «la» delante? el perro ✔ · el correr ✘ · el azul (color) ✘']},
+ {h:'Común o propio',l:['Común: puede ser cualquiera → niña, perro, ciudad.','Propio: uno en concreto → Lucía, Toby, Madrid.','El propio empieza con MAYÚSCULA.']},
+ {h:'Uno o muchos',l:['Uno (singular): gato, flor.','Muchos (plural): gatos, flores.','Truco: si acaba en -s o -es, suelen ser muchos.']},
+ {h:'Buscar nombres en una frase',l:['Mira la palabra que va después de el, la, los, las, un, una, mi, su…','Busca también las palabras con mayúscula: Lucía, Sevilla.']}],
+[{h:'Individual o colectivo',l:['Individual: nombra a uno → oveja.','Colectivo: en singular nombra un grupo → rebaño.','Parejas: oveja → rebaño · abeja → enjambre · árbol → arboleda · músico → orquesta · barco → flota.']},
+ {h:'El femenino',l:['-o → -a: niño → niña.','+ a: pintor → pintora.','-esa, -isa, -triz: príncipe → princesa · actor → actriz.','Otra palabra: caballo → yegua · toro → vaca · gallo → gallina.','Solo cambia el artículo: el estudiante → la estudiante.']},
+ {h:'El plural',l:['Acaba en vocal → + s: casa → casas · sofá → sofás.','Acaba en consonante → + es: flor → flores · mes → meses.','Acaba en -z → -ces: lápiz → lápices · pez → peces.','No cambia: el lunes → los lunes.','Ojo con la tilde: camión → camiones.']},
+ {h:'Buscar sustantivos',l:['Truco: ¿puedo poner «el» o «la» delante?','Pueden ir sin artículo: compró lápices · con alegría.','Los nombres propios también cuentan: Pablo, Tajo, Valencia.']}],
+[{h:'Concreto o abstracto',l:['Concreto: se percibe con los sentidos (ver, oír, tocar, oler) → mesa, viento, perfume.','Abstracto: se piensa o se siente → alegría, miedo, libertad.','Truco: ¿lo puedo notar con los sentidos?']},
+ {h:'Contable o incontable',l:['Contable: se cuenta → una silla, tres sillas.','Incontable: se mide → un kilo de harina, un vaso de agua.','Truco: ¿puedo decir «tres ___»?']},
+ {h:'Géneros especiales',l:['Terminación: león → leona · actor → actriz.','Heterónimos (palabra distinta): padre / madre · caballo / yegua.','Comunes en cuanto al género (cambia el artículo): el / la pianista.','Epicenos (una sola forma): la jirafa macho / la jirafa hembra.']},
+ {h:'Plurales difíciles',l:['Llanas acabadas en -is, -us → no cambian: la crisis → las crisis · el virus → los virus.','La sílaba fuerte se mantiene: examen → exámenes · joven → jóvenes.','Pocas veces cambia: carácter → caracteres · régimen → regímenes.','-z → -ces: cáliz → cálices · -ú → + s: menú → menús.']},
+ {h:'Buscar sustantivos',l:['Truco: ¿puedo poner «el» o «la» delante?','Los abstractos también son sustantivos: amistad, valentía, alegría.','Los propios también: Clara, Mediterráneo.']}]];
+
+/* ---------- estado ---------- */
+let lv=0,tab='aprende',run=null,game=null;
+try{const s=JSON.parse(localStorage.getItem('gs-st')||'{}');if(s.lv>=0&&s.lv<3)lv=s.lv}catch(e){}
+let stars={};try{stars=PT.load('gsus')}catch(e){}
+const save=()=>{try{localStorage.setItem('gs-st',JSON.stringify({lv}));PT.save('gsus',stars)}catch(e){}};
+/* aviso opcional a la app que contiene este juego */
+const report=d=>{try{window.parent.postMessage(Object.assign({origen:'gramatica-sustantivo',nivel:lv+1},d),'*')}catch(e){}};
+let voice=null;
+function say(t){try{const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s.,;:¿?¡!«»()\/-]/gu,''));u.lang='es-ES';u.rate=.9;if(!voice){voice=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'))||null}if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function beep(f,d=.12){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sayBtn=t=>`<button class="say" data-say="${esc(t)}" aria-label="Escuchar">🔊 Escuchar</button>`;
+
+function drawHead(){
+ $('lv').innerHTML=LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===lv}">${l.n}<small>${l.c}</small></button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+}
+function draw(){stopGame();drawHead();({aprende:drawLearn,practica:drawSets,juega:drawGameIntro})[tab]()}
+
+/* ---------- APRENDE ---------- */
+function drawLearn(){
+ const L=LV[lv].learn;
+ $('sheet').innerHTML=`<div class="learn">${L.map(c=>{
+  const txt=[c.h,c.p||'',(c.rule||[]).map(r=>r.join(': ')).join('. '),c.tip||''].join('. ');
+  return `<article class="lc${c.hero?' hero':''}">${c.hero?`<div class="big">${esc(c.h)}</div><div style="display:grid;gap:10px">`:''}
+   <h2>${c.hero?'':esc(c.h)}${sayBtn(txt)}</h2>
+   ${c.p?`<p>${c.p}</p>`:''}
+   ${c.rule?`<div class="rule">${c.rule.map(r=>`<b>${esc(r[0])}</b><span>${esc(r[1])}</span>`).join('')}</div>`:''}
+   ${c.ex?`<div class="ex">${c.ex.map((e,i)=>`<span class="chip${(c.pl||[]).includes(i)?' pl':''}">${esc(e)}</span>`).join('')}</div>`:''}
+   ${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}${c.hero?'</div>':''}</article>`}).join('')}</div>
+  <div style="text-align:center;margin-top:20px"><button class="go" data-goto="practica">¡A practicar!</button></div>`;
+}
+
+/* ---------- PRACTICA ---------- */
+const key=i=>`${lv}-${i}`;
+function drawSets(){
+ const S=LV[lv].sets;
+ $('sheet').innerHTML=`<p style="margin:0 0 14px;color:var(--muted);font-weight:700">Elige una actividad. Las estrellas guardan tu mejor resultado.</p>
+ <div class="sets">${S.map((s,i)=>{const st=stars[key(i)]||0;return `<button class="set" data-set="${i}"><b>${esc(s.t)}</b><small>${esc(s.d)} · ${s.it.length} preguntas</small><span class="st" aria-label="${st} estrellas">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`}).join('')}</div>`;
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startSet(i){const s=LV[lv].sets[i];run={i,s,items:shuffle(s.it),k:0,ok:0,fails:[],first:true,cheat:0};drawItem()}
+function drawItem(){
+ const r=run,s=r.s,it=r.items[r.k];r.first=true;r.busy=false;
+ const head=`<div class="bar"><i style="width:${r.k/r.items.length*100}%"></i></div><div style="display:flex;justify-content:space-between;width:100%;font-weight:800;color:var(--muted)"><span>${esc(s.t)}</span><span>${r.k+1} / ${r.items.length}</span></div>`;
+ if(s.type==='c'){
+  const [w,a,why,o]=it,opts=o?shuffle(o):s.o;
+  $('sheet').innerHTML=`<div class="run">${head}<div class="prompt">${esc(s.q)} ${sayBtn(s.q+' '+w)} <button class="hint" data-hint="1">Mirar la chuleta</button></div><div class="word">${esc(w)}</div>
+  <div class="opts">${opts.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+ }else{
+  const toks=it.s.split(' ');
+  $('sheet').innerHTML=`<div class="run">${head}<div class="prompt">Toca todos los sustantivos ${sayBtn(it.s)} <button class="hint" data-hint="1">Mirar la chuleta</button></div>
+  <div class="sent">${toks.map((t,j)=>`<button class="tok" data-j="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
+  <button class="go" id="chk">Comprobar</button><div class="fb" id="fb" aria-live="polite"></div></div>`;
+ }
+}
+const clean=t=>t.replace(/[.,;:¿?¡!«»]/g,'');
+function answerChoice(btn){
+ const r=run;if(r.busy)return;const [w,a,why]=r.items[r.k],fb=$('fb');
+ if(btn.dataset.a===a){r.busy=true;btn.classList.add('ok');if(r.first)r.ok++;fb.className='fb ok';fb.textContent='¡Muy bien! '+why;beep(660);setTimeout(()=>beep(880),100);setTimeout(()=>{if(run===r)next()},1500)}
+ else{btn.classList.add('no');btn.disabled=true;if(r.first){r.fails.push(`${w} → ${a}`)}r.first=false;fb.className='fb no';fb.textContent='Casi. Vuelve a intentarlo.';beep(200,.2)}
+}
+function check(){
+ const r=run;if(r.busy)return;const it=r.items[r.k],want=new Set(it.n);
+ const toks=[...document.querySelectorAll('.tok')];let good=true;
+ toks.forEach(t=>{const w=clean(t.textContent),sel=t.classList.contains('sel'),is=want.has(w);
+  if(sel&&is)t.classList.add('ok');else if(sel&&!is){t.classList.add('no');good=false}else if(!sel&&is){t.classList.add('miss');good=false}});
+ const fb=$('fb');r.busy=true;
+ if(good){r.ok++;fb.className='fb ok';fb.textContent='¡Perfecto! Has encontrado todos los sustantivos.';beep(660);setTimeout(()=>beep(880),100)}
+ else{r.fails.push(`${it.s} → ${it.n.join(', ')}`);fb.className='fb no';fb.innerHTML=`Los sustantivos son: <span class="n">${esc(it.n.join(', '))}</span>. Los de borde discontinuo se te escaparon.`;beep(200,.2)}
+ $('chk').textContent='Siguiente';$('chk').id='nxt';
+}
+function next(){if(!run)return;run.k++;if(run.k>=run.items.length)return finishSet();drawItem()}
+function finishSet(){
+ const r=run,ratio=r.ok/r.items.length,st=ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;
+ if(st>(stars[key(r.i)]||0)){stars[key(r.i)]=st;save()}
+ report({tipo:'actividad',actividad:r.s.t,aciertos:r.ok,total:r.items.length,estrellas:st,chuleta:r.cheat});
+ $('sheet').innerHTML=`<div class="done"><h2 class="big" style="font-size:40px">${st===3?'¡Genial!':st===2?'¡Muy bien!':'¡Sigue practicando!'}</h2>
+ <div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="margin:0;font-weight:800">${r.ok} de ${r.items.length} a la primera</p>${r.cheat?`<p style="margin:0;color:var(--muted);font-weight:700">Has mirado la chuleta ${r.cheat} ${r.cheat>1?'veces':'vez'}.</p>`:''}
+ ${r.fails.length?`<div class="rev"><b>Para repasar:</b><ul>${r.fails.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" data-set="${r.i}">Repetir</button><button class="ghost" data-goto="practica">Otras actividades</button></div></div>`;
+ beep(523);setTimeout(()=>beep(659),130);setTimeout(()=>beep(784),260);run=null;
+}
+
+/* ---------- JUEGA: caza sustantivos ---------- */
+function drawGameIntro(){
+ $('sheet').innerHTML=`<div class="gintro"><h2 class="big" style="font-size:clamp(32px,6vw,48px)">Caza <span class="n">sustantivos</span></h2>
+ <p style="margin:0;max-width:520px">Aparecerán palabras en burbujas. <b>Toca solo los sustantivos</b> antes de que desaparezcan. Si tocas otra palabra, pierdes un punto. Tienes 60 segundos.</p>
+ ${sayBtn('Caza sustantivos. Toca solo los sustantivos antes de que desaparezcan.')}
+ <button class="go" id="gstart">¡Empezar!</button><p id="grec" style="margin:0;color:var(--muted);font-weight:700"></p></div>`;
+ try{const b=+localStorage.getItem('gs-best-'+lv);if(b)$('grec').textContent='Tu mejor puntuación en este nivel: '+b}catch(e){}
+}
+function startGame(){
+ const G=LV[lv].game;
+ game={pts:0,hit:0,bad:0,miss:[],left:60,slots:Array(9).fill(null),tm:[]};
+ $('sheet').innerHTML=`<div class="gtop"><span class="pill">Puntos: <b id="gp">0</b></span><span class="pill">Tiempo: <b id="gt">60</b> s</span><button class="ghost" id="gstop">Terminar</button></div>
+ <div class="field" id="field">${Array.from({length:9},(_,i)=>`<div class="slot" data-s="${i}"></div>`).join('')}</div>`;
+ const spawn=()=>{if(!game)return;const free=game.slots.map((v,i)=>v?null:i).filter(v=>v!==null);if(!free.length)return;
+  const s=free[Math.floor(Math.random()*free.length)],isN=Math.random()<.55,pool=isN?G.yes:G.no,w=pool[Math.floor(Math.random()*pool.length)];
+  const el=document.createElement('button');el.className='bub';el.textContent=w;el.style.setProperty('--life',G.life+'ms');el.dataset.n=isN?1:0;
+  const slot=document.querySelector(`.slot[data-s="${s}"]`);slot.append(el);game.slots[s]=el;
+  el.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;
+   if(isN){game.pts++;game.hit++;el.classList.add('hit');beep(700,.08)}else{game.pts=Math.max(0,game.pts-1);game.bad++;el.classList.add('bad');beep(180,.15)}
+   $('gp').textContent=game.pts;setTimeout(()=>{el.remove();if(game)game.slots[s]=null},300)};
+  setTimeout(()=>{if(game&&!el.dataset.done&&el.isConnected){if(isN&&!game.miss.includes(w))game.miss.push(w);el.remove();game.slots[s]=null}},G.life)};
+ spawn();game.tm.push(setInterval(spawn,G.every));
+ game.tm.push(setInterval(()=>{game.left--;$('gt').textContent=game.left;if(game.left<=0)endGame()},1000));
+}
+function stopGame(){if(game){game.tm.forEach(clearInterval);game=null}}
+function endGame(){
+ const g=game;stopGame();let best=0;try{best=+localStorage.getItem('gs-best-'+lv)||0;if(g.pts>best)localStorage.setItem('gs-best-'+lv,g.pts)}catch(e){}
+ report({tipo:'juego',puntos:g.pts,aciertos:g.hit,errores:g.bad});
+ $('sheet').innerHTML=`<div class="done"><h2 class="big" style="font-size:40px">¡Tiempo!</h2><p style="margin:0;font-size:24px;font-weight:800">${g.pts} puntos${g.pts>best?' · ¡nuevo récord!':''}</p>
+ <p style="margin:0;color:var(--muted);font-weight:700">Sustantivos cazados: ${g.hit} · Palabras equivocadas: ${g.bad}</p>
+ ${g.miss.length?`<div class="rev"><b>Sustantivos que se escaparon:</b> ${g.miss.map(esc).join(', ')}</div>`:''}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="gstart">Jugar otra vez</button><button class="ghost" data-goto="practica">Ir a practicar</button></div></div>`;
+ beep(523);setTimeout(()=>beep(784),150);
+}
+
+/* ---------- CHULETA ---------- */
+let chFrom=null;
+function openCheat(focus){
+ const C=CHEAT[lv];
+ $('chT').textContent='Chuleta · '+LV[lv].n;
+ $('chB').innerHTML=C.map((c,i)=>`<section class="cs${i===focus?' focus':''}" id="cs${i}"><h3>${esc(c.h)} ${sayBtn(c.h+'. '+c.l.join('. '))}</h3><ul>${c.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
+ chFrom=document.activeElement;$('chov').classList.add('on');$('chX').focus();
+ if(focus>=0){const el=$('cs'+focus);if(el)el.scrollIntoView({block:'start'})}else $('chB').scrollTop=0;
+ report({tipo:'chuleta',apartado:focus>=0?C[focus].h:'general'});
+}
+function closeCheat(){$('chov').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}if(chFrom&&chFrom.isConnected)chFrom.focus()}
+$('chOpen').onclick=()=>{let f=-1;if(run&&tab==='practica'){f=run.i;run.cheat++}openCheat(f)};
+$('chX').onclick=closeCheat;
+$('chov').addEventListener('click',e=>{if(e.target.id==='chov')closeCheat();const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('chov').classList.contains('on'))closeCheat()});
+
+/* ---------- eventos ---------- */
+$('lv').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lv=+b.dataset.l;save();run=null;draw()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;run=null;draw()};
+$('sheet').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.say){say(t.dataset.say);return}
+ if(t.dataset.hint){if(run){run.cheat++;openCheat(run.i)}return}
+ if(t.dataset.goto){tab=t.dataset.goto;run=null;draw();return}
+ if(t.dataset.set){startSet(+t.dataset.set);return}
+ if(t.classList.contains('opt')){answerChoice(t);return}
+ if(t.classList.contains('tok')&&run&&!run.busy){t.classList.toggle('sel');t.setAttribute('aria-pressed',t.classList.contains('sel'));beep(520,.04);return}
+ if(t.id==='chk'){check();return}
+ if(t.id==='nxt'){next();return}
+ if(t.id==='gstart'){startGame();return}
+ if(t.id==='gstop'){endGame();return}
+});
+PT.onMerge(p=>{stars=PT.merge(stars,p);if(tab==='practica'&&!run)draw()});PT.sync();
+draw();
+}
+</script>
+</body>
+</html>
