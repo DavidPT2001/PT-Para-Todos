@@ -859,6 +859,24 @@ applySet();home();
 .pv-body{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .pv-pg{position:relative;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4);flex:none;overflow:hidden}
 .pv-pg>span{position:absolute;right:8px;bottom:6px;font-size:.75rem;color:#888}
+
+.gen2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;max-width:1300px;margin:0 auto;align-items:start}
+.gen-side{background:#fff;border-radius:22px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;gap:16px;position:sticky;top:10px}
+.gen-sbtns{display:flex;flex-direction:column;gap:10px}
+.gen-sbtns button{width:100%}
+.gen-main{background:#fff;border-radius:22px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.08);min-width:0}
+.gen-mh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:10px;border-bottom:2px dashed #e6dccb}
+.gen-mt{font-size:1.3rem;margin-right:auto}
+.gen-pager{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.gen-pager button{width:40px;height:40px;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:1.4rem;cursor:pointer;font-family:inherit}
+.gen-pager button:disabled{opacity:.35;cursor:default}
+.gen-dl{margin:0}
+.gen-paper{background:#ece6dc;border-radius:14px;padding:14px;margin-top:10px;display:flex;justify-content:center}
+@media (max-width:900px){.gen2{grid-template-columns:1fr}.gen-side{position:static}}
+
+body.genwide .wrap{max-width:1380px}
+.gen-side .gen-chip{font-size:.92rem;padding:6px 10px}
+.gen-side{gap:14px}
 </style>
 <script>
 /* ============ PLANTILLA «RESUELVO PROBLEMAS» (secuencia visual) ============ */
@@ -896,7 +914,7 @@ function plStrip(){const d=plDone();let cur=PL_STEPS.findIndex(s=>!d[s.k]);
   return `<div class="pl-strip">${PL_STEPS.map((s,i)=>`<button class="pl-st ${d[s.k]?'ok':''} ${i===cur?'cur':''}" data-st="${i}"><img src="img/${s.k}.webp" alt=""><span>${s.t}</span>${d[s.k]?'<b>✓</b>':''}</button>`).join('')}</div>`}
 function plText(){return PL.words.map((w,i)=>`<span class="pl-w ${PL.marks[i]||''}" data-w="${i}">${esc(w)}</span>`).join(' ')}
 function plEmojis(q){const d=q.draw||{},out=[];[d.e,d.e2].forEach(e=>{if(e&&!out.includes(e))out.push(e)});return out.length?out:['⚫']}
-function plangView(){VIEW='plantilla';G=null;const n=plList().length,q=PL.q,E=plEmojis(q);
+function plangView(){VIEW='plantilla';G=null;document.body.classList.remove('genwide');const n=plList().length,q=PL.q,E=plEmojis(q);
   app.innerHTML=topBar()+`
   <div class="ghead"><button class="back" id="back" title="Volver a la sesión">⬅</button><div class="gtitle txt">${PL_LIST?'Generador · ':''}Resuelvo problemas · ${PL.i+1} de ${n}</div><div class="stars">${PL_LIST?(prog['gen-ok']||0):(prog[pk(S.level,SES,'plantilla')]||0)} ✅</div></div>
   <div class="pl" id="pl">
@@ -1020,7 +1038,7 @@ async function plFichaPDF(btn,sol,gen){const msg=document.getElementById('dlmsg'
 /* ---- enganchar en la sesión ---- */
 let PL_FMT=(()=>{try{return localStorage.getItem('pt_plfmt')||'conv'}catch(e){return 'conv'}})();
 const _sessionViewPL=sessionView;
-sessionView=function(){PL_LIST=null;_sessionViewPL();
+sessionView=function(){PL_LIST=null;document.body.classList.remove('genwide');_sessionViewPL();
   const fb=app.querySelector('.fichabox');
   if(fb){fb.insertAdjacentHTML('beforeend',`<div class="pl-fmt">Formato: <button data-fmt="conv" class="${PL_FMT==='conv'?'on':''}">Convencional</button><button data-fmt="plantilla" class="${PL_FMT==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button></div>`);
     const wire=()=>{const f=document.getElementById('dlF'),s=document.getElementById('dlS');
@@ -1040,55 +1058,50 @@ function genMake(){const s=GEN_R.find(x=>x[0]===GEN.r)[2],used=new Set(),out=[];
     if(!GEN.extra&&q.ex!=null)continue;if(GEN.extra&&GEN.r>10&&g<600&&((out.length%2===0)!==(q.ex!=null)))continue;
     const k=q.t+q.q;if(used.has(k))continue;used.add(k);out.push(q)}
   PL_LIST=shuffle(out)}
-function genView(){VIEW='gen';G=null;if(!PL_LIST)genMake();
+let GEN_PG=0,GEN_SOL=false;
+function genView(){VIEW='gen';G=null;document.body.classList.add('genwide');if(!PL_LIST)genMake();
   const chip=(on,attr,label)=>`<button class="gen-chip ${on?'on':''}" ${attr}>${label}</button>`;
   app.innerHTML=topBar()+`
-  <div class="ghead"><button class="back" id="back" title="Volver">⬅</button><div class="gtitle txt">🧩 Generador de problemas</div><div class="stars">${prog['gen-ok']||0} ✅</div></div>
-  <div class="gen">
-   <div class="gen-opts">
+  <div class="ghead"><button class="back" id="back" title="Volver">⬅</button><div class="gtitle txt">🧩 Generador de problemas</div><div class="stars" title="Problemas resueltos en la app">${prog['gen-ok']||0} ✅</div></div>
+  <div class="gen2">
+   <aside class="gen-side">
     <div class="gen-f"><b>Números</b><div>${GEN_R.map(([v,l])=>chip(GEN.r===v,`data-r="${v}"`,l)).join('')}</div></div>
     <div class="gen-f"><b>Tipos de problema</b><div>${GEN_TYPES.map(([k,l])=>chip(GEN.types.includes(k),`data-ty="${k}"`,l)).join('')}</div></div>
     <div class="gen-f"><b>Dato que sobra</b><div>${chip(!GEN.extra,'data-ex="0"','No')}${chip(GEN.extra,'data-ex="1"','Sí, a veces')}</div></div>
     <div class="gen-f"><b>¿Cuántos problemas?</b><div>${[4,6,8,10].map(n=>chip(GEN.n===n,`data-n="${n}"`,n)).join('')}</div></div>
-   </div>
-   <div class="gen-list">${PL_LIST.map((q,i)=>`<div class="gen-q"><b>${i+1}.</b> <span class="txt">${esc(q.t)} ${esc(q.q)}</span><small>${TLABEL[q.type]||''}</small></div>`).join('')}</div>
-   <div class="gen-acts">
-    <button class="btn2" id="genNew">🔄 Otros problemas</button>
-    <button class="next" id="genPlay">▶ Resolver en la app con la plantilla</button>
-   </div>
-   <div class="fichabox gen-fb"><div><b>📄 Ficha para imprimir</b><br><span>Estos mismos problemas, en papel.</span></div>
-    <div class="dlbtns"><button class="btn2" id="genPv">👁 Vista previa</button><button class="btn2" id="dlF">Descargar ficha</button><button class="btn2 solb" id="dlS">🔑 Soluciones</button></div>
-    <div class="pl-fmt">Formato: <button data-fmt="plantilla" class="${GEN.fmt==='plantilla'?'on':''}">Plantilla «Resuelvo problemas»</button><button data-fmt="conv" class="${GEN.fmt==='conv'?'on':''}">Convencional</button></div>
-    <div id="dlmsg" class="dlmsg"></div></div>
+    <div class="gen-f"><b>Formato de la ficha</b><div>${chip(GEN.fmt==='plantilla','data-fmt="plantilla"','Plantilla «Resuelvo problemas»')}${chip(GEN.fmt==='conv','data-fmt="conv"','Convencional')}</div></div>
+    <div class="gen-sbtns"><button class="btn2" id="genNew">🔄 Otros problemas</button>
+     <button class="next" id="genPlay">▶ Resolver en la app</button></div>
+   </aside>
+   <section class="gen-main">
+    <div class="gen-mh"><b class="gen-mt">Vista previa A4</b>
+     <span class="pv-tabs"><button data-pv="0" class="${GEN_SOL?'':'on'}">Ficha</button><button data-pv="1" class="${GEN_SOL?'on':''}">Soluciones</button></span>
+     <span class="gen-pager"><button id="pgPrev" aria-label="Página anterior">‹</button><span id="pgN"></span><button id="pgNext" aria-label="Página siguiente">›</button></span>
+     <button class="next gen-dl" id="genDl">⬇ Descargar PDF</button></div>
+    <div id="dlmsg" class="dlmsg"></div>
+    <div class="gen-paper" id="genPaper"></div>
+   </section>
   </div>`;
-  bindBar();const $=id=>document.getElementById(id),re=()=>{genSave();PL_LIST=null;genView()};
+  bindBar();const $=id=>document.getElementById(id),re=()=>{genSave();PL_LIST=null;GEN_PG=0;genView()};
   $('back').onclick=()=>{location.href='../'};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{GEN.r=+b.dataset.r;re()});
   app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{const k=b.dataset.ty,i=GEN.types.indexOf(k);if(i>=0){if(GEN.types.length>1)GEN.types.splice(i,1)}else GEN.types.push(k);re()});
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{GEN.extra=b.dataset.ex==='1';re()});
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{GEN.n=+b.dataset.n;re()});
-  app.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.fmt;genSave();app.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b))});
-  $('genNew').onclick=()=>{PL_LIST=null;genView()};
+  app.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.fmt;genSave();GEN_PG=0;genView()});
+  app.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{GEN_SOL=b.dataset.pv==='1';GEN_PG=0;genView()});
+  $('genNew').onclick=()=>{PL_LIST=null;GEN_PG=0;genView()};
   $('genPlay').onclick=()=>{plNew(0);plangView();if(S.audio)speak('Vamos a resolver problemas paso a paso.')};
-  $('genPv').onclick=()=>genPreview(false);
-  $('dlF').onclick=()=>plFichaPDF($('dlF'),false,true);$('dlS').onclick=()=>plFichaPDF($('dlS'),true,true)}
-function genPreview(sol){document.querySelectorAll('.pv').forEach(x=>x.remove());
-  const pages=plPages(PL_LIST,GEN_TITLE(),sol,GEN.fmt),sc=Math.min(1,(Math.min(innerWidth,900)-48)/794);
-  const d=document.createElement('div');d.className='pv';
-  d.innerHTML=`<div class="pv-bar"><b>Vista previa</b>
-     <span class="pv-tabs"><button data-pv="0" class="${sol?'':'on'}">Ficha</button><button data-pv="1" class="${sol?'on':''}">Soluciones</button></span>
-     ${sol?'':`<span class="pv-tabs"><button data-pf="plantilla" class="${GEN.fmt==='plantilla'?'on':''}">Plantilla</button><button data-pf="conv" class="${GEN.fmt==='conv'?'on':''}">Convencional</button></span>`}
-     <span class="pv-sp"></span><button class="next" id="pvDl">⬇ Descargar PDF</button><button class="btn2" id="pvX">✕ Cerrar</button></div>
-   <div class="pv-body">${pages.map((h,i)=>`<div class="pv-pg" style="width:${794*sc}px;height:${1123*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:794px">${h}</div><span>Página ${i+1} de ${pages.length}</span></div>`).join('')}</div>
-   <div id="dlmsg2" class="dlmsg" style="text-align:center"></div>`;
-  document.body.appendChild(d);document.body.style.overflow='hidden';
-  const close=()=>{d.remove();document.body.style.overflow=''};
-  d.querySelector('#pvX').onclick=close;
-  d.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>genPreview(b.dataset.pv==='1'));
-  d.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.pf;genSave();app.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===GEN.fmt));genPreview(false)});
-  d.querySelector('#pvDl').onclick=()=>{const b=d.querySelector('#pvDl'),m=document.getElementById('dlmsg');const t=document.getElementById('dlmsg2');
-    const obs=new MutationObserver(()=>{if(t&&m)t.textContent=m.textContent});if(m)obs.observe(m,{childList:true,characterData:true,subtree:true});
-    plFichaPDF(b,sol,true).then(()=>{setTimeout(()=>obs.disconnect(),3000)})}}
+  $('genDl').onclick=()=>plFichaPDF($('genDl'),GEN_SOL,true);
+  $('pgPrev').onclick=()=>{GEN_PG--;genPaper()};$('pgNext').onclick=()=>{GEN_PG++;genPaper()};
+  genPaper()}
+function genPaper(){const box=document.getElementById('genPaper');if(!box)return;
+  const pages=plPages(PL_LIST,GEN_TITLE(),GEN_SOL,GEN.fmt);GEN_PG=Math.max(0,Math.min(pages.length-1,GEN_PG));
+  const w=box.clientWidth-28,sc=Math.min(1,w/794);
+  box.innerHTML=`<div class="pv-pg" style="width:${794*sc}px;height:${1123*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:794px">${pages[GEN_PG]}</div></div>`;
+  document.getElementById('pgN').textContent=`${GEN_PG+1} / ${pages.length}`;
+  document.getElementById('pgPrev').disabled=GEN_PG===0;document.getElementById('pgNext').disabled=GEN_PG>=pages.length-1}
+window.addEventListener('resize',()=>{if(VIEW==='gen')genPaper()});
 if(location.hash==='#generador')genView();
 
 </script>
