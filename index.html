@@ -1157,7 +1157,7 @@ function speak(text){
 let ESV=null,VPEND=null;
 function pickES(){try{const v=speechSynthesis.getVoices();if(!v.length)return null;
   const es=v.filter(x=>/^es/i.test(x.lang)),esES=es.filter(x=>/^es[-_]ES/i.test(x.lang));
-  ESV=esES.find(x=>x.localService)||esES[0]||es.find(x=>x.localService)||es[0]||null;return ESV}catch(e){return null}}
+  const nat=x=>/natural|neural/i.test(x.name);ESV=esES.find(nat)||es.find(nat)||esES.find(x=>x.localService)||esES[0]||es.find(x=>x.localService)||es[0]||null;return ESV}catch(e){return null}}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{pickES();if(VPEND){const t=VPEND;VPEND=null;speakBrowser(t)}})}catch(e){}
 function speakBrowser(text){try{if(!('speechSynthesis' in window))return;
   if(!ESV&&!pickES()){
