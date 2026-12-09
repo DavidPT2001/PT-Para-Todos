@@ -1152,8 +1152,18 @@ function speak(text){
   if(TTS_OFF&&!ev)return;
   speakBrowser(text);
 }
-function speakBrowser(text){try{if(!('speechSynthesis' in window))return;const ev=esVoice();if(ev===null&&!NOES){NOES=true;showVoiceWarn()}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.82;u.pitch=1.05;
-  const v=speechSynthesis.getVoices().find(v=>/^es(-|_)ES/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* Voz española fija: se elige una vez (mejor la de España y local) y nunca se deja hablar a la voz por defecto,
+   que en muchos ordenadores es inglesa y lee «us» o «as» con sonido inglés */
+let ESV=null,VPEND=null;
+function pickES(){try{const v=speechSynthesis.getVoices();if(!v.length)return null;
+  const es=v.filter(x=>/^es/i.test(x.lang)),esES=es.filter(x=>/^es[-_]ES/i.test(x.lang));
+  ESV=esES.find(x=>x.localService)||esES[0]||es.find(x=>x.localService)||es[0]||null;return ESV}catch(e){return null}}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{pickES();if(VPEND){const t=VPEND;VPEND=null;speakBrowser(t)}})}catch(e){}
+function speakBrowser(text){try{if(!('speechSynthesis' in window))return;
+  if(!ESV&&!pickES()){
+    if(!speechSynthesis.getVoices().length){VPEND=text;setTimeout(()=>{if(VPEND===text){VPEND=null;if(pickES())speakBrowser(text)}},700);return}
+    if(!NOES){NOES=true;showVoiceWarn()}return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=ESV;u.lang=ESV.lang||'es-ES';u.rate=.82;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
 let actx=null;
 function tone(ok){if(!S.sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
   (ok?[523,659,784]:[300,220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const t=actx.currentTime+i*.11;
