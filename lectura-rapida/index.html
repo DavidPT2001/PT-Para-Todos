@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lectura rápida en 2 minutos · PT Para Todos</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@500;600;700&family=Playwrite+ES:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ec,#1b1512);--card:light-dark(#ffffff,#2a211c);--ink:light-dark(#2b1d14,#fbefe4);--muted:light-dark(#7b6352,#c9b3a2);--red:#e03131;--red2:#b02525;--sun:#ffc531;--ok:#2b9348;--line:light-dark(#efdcc8,#4a3a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Comic Neue","Comic Sans MS",system-ui,sans-serif;font-weight:700;overflow-x:clip}
+h1,h2,h3,.ttl{font-family:Fredoka,"Comic Neue",sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--red);color:#fff;font-family:Fredoka,sans-serif;font-size:22px;padding:6px 26px;box-shadow:0 5px 0 var(--red2)}
+.ghost{background:var(--card);padding:0 16px;box-shadow:0 3px 0 var(--line)}
+.wrap{max-width:1080px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.nav .brand{font-family:Fredoka,sans-serif;font-size:22px;color:var(--red);background:none;padding:0}
+.nav nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav nav button{background:var(--card);padding:0 14px;box-shadow:0 3px 0 var(--line)}
+.nav nav button[aria-current=page]{background:var(--ink);color:var(--bg);box-shadow:none}
+.view{display:none}.view.on{display:block}
+.cover{background:var(--card);border:6px solid var(--ink);border-radius:28px;padding:clamp(20px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center;position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:auto -60px -60px auto;width:260px;height:260px;border-radius:50%;background:color-mix(in srgb,var(--sun) 35%,transparent)}
+.cover h1{font-size:clamp(46px,8vw,88px);color:var(--red);letter-spacing:.5px}
+.cover .sub{font-family:Fredoka,sans-serif;font-size:clamp(26px,4vw,40px);margin:4px 0 10px}
+.cover .tag{font-size:20px;color:var(--muted);margin:0 0 20px}
+.credit{margin-top:22px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--red) 9%,var(--card));border:2px dashed color-mix(in srgb,var(--red) 45%,transparent);font-size:16px;line-height:1.4;position:relative}
+.credit a{color:var(--red2);word-break:break-word}
+:root[data-theme=dark] .credit a{color:#ff8787}
+.cover svg{width:100%;max-height:420px;position:relative}
+@media(max-width:700px){.cover{grid-template-columns:1fr}.cover svg{max-height:260px;order:-1}}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:clamp(30px,5vw,44px)}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.fld{display:grid;gap:4px;font-size:15px;color:var(--muted)}
+.seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:14px;box-shadow:0 3px 0 var(--line)}
+.seg button{padding:0 12px;min-height:40px;border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg .lig{font-family:"Playwrite ES",cursive;font-weight:400;font-size:15px}
+.fases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.fase{background:var(--card);text-align:left;padding:14px 16px 12px;border-radius:20px;box-shadow:0 5px 0 var(--fc);border:3px solid var(--fc);display:grid;gap:6px;align-content:start;min-height:150px;position:relative}
+.fase .n{font-family:Fredoka,sans-serif;font-size:15px;color:#fff;background:var(--fc);border-radius:999px;padding:2px 12px;justify-self:start}
+.fase b{font-family:Fredoka,sans-serif;font-size:20px;line-height:1.15;font-weight:600}
+.fase .ex{color:var(--muted);font-size:15px}
+.fase .st{font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{border-radius:999px;padding:1px 10px;font-size:14px;background:color-mix(in srgb,var(--fc) 18%,transparent)}
+.badge.ok{background:var(--ok);color:#fff}
+.who{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);font-family:Fredoka,sans-serif;font-size:20px;color:var(--ink)}
+.rtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.rtop h2{font-size:clamp(26px,4vw,36px)}
+.rtop .meta{color:var(--muted);font-size:16px}
+.clock{display:flex;gap:14px;align-items:center}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:26px}
+.cnt{text-align:center;font-size:14px;color:var(--muted)}
+.cnt b{display:block;font-family:Fredoka,sans-serif;font-size:34px;color:var(--ink);line-height:1}
+.sheet{position:relative;background:var(--card);border:4px solid var(--ink);border-radius:22px;padding:10px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px}
+.w{border-radius:12px;background:color-mix(in srgb,var(--fc) 16%,var(--card));border:2px solid color-mix(in srgb,var(--fc) 40%,transparent);min-height:clamp(46px,7vw,66px);display:grid;place-items:center;text-align:center;padding:2px 4px;font-size:clamp(17px,2.7vw,30px);line-height:1.1;overflow-wrap:break-word;hyphens:none;transition:transform .15s,background .2s}
+.lig .w{font-family:"Playwrite ES",cursive;font-weight:400;font-size:clamp(14px,2.2vw,24px);line-height:1.5}
+.may .w{letter-spacing:.5px}
+.c4 .w{font-size:clamp(15px,2.4vw,28px)}
+.lig.c4 .w{font-size:clamp(12px,1.9vw,21px)}
+.w.done{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.w.cur{background:var(--sun);border-color:var(--ink);color:#2b1d14;transform:scale(1.08);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 50%,transparent);z-index:1}
+.w.shake{animation:sh .35s}
+@keyframes sh{25%{transform:scale(1.08) translateX(-6px)}75%{transform:scale(1.08) translateX(6px)}}
+.pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0}
+.pad .ok{background:var(--ok);color:#fff;font-family:Fredoka,sans-serif;font-size:24px;padding:6px 34px;box-shadow:0 5px 0 #1f6f36;min-height:64px}
+.pad .again{background:#f08c00;color:#fff;font-family:Fredoka,sans-serif;font-size:20px;padding:6px 22px;box-shadow:0 5px 0 #b86b00;min-height:64px}
+.keys{text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
+.ov{position:absolute;inset:0;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(3px);display:grid;place-items:start center;padding-top:clamp(40px,12vh,140px)!important;z-index:3;text-align:center;padding:16px}
+.ov[hidden]{display:none}
+.ov .big{font-family:Fredoka,sans-serif;font-size:clamp(70px,14vw,140px);color:var(--red);line-height:1}
+.ov p{margin:6px 0 14px;max-width:440px}
+@media(max-width:600px){.rtop{grid-template-columns:1fr;gap:6px}.rtop h2{font-size:22px}.ring{width:70px;height:70px}.ring .t{font-size:20px}.sheet{gap:4px;padding:6px;grid-template-columns:repeat(3,minmax(0,1fr))!important}.sheet.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.w{font-size:22px}.lig .w{font-size:18px}.c4 .w{font-size:15px;letter-spacing:0!important}.lig.c4 .w{font-size:13px}.pad .ok,.pad .again{min-height:56px}}
+.res{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:clamp(18px,4vw,40px);text-align:center;display:grid;gap:14px;justify-items:center}
+.res .num{font-family:Fredoka,sans-serif;font-size:clamp(80px,16vw,150px);line-height:.9;color:var(--red)}
+.res h2{font-size:clamp(30px,5vw,46px)}
+.meter{width:min(100%,620px);display:grid;gap:8px;text-align:left}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:16px}
+.mrow .tr{height:22px;border-radius:12px;background:var(--line);position:relative;overflow:visible}
+.mrow .tr i{display:block;height:100%;border-radius:12px}
+.mrow .goal{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);border-radius:2px}
+.mrow span:last-child{text-align:right}
+.hard{max-width:620px;color:var(--muted);font-size:16px}
+.hard b{color:var(--ink)}
+.tbl{overflow-x:auto;background:var(--card);border-radius:20px;border:3px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;border-bottom:2px solid var(--line);text-align:center;white-space:nowrap}
+th{font-family:Fredoka,sans-serif;font-weight:600;background:color-mix(in srgb,var(--red) 10%,var(--card))}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+td.pass{background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+td small{display:block;color:var(--muted);font-size:12px}
+.como{background:var(--card);border-radius:24px;padding:clamp(18px,4vw,36px);border:4px solid var(--ink);display:grid;gap:18px;max-width:820px}
+.como h2{font-size:clamp(30px,5vw,42px);color:var(--red)}
+.como h3{font-size:24px;margin-bottom:6px}
+.como p,.como li{font-weight:400;font-family:system-ui,sans-serif;font-size:17px}
+.como ol{margin:0;padding-left:22px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav"><div style="display:flex;gap:10px;align-items:center"><button class="ghost" onclick="location.href='../'">🏠 Inicio</button><button class="brand" data-go="cover">Lectura rápida</button></div>
+<nav><button data-go="fases">Fases</button><button data-go="registro">Mis lecturas</button><button data-go="como">Cómo funciona</button></nav></header>
+
+<section class="view on" id="v-cover">
+<div class="cover">
+<div>
+<h1>Lectura rápida</h1>
+<div class="sub">en 2 minutos</div>
+<p class="tag">Método para afianzar la lectura · 14 fases</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-go="fases">Empezar a leer</button><button class="ghost" data-go="como">Cómo funciona</button></div>
+<div class="credit">Basado en el método <b>«Lectura rápida en 2 minutos»</b> creado por <b>Eva María Oliva Mesa</b> (2011), publicado en su blog <b>Recursos para el Aula</b>:<br><a href="http://evamoliva.blogspot.com" target="_blank" rel="noopener">evamoliva.blogspot.com</a>. Las listas de palabras de cada fase son las de su método.</div>
+</div>
+<svg viewBox="0 0 400 400" role="img" aria-label="Un cronómetro sonriente leyendo un libro">
+<ellipse cx="200" cy="378" rx="130" ry="14" fill="rgba(0,0,0,.12)"/>
+<rect x="182" y="28" width="36" height="26" rx="6" fill="#495057"/><rect x="172" y="18" width="56" height="16" rx="8" fill="#e03131"/>
+<rect x="282" y="70" width="22" height="34" rx="6" fill="#495057" transform="rotate(40 293 87)"/>
+<circle cx="200" cy="190" r="140" fill="#e03131"/><circle cx="200" cy="190" r="140" fill="none" stroke="#2b1d14" stroke-width="8"/>
+<circle cx="200" cy="190" r="112" fill="#fffdf6"/>
+<g stroke="#2b1d14" stroke-width="5" stroke-linecap="round"><line x1="200" y1="86" x2="200" y2="102"/><line x1="304" y1="190" x2="288" y2="190"/><line x1="96" y1="190" x2="112" y2="190"/></g>
+<path d="M200 190 L200 120" stroke="#2b1d14" stroke-width="6" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 200 190" to="360 200 190" dur="12s" repeatCount="indefinite"/></path>
+<circle cx="168" cy="170" r="24" fill="#fff" stroke="#2b1d14" stroke-width="6"/><circle cx="232" cy="170" r="24" fill="#fff" stroke="#2b1d14" stroke-width="6"/><line x1="192" y1="170" x2="208" y2="170" stroke="#2b1d14" stroke-width="6"/>
+<circle cx="172" cy="178" r="8" fill="#2b1d14"/><circle cx="236" cy="178" r="8" fill="#2b1d14"/>
+<circle cx="150" cy="206" r="9" fill="#ffa8a8"/><circle cx="250" cy="206" r="9" fill="#ffa8a8"/>
+<path d="M186 210 q14 12 28 0" stroke="#2b1d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g transform="translate(200 300)">
+<path d="M-118 -44 L0 -24 L0 56 L-118 36 Z" fill="#ffc531" stroke="#2b1d14" stroke-width="6" stroke-linejoin="round"/>
+<path d="M118 -44 L0 -24 L0 56 L118 36 Z" fill="#ffd95a" stroke="#2b1d14" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="#b07a10" stroke-width="5" stroke-linecap="round"><line x1="-96" y1="-24" x2="-22" y2="-12"/><line x1="-96" y1="-6" x2="-22" y2="6"/><line x1="-96" y1="12" x2="-40" y2="21"/><line x1="22" y1="-12" x2="96" y2="-24"/><line x1="22" y1="6" x2="96" y2="-6"/><line x1="22" y1="24" x2="76" y2="15"/></g>
+</g>
+<circle cx="74" cy="270" r="22" fill="#e03131" stroke="#2b1d14" stroke-width="6"/><circle cx="326" cy="270" r="22" fill="#e03131" stroke="#2b1d14" stroke-width="6"/>
+</svg>
+</div>
+</section>
+
+<section class="view" id="v-fases">
+<div class="bar"><h2>Elige la fase</h2>
+<div class="ctrls">
+<div class="fld">Alumno<span class="who" id="who">–</span></div>
+<div class="fld">Letra<div class="seg" id="font"><button data-f="may">MAYÚSCULA</button><button data-f="min">minúscula</button><button data-f="lig" class="lig">ligada</button></div></div>
+</div></div>
+<div class="fases" id="fases"></div>
+</section>
+
+<section class="view" id="v-read">
+<div class="rtop"><div><h2 id="rT"></h2><div class="meta" id="rM"></div></div>
+<div class="clock"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="t" id="tt">2:00</div></div>
+<div class="cnt">Palabras<b id="cnt">0</b></div><div class="cnt">Última vez<b id="last">–</b></div></div></div>
+<div class="sheet" id="sheet"></div>
+<div class="pad"><button class="again" id="again">Otra vez</button><button class="ok" id="okb">Bien ✓</button><button class="ghost" id="pauseB">Pausa</button><button class="ghost" id="stopB">Terminar</button></div>
+<div class="keys">Teclado: <b>espacio</b> o <b>→</b> = bien · <b>E</b> = otra vez · <b>P</b> = pausa. También se puede tocar la palabra marcada.</div>
+</section>
+
+<section class="view" id="v-res"><div class="res" id="res"></div></section>
+
+<section class="view" id="v-registro">
+<div class="bar"><h2>Mis lecturas</h2><div class="ctrls"><button class="ghost" id="copyB">Copiar tabla</button></div></div>
+<p style="margin:0 0 12px;color:var(--muted)">Resultados de <b id="regWho"></b> en cada fase. En verde, las fases superadas (60 palabras o más).</p>
+<div class="tbl" id="tbl"></div>
+<p id="copyMsg" style="color:var(--ok);min-height:1.5em"></p>
+</section>
+
+<section class="view" id="v-como"><div class="como">
+<h2>Cómo funciona</h2>
+<div><h3>¿Para qué sirve?</h3><p>Para afianzar y consolidar la lectura cuando el alumno ya se ha iniciado en ella: mejora la velocidad lectora y destrezas mecánicas como descifrar y articular palabras.</p></div>
+<div><h3>¿Cómo se usa?</h3><ol>
+<li>Se hace de forma individual. Elige la fase y el tipo de letra (mayúscula, minúscula o ligada).</li>
+<li>Pulsa <b>Empezar</b>: el cronómetro cuenta 2 minutos.</li>
+<li>El alumno lee la palabra marcada en amarillo. Si la lee bien, pulsa <b>Bien</b> y se pasa a la siguiente. Si no, pulsa <b>Otra vez</b>: no se avanza hasta que la lea correctamente, con todos los intentos que necesite.</li>
+<li>Al acabar el tiempo se guarda cuántas palabras ha leído. La próxima vez tendrá que superar su propia marca.</li>
+<li>Con <b>60 palabras o más</b> en 2 minutos supera la fase y puede pasar a la siguiente.</li></ol></div>
+<div><h3>Las 14 fases</h3><p id="faseList"></p></div>
+<div class="credit" style="margin:0">Método original: <b>«Lectura rápida en 2 minutos»</b>, de <b>Eva María Oliva Mesa</b> (agosto de 2011), en el blog <b>Recursos para el Aula</b>: <a href="http://evamoliva.blogspot.com" target="_blank" rel="noopener">evamoliva.blogspot.com</a>. Esta versión digital adapta su método y sus listas de palabras.</div>
+</div></section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GOAL=60,SECS=120;
+const COL=['#e03131','#f76707','#f59f00','#74b816','#2f9e44','#0ca678','#1098ad','#1c7ed6','#4263eb','#7048e8','#ae3ec9','#d6336c','#c2255c','#5c3d2e'];
+const F=[
+['Bisílabas con sílabas directas','pato dado pera saco pena bebé pelo rana foca mina café moto pila rosa taza paté tiza pata casa rojo peso mora puré rata mano culo vaca cara suma bata cama nube pala boda coco poca cuna luna ropa loco loro codo dedo tele cubo boli loca sopa beso piso gato goma vaso pino boca polo roca sola bola lana'],
+['Bisílabas directas con ch, rr, ñ, y, ll, g, j, q','mucho chulo caja ducha chino choto mayo choto rayo cuña choza kilo piña valla queso joya jarra coche llora silla perro chepa gallo zorro yoyó lucha llave cerro chalé churro pollo niño gorro daño Chema kiwi raya yoga chollo leche chica chorro caña lija chapa leña baño jota niña llama china barro chopo gato carro ficha zorro calle puño gorra'],
+['Trisílabas con sílabas directas','pelota babero regalo moneda casita tesoro pomada cadera receta pepino mirada morado zapato cabeza rebaja música cereza careta patata batido butano conejo bolita paleta paloma canica pájaro marina besito mofeta tomate piloto bigote número dedito velero camisa famoso canela butaca pitido salero barato medusa cateto maleta gatito bobada sábado cometa pirata mesita bolita babosa verano basura parada patada casero balada'],
+['Trisílabas directas con ch, rr, ñ, y, ll, g, j, q','quesito carrera relleno chicharra esquina maqueta Charito galleta Ferrari gallina llamada barrera chupete billete llanura llavero folleto esquema cabaña lechuza pelillo paquete detalle cereza carreta Popeye guitarra carroza calaña chaleco lechuga cuchara puchero quejica muchacho catarro cuchillo cepillo jarabe química caballo barriga belleza chaqueta chapuza quijote carrete terreno medalla ballena chatarra raqueta cerilla borrego piraña camello chorrada payaso cigarro cariño'],
+['Sílabas inversas','aspa ando escoba estado espejo miel arco olmo antena ardilla espeso espátula arma unta altillo estela espina espesa arte ante Antonio alpaca ensayo espera asma alto esto escudo entero onda isla multa asno escena esposo once alta alma asco escote Jaén espía esta anda arca esfera indio espuela arpa Inma escucha España altura escalón Oslo este escape espuma Almería escala'],
+['Sílabas trabadas','trabajo tren flecha soplo tigre madre trigo tropa plato playa tres tripa flaco grapa blusa brazo truco ancla plata gris clavo frío plano crema gruta prado pluma chicle cofre cable padre fruta brocha graba grasa grifo sable grillo cabra cromo preso claro bruja micro libro globo trueno grito cebra metro sobre negro trenza grumo cresta clase fresa ogro piedra prueba'],
+['Sílabas mixtas','palmera costilla pulpa barba castaña pulpo remolque pulso partir barco mosca pintor pantano Fanta fantasía baldosa curva caldera fandango fondo fin campana carne canto pantalla fundir pan santo cascada castilla molde pinta caldo candado cálculo campo parto punta cantera cangrejo cáscara mosquito palco multa castillo salto carpeta cansado talco culpa Carmen sal cal cartera tornillo pantera banco bar casco col'],
+['Palabras con ch','chopo China chicle chapa chile chiflada chivato chepa salchicha charco chica lechuga chulo chico chasco chillar chorro chaleco chocolate chiste chasis lecho chotis champán mucho chupete chaval chino chufa chándal chorizo pecho cheque Chipre chumbo chapotear salchichón techo chinche chirla chungo chaqueta choca champú pincho chisme chupar chatarra choto chabola chiflado chispa churro chillido chula charca chófer chollo chusma chubasco'],
+['Palabras con ñ','uña baño añil campiña daño señora España buñuelo añejo cañada paño champiñón puño pañuelo año cariño dueño legaña leña cabaña apaño piñones sueño mañana peña cuña araña castaño engaño malagueña sueño cañón rebaño cigüeña enseñar mañoso Miño castaña señor compañero escaño maraña niño albañil niña corpiño pañal montaña riña aliño brasileño cumpleaños gruñir ordeñar piña muñeca Bretaña cuñado lasaña otoño'],
+['Palabras con h','hierba helado hombre habitante hucha hiato hierro huevo homófono herido ahorrar humano helicóptero hervido hotel hundido hueso hijo hipódromo heno hielo almohada haba hermoso habichuela herir hostal ahora hormiga hora habilidad hacer habitación hueco Huelva hexágono hacha hiena zanahoria ahorcado hamaca historia halcón hiedra albahaca ahumado alcohol hablar hamburguesa hermana Alhambra humo búho hipopótamo hermandad hermafrodita huerto moho azahar Honduras'],
+['Palabras con g, gu, gü','guiso pingüino cigüeña guisado agua ambigüedad guante águila hamburguesa guinea yegua juguete guisante Guillermo vergüenza ceguera guinda bilingüe portugués guardería guerrera higuera guapa guerrilla guerrero jeringuilla piragüista aguijón guay merengue guerra guitarrista hoguera jilguero ligue lengüeta guepardo guardar manguera guiñol guapo Güevéjar lingüística guitarra antigüedad agüita guía ungüento guillotina guiñar desagüe enagua lengua amortiguar droguería guindilla paragüero menguar guion santiguar'],
+['Palabras con x','excavadora tóxico extremo sexto léxico exterior explorador externo asfixiar sexual textura existir extranjero texto excitante máximo explicar xenofobia excelente extra convexo lexema exigir exposición extraordinario boxeo exponer óxido flexible experimento extravagante extenso Expósito exitoso próximo extintor explicación saxofón éxito excavar taxista xilófono exploradora oxígeno exceso examen exprimir examinador exprimidor dislexia exótico máxima taxi boxeador explotar anexo explorar hexágono sexta mixto'],
+['Palabras largas','literatura Groenlandia arquitectura monasterio naturaleza vacaciones biografía rotuladores bolígrafo Andalucía triángulo cantimplora mariquita aspidistra cuadrilátero exploradora cocodrilo pelirroja computadora motocicleta ordenador mercadillo frigorífico exposiciones conferencia supermercado ingrediente empanadillas murciélago estrategia baloncesto circunferencia golondrina conocimiento zapatillas constitución matemáticas Australia cenicero mitología grafomotricidad solidaridad experimento contraportada operaciones pluscuamperfecto semidesnatado subjuntivo invertebrados ornitorrinco entrelazado escritura septiembre fisioterapeuta ayuntamiento sabiduría alimentación espermatozoide envenenado automóvil'],
+['Pseudopalabras (palabras inventadas)','chisño sasgla detel remano fis us ipitanami empasa linci mandal deplo hemildo padunó maro pompe mastán ripa astenda mastea cetilno croiz sandiento soque pioz sapu entrinaumo anqueta farroda duguizo hiepo clata funtimiente fual pansata ingrono lasaje retra pénfano alueno denotre cral halade coplen trepensadienda dechazo genles honto agenso fandano disnutible soblesa peyata dujó flida tisla madamiensa guite balma yesa caraña']
+].map((f,i)=>({n:i+1,d:f[0],w:f[1].split(' '),c:COL[i],cols:i===12?4:6}));
+
+/* ---------- datos guardados ---------- */
+let D={stu:[],cur:'',font:'may',res:{}};
+try{Object.assign(D,JSON.parse(localStorage.getItem('lr-data')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lr-data',JSON.stringify(D))}catch(e){}};
+const recs=(s,f)=>(D.res[s]&&D.res[s][f])||[];
+const best=(s,f)=>{const r=recs(s,f);return r.length?Math.max(...r.map(x=>x.p)):null};
+const lastOf=(s,f)=>{const r=recs(s,f);return r.length?r[r.length-1].p:null};
+const fmtW=(w,font)=>font==='may'?w.toLocaleUpperCase('es'):w;
+
+/* ---------- alumno: el elegido en la portada de PT Para Todos ---------- */
+let PTU=null;
+try{const db=JSON.parse(localStorage.getItem('lecto_db')||'null'),c=localStorage.getItem('pt_cur');PTU=db&&(db.users||[]).find(u=>u.id===c)||null}catch(e){}
+/* los resultados se guardan por alumno (id) y se envían a la app: mejor marca y nº de lecturas de cada fase */
+function toApp(i,p){if(!PTU)return;try{const db=JSON.parse(localStorage.getItem('lecto_db'));const pr=db.prog[PTU.id]=db.prog[PTU.id]||{};const a=pr['@lr']=pr['@lr']||{};
+ a['f'+(i+1)]=Math.max(a['f'+(i+1)]||0,p);a['n'+(i+1)]=(a['n'+(i+1)]||0)+1;localStorage.setItem('lecto_db',JSON.stringify(db))}catch(e){}}
+
+/* ---------- navegación ---------- */
+let view='cover';
+function go(v){if(v!=='read')stopRun();view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ document.querySelectorAll('.nav nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(v==='fases')drawFases();if(v==='registro')drawReg();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+function setUser(n,key){n=String(n||'').trim().slice(0,60);if(!n)return;D.cur=key||n;D.curName=n;save();$('who').textContent=n}
+if(PTU)setUser(PTU.name,PTU.id);
+else{try{const q=new URLSearchParams(location.search);setUser(q.get('alumno'))}catch(e){}}
+const curName=()=>PTU?PTU.name:(D.curName||D.cur||'Alumno');
+function drawStu(){$('who').textContent=curName()}
+function drawFases(){
+ drawStu();
+ document.querySelectorAll('#font button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===D.font));
+ const s=D.cur;
+ $('fases').innerHTML=F.map((f,i)=>{const b=s?best(s,i):null,l=s?lastOf(s,i):null;
+  const ex=f.w.slice(0,3).map(w=>fmtW(w,D.font)).join(', ');
+  return `<button class="fase" data-f="${i}" style="--fc:${f.c}"><span class="n">Fase ${f.n}</span><b>${esc(f.d)}</b><span class="ex" style="${D.font==='lig'?'font-family:\'Playwrite ES\',cursive;font-weight:400':''}">${esc(ex)}…</span>
+  <span class="st">${b===null?'<span class="badge">Sin hacer</span>':`<span class="badge${b>=GOAL?' ok':''}">${b>=GOAL?'Superada · ':''}mejor ${b}</span><span class="badge">última ${l}</span>`}</span></button>`}).join('');
+}
+$('font').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;D.font=b.dataset.f;save();drawFases()};
+$('fases').onclick=e=>{const b=e.target.closest('.fase');if(!b)return;if(!D.cur)D.cur='Alumno';startRun(+b.dataset.f)};
+
+/* ---------- lectura ---------- */
+let R=null,tick=0;
+let ac=null;const beep=(f,d=.1)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+function startRun(i){
+ const f=F[i];R={i,f,k:0,left:SECS,on:false,paused:false,tries:{},t0:0};
+ go('read');
+ $('rT').innerHTML=`<span style="color:${f.c}">Fase ${f.n}</span> · ${esc(f.d)}`;
+ $('rM').textContent=`${curName()} · letra ${({may:'mayúscula',min:'minúscula',lig:'ligada'})[D.font]} · objetivo: ${GOAL} palabras`;
+ const l=lastOf(D.cur,i);$('last').textContent=l===null?'–':l;$('cnt').textContent='0';$('tt').textContent='2:00';$('arc').style.strokeDashoffset=0;
+ const sh=$('sheet');sh.className=`sheet ${D.font}${f.cols===4?' c4':''}`;sh.style.setProperty('--cols',f.cols);sh.style.setProperty('--fc',f.c);
+ sh.innerHTML=f.w.map((w,j)=>`<div class="w" data-j="${j}">${esc(fmtW(w,D.font))}</div>`).join('')+
+  `<div class="ov" id="ov"><div><div class="ttl" style="font-size:clamp(28px,5vw,42px)">¿Preparado?</div><p>Lee cada palabra en voz alta. Si te equivocas, vuelve a intentarlo: no pasamos hasta que esté bien.</p><button class="btn" id="go">Empezar · 2 minutos</button></div></div>`;
+ $('go').onclick=countdown;$('pauseB').textContent='Pausa';
+}
+function countdown(){let n=3;const ov=$('ov');const step=()=>{if(!R)return;if(n===0){ov.hidden=true;begin();return}ov.innerHTML=`<div class="big">${n}</div>`;beep(520);n--;setTimeout(step,800)};step()}
+function begin(){R.on=true;R.t0=Date.now();mark();beep(880,.2);clearInterval(tick);tick=setInterval(()=>{if(!R||R.paused)return;R.left--;paintClock();if(R.left<=0)finish()},1000)}
+function paintClock(){const l=Math.max(0,R.left);$('tt').textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;$('arc').style.strokeDashoffset=276.5*(1-l/SECS);$('arc').style.stroke=l<=20?'#f08c00':'var(--red)'}
+function mark(){document.querySelectorAll('.w').forEach((el,j)=>{el.classList.toggle('done',j<R.k);el.classList.toggle('cur',j===R.k)});const c=document.querySelector('.w.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}
+function good(){if(!R||!R.on||R.paused)return;R.k++;$('cnt').textContent=R.k;beep(700,.05);if(R.k>=R.f.w.length){finish();return}mark()}
+function again(){if(!R||!R.on||R.paused)return;R.tries[R.k]=(R.tries[R.k]||0)+1;const c=document.querySelector('.w.cur');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}beep(220,.12)}
+function pause(){if(!R||!R.on)return;R.paused=!R.paused;$('pauseB').textContent=R.paused?'Seguir':'Pausa';const ov=$('ov');if(R.paused){ov.hidden=false;ov.innerHTML='<div><div class="ttl" style="font-size:40px">Pausa</div><p>El cronómetro está parado.</p><button class="btn" id="res2">Seguir</button></div>';$('res2').onclick=pause}else ov.hidden=true}
+function stopRun(){clearInterval(tick);if(R)R.on=false}
+function finish(){
+ if(!R)return;clearInterval(tick);R.on=false;
+ const r=R,s=D.cur,prev=lastOf(s,r.i),pb=best(s,r.i),used=Math.min(SECS,Math.round((Date.now()-r.t0)/1000));
+ const errs=Object.entries(r.tries).map(([j,n])=>({w:r.f.w[j],n}));
+ D.res[s]=D.res[s]||{};(D.res[s][r.i]=D.res[s][r.i]||[]).push({p:r.k,e:errs.reduce((a,x)=>a+x.n,0),d:new Date().toLocaleDateString('es-ES'),l:D.font,s:used});save();
+ toApp(r.i,r.k);
+ const passed=r.k>=GOAL,better=prev!==null&&r.k>prev,record=pb===null||r.k>pb;
+ const max=Math.max(GOAL*1.25,r.k,prev||0,r.f.w.length);
+ const row=(lab,v,col)=>`<div class="mrow"><span>${lab}</span><span class="tr"><i style="width:${(v||0)/max*100}%;background:${col}"></i><span class="goal" style="left:${GOAL/max*100}%" title="Objetivo ${GOAL}"></span></span><span>${v===null?'–':v}</span></div>`;
+ const next=r.i<13&&passed;
+ $('res').innerHTML=`<div class="ttl" style="color:${r.f.c};font-size:22px">Fase ${r.f.n} · ${esc(curName())}</div>
+ <div class="num">${r.k}</div><div style="font-size:20px">palabras leídas${r.k>=r.f.w.length?` · ¡toda la hoja en ${used} s!`:' en 2 minutos'}</div>
+ <h2>${passed?'¡Fase superada!':better?`¡Te has superado! +${r.k-prev}`:prev===null?'¡Primera lectura hecha!':'¡Sigue practicando!'}</h2>
+ <p style="margin:0;color:var(--muted)">${passed?(r.i<13?`Ya puedes pasar a la fase ${r.f.n+1}.`:'¡Has completado el método!'):`Para superar la fase hacen falta ${GOAL} palabras. ${prev!==null&&!better?`La última vez: ${prev}.`:''}`}${record&&pb!==null?' · ¡Nuevo récord personal!':''}</p>
+ <div class="meter">${row('Hoy',r.k,r.f.c)}${row('Última vez',prev,'var(--muted)')}<div style="font-size:14px;color:var(--muted)">La raya negra marca el objetivo: ${GOAL} palabras.</div></div>
+ ${errs.length?`<div class="hard"><b>Palabras que costaron:</b> ${errs.map(x=>`${esc(fmtW(x.w,D.font==='lig'?'min':D.font))}${x.n>1?` (×${x.n})`:''}`).join(', ')}</div>`:''}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${next?`<button class="btn" id="nextF">Ir a la fase ${r.f.n+1}</button>`:''}<button class="${next?'ghost':'btn'}" id="rep">Repetir fase ${r.f.n}</button><button class="ghost" data-go="fases">Elegir otra fase</button></div>`;
+ R=null;go('res');beep(523);setTimeout(()=>beep(659),130);setTimeout(()=>beep(784),260);
+ const nb=$('nextF');if(nb)nb.onclick=()=>startRun(r.i+1);$('rep').onclick=()=>startRun(r.i);
+}
+$('okb').onclick=e=>{good();e.currentTarget.blur()};$('again').onclick=e=>{again();e.currentTarget.blur()};$('pauseB').onclick=pause;$('stopB').onclick=()=>{if(R&&R.on)finish();else go('fases')};
+$('sheet').addEventListener('click',e=>{const w=e.target.closest('.w.cur');if(w)good()});
+document.addEventListener('keydown',e=>{if(view!=='read'||!R)return;
+ if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){if(R.on){e.preventDefault();good()}}
+ else if(e.key==='e'||e.key==='E'||e.key==='Backspace'){e.preventDefault();again()}
+ else if(e.key==='p'||e.key==='P')pause()});
+
+/* ---------- registro ---------- */
+function drawReg(){
+ const st=D.cur||'Alumno';$('regWho').textContent=curName();
+ $('tbl').innerHTML=`<table><thead><tr><th>Fase</th><th>Mejor</th><th>Última</th><th>Lecturas</th><th>Historial (últimas 5)</th></tr></thead><tbody>${F.map((f,i)=>{const r=recs(st,i),b=best(st,i),l=lastOf(st,i);
+  return `<tr><td><b style="color:${f.c}">Fase ${f.n}</b><small>${esc(f.d)}</small></td><td class="${b!==null&&b>=GOAL?'pass':''}">${b===null?'·':b}</td><td>${l===null?'·':l}</td><td>${r.length||'·'}</td><td style="text-align:left">${r.slice(-5).map(x=>`${x.p} <small style="display:inline">(${esc(x.d)})</small>`).join(' · ')||'·'}</td></tr>`}).join('')}</tbody></table>`;
+}
+$('copyB').onclick=async()=>{const st=D.cur||'Alumno',nm=curName();const lines=[['Alumno','Fase','Mejor','Última','Lecturas'].join('\t'),...F.map((f,i)=>[nm,f.n,best(st,i)??'',lastOf(st,i)??'',recs(st,i).length].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(lines);$('copyMsg').textContent='Tabla copiada. Puedes pegarla en una hoja de cálculo.'}catch(e){$('copyMsg').textContent='No se ha podido copiar en este navegador.'}};
+
+$('faseList').innerHTML=F.map(f=>`<b style="color:${f.c}">Fase ${f.n}</b>: ${esc(f.d)}`).join(' · ');
+drawStu();
+if(/fases/.test(location.hash))go('fases');
+}
+</script>
+</body>
+</html>
