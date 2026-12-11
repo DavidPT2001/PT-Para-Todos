@@ -231,12 +231,21 @@ const PT=(()=>{
       const r=await fetch(NUBE.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({accion:'sync',clase:NUBE.clase,pin:NUBE.pin,users:(db.users||[]).map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog:db.prog||{},borrar:[]})});
       const j=await r.json();
-      if(j&&j.ok){const cur=LS('lecto_db')||db;cur.prog=cur.prog||{};
+      if(j&&j.ok){badge('ok');const cur=LS('lecto_db')||db;cur.prog=cur.prog||{};
         for(const id in (j.prog||{})){if((cur.users||[]).some(u=>u.id===id))cur.prog[id]=mergeUnit(cur.prog[id]||{},j.prog[id])}
         write(cur);
         if(MOD&&onMerge){const p=(cur.prog[uid]||{})['@'+MOD];if(p)onMerge(p)}}
-    }catch(e){clearTimeout(T);T=setTimeout(sync,60000)}
+    }catch(e){badge('err');clearTimeout(T);T=setTimeout(sync,60000)}
     finally{busy=false;if(again){again=false;clearTimeout(T);T=setTimeout(sync,2000)}}}
+  /* distintivo: quién juega y dónde se guarda su progreso */
+  let BD=null;
+  function badge(st){try{if(!user)return;if(!BD){BD=document.createElement('div');BD.id='ptBadge';
+      BD.style.cssText='position:fixed;left:10px;bottom:10px;z-index:50;background:rgba(255,255,255,.92);border:2px solid #dfe6ee;border-radius:999px;padding:4px 12px;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:#1f3550;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      document.body.appendChild(BD)}
+    const nm=String(user.name||'').replace(/[<>&]/g,'');
+    BD.textContent=!on()?`👤 ${nm} · 💾 solo en este navegador`:st==='err'?`👤 ${nm} · ⚠️ sin conexión, se guardará luego`:`👤 ${nm} · ☁️ guardado en la nube`;
+    BD.title=!on()?'Este navegador no está conectado a la clase: abre una vez el enlace de la clase en este navegador para guardar en la nube.':'El progreso se guarda en la hoja de la clase.'}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>badge());else setTimeout(()=>badge(),0);
   window.addEventListener('online',()=>sync());
   return {uid,user,merge:mergeUnit,
     load(mod){MOD=mod;const db=LS('lecto_db')||db0;return JSON.parse(JSON.stringify(((db.prog||{})[uid]||{})['@'+mod]||{}))},
