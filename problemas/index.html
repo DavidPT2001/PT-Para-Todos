@@ -878,6 +878,7 @@ applySet();home();
 body.genwide .wrap{max-width:1380px}
 .gen-side .gen-chip{font-size:.92rem;padding:6px 10px}
 .gen-side{gap:14px}
+.gen-note{font-size:14px;color:#6b7a90;font-weight:700}
 </style>
 <script>
 /* ============ PLANTILLA «RESUELVO PROBLEMAS» (secuencia visual) ============ */
@@ -1052,12 +1053,45 @@ const GEN_TYPES=[['añadir','Añadir'],['quitar','Quitar'],['juntar','Juntar'],[
 const GEN_R=[[10,'Hasta el 10',3],[20,'Hasta el 20',6],[50,'Hasta el 50',9]];
 let GEN=Object.assign({r:20,types:['añadir','quitar','juntar'],extra:false,n:6,fmt:'plantilla'},(()=>{try{return JSON.parse(localStorage.getItem('pt_gen')||'{}')}catch(e){return {}}})());
 const genSave=()=>{try{localStorage.setItem('pt_gen',JSON.stringify(GEN))}catch(e){}};
-const GEN_TITLE=()=>`generador · números ${GEN_R.find(x=>x[0]===GEN.r)[1].toLowerCase()} (sumas y restas)`;
+const GEN_TITLE=()=>`generador · números ${GEN_R.find(x=>x[0]===GEN.r)[1].toLowerCase()} (sumas y restas${GEN.r>10&&GEN.ll==='sin'?' sin llevada':GEN.r>10&&GEN.ll==='con'?' con llevada':''})`;
+/* Más variedad solo en el generador (las sesiones no cambian): objetos, escenarios y nombres nuevos */
+const GEN_OBJ=[{p:'magdalenas',g:'f',e:'🧁',food:1},{p:'cerezas',g:'f',e:'🍒',food:1},{p:'zanahorias',g:'f',e:'🥕',food:1},{p:'bocadillos',g:'m',e:'🥪',food:1},
+  {p:'piruletas',g:'f',e:'🍭',food:1},{p:'rotuladores',g:'m',e:'🖊️'},{p:'cuadernos',g:'m',e:'📓'},{p:'monedas',g:'f',e:'🪙'},{p:'cartas',g:'f',e:'✉️'},
+  {p:'dinosaurios de juguete',g:'m',e:'🦕'},{p:'trenes de juguete',g:'m',e:'🚂'},{p:'yoyós',g:'m',e:'🪀'},{p:'gorras',g:'f',e:'🧢'},{p:'calcetines',g:'m',e:'🧦'},
+  {p:'piezas de puzle',g:'f',e:'🧩'},{p:'regalos',g:'m',e:'🎁'},{p:'barcos de papel',g:'m',e:'⛵'},{p:'velas',g:'f',e:'🕯️'},{p:'cometas',g:'f',e:'🪁'},{p:'peces de colores',g:'m',e:'🐠'}];
+const GEN_CATS=[{cat:'animales',g:'m',where:'En el zoo hay',items:[['leones','m','🦁'],['jirafas','f','🦒'],['elefantes','m','🐘'],['monos','m','🐒'],['cebras','f','🦓']]},
+  {cat:'vehículos',g:'m',where:'En el aparcamiento hay',items:[['coches','m','🚗'],['motos','f','🏍️'],['bicis','f','🚲'],['furgonetas','f','🚐']]},
+  {cat:'cosas',g:'f',where:'En el estuche hay',items:[['lápices','m','✏️'],['rotuladores','m','🖊️'],['gomas','f','🩹'],['reglas','f','📏']]},
+  {cat:'dulces',g:'m',where:'En la mesa del cumpleaños hay',items:[['magdalenas','f','🧁'],['galletas','f','🍪'],['piruletas','f','🍭'],['caramelos','m','🍬']]},
+  {cat:'libros',g:'m',where:'En la estantería de la biblioteca hay',items:[['cuentos','m','📕'],['cómics','m','📙'],['libros de animales','m','📗'],['diccionarios','m','📘']]},
+  {cat:'pájaros',g:'m',where:'En el parque hay',items:[['palomas','f','🕊️'],['gorriones','m','🐦'],['patos','m','🦆'],['loros','m','🦜']]},
+  {cat:'prendas',g:'f',where:'En el armario hay',items:[['camisetas','f','👕'],['pantalones','m','👖'],['vestidos','m','👗'],['gorras','f','🧢']]},
+  {cat:'animales',g:'m',where:'En el acuario hay',items:[['peces payaso','m','🐠'],['peces globo','m','🐡'],['tiburones','m','🦈'],['pulpos','m','🐙']]},
+  {cat:'verduras',g:'f',where:'En el huerto hay',items:[['zanahorias','f','🥕'],['lechugas','f','🥬'],['tomates','m','🍅'],['calabazas','f','🎃']]},
+  {cat:'personas',g:'f',where:'En la piscina hay',items:[['niños','m','🧒'],['adultos','m','🧑'],['socorristas','m','🛟']]}];
+const GEN_NAMES=[['Fátima','f'],['Adam','m'],['Valeria','f'],['Bruno','m'],['Aya','f'],['Samuel','m'],['Noa','f'],['Izan','m'],['Martina','f'],['Omar','m'],['Lola','f'],['Gael','m']].map(([n,g])=>({n,g}));
+/* «Suben y bajan» en otros sitios además del autobús */
+const GEN_BUS=[null,
+  {a:'En el tren van',b:'En la estación',w:'el tren',e:'🧍'},
+  {a:'En el ascensor van',b:'En el segundo piso',w:'el ascensor',e:'🧍'},
+  {a:'En la piscina hay',b:'Por la tarde',w:'la piscina',e:'🏊',in:['entran','salen']},
+  {a:'En el parque hay',b:'Después de comer',w:'el parque',e:'🧒',in:['llegan','se van']},
+  {a:'En el barco van',b:'En el puerto',w:'el barco',e:'🧍'}];
+function genBus(q){const c=pick(GEN_BUS);if(!c)return q;const up=q.op==='+',v=c.in?(up?c.in[0]:c.in[1]):(up?'suben':'bajan'),hay=c.a.startsWith('En la piscina')||c.a.startsWith('En el parque');
+  q.t=q.t.replace(/En el autobús van (\d+) personas\. En la parada (suben|bajan) (\d+) personas\./,`${c.a} $1 personas. ${c.b} ${v} $3 personas.`);
+  q.q=`¿Cuántas personas hay ahora en ${c.w}?`;q.pq=[`Cuántas personas hay ahora en ${c.w}`,`Cuántas personas ${v}`,`Cuántas personas ${hay?'había':'iban'} al principio`];if(q.draw)q.draw.e=c.e;return q}
+/* llevadas: suma con llevada si las unidades pasan de 9; resta con llevada si hay que «pedir» a las decenas */
+const llevada=q=>q.op==='+'?(q.a%10+q.b%10)>=10:(q.a%10)<(q.b%10);
+const GEN_LL=[['todas','Con y sin'],['sin','Sin llevada'],['con','Con llevada']];
 function genMake(){const s=GEN_R.find(x=>x[0]===GEN.r)[2],used=new Set(),out=[];rnd=Math.random;let g=0;
-  const types=GEN.types.length?GEN.types:['añadir','quitar'];
-  while(out.length<GEN.n&&g++<800){const q=makeProblem(s,types[out.length%types.length]);
-    if(!GEN.extra&&q.ex!=null)continue;if(GEN.extra&&GEN.r>10&&g<600&&((out.length%2===0)!==(q.ex!=null)))continue;
+  const types=GEN.types.length?GEN.types:['añadir','quitar'],ll=GEN.r>10?(GEN.ll||'todas'):'todas';
+  const nO=OBJ.length,nC=CATS.length,nN=NAMES.length;OBJ.push(...GEN_OBJ);CATS.push(...GEN_CATS);NAMES.push(...GEN_NAMES);
+  try{
+  while(out.length<GEN.n&&g++<3000){let q=makeProblem(s,types[out.length%types.length]);if(q.type==='bus')q=genBus(q);
+    if(ll!=='todas'&&llevada(q)!==(ll==='con'))continue;
+    if(!GEN.extra&&q.ex!=null)continue;if(GEN.extra&&GEN.r>10&&g<2000&&((out.length%2===0)!==(q.ex!=null)))continue;
     const k=q.t+q.q;if(used.has(k))continue;used.add(k);out.push(q)}
+  }finally{OBJ.splice(nO);CATS.splice(nC);NAMES.splice(nN)}
   PL_LIST=shuffle(out)}
 let GEN_PG=0,GEN_SOL=false;
 function genView(){VIEW='gen';G=null;document.body.classList.add('genwide');if(!PL_LIST)genMake();
@@ -1067,6 +1101,7 @@ function genView(){VIEW='gen';G=null;document.body.classList.add('genwide');if(!
   <div class="gen2">
    <aside class="gen-side">
     <div class="gen-f"><b>Números</b><div>${GEN_R.map(([v,l])=>chip(GEN.r===v,`data-r="${v}"`,l)).join('')}</div></div>
+    <div class="gen-f"><b>Operaciones</b><div>${GEN.r>10?GEN_LL.map(([k,l])=>chip((GEN.ll||'todas')===k,`data-ll="${k}"`,l)).join(''):'<span class="gen-note">Hasta el 10 no hay llevadas.</span>'}</div></div>
     <div class="gen-f"><b>Tipos de problema</b><div>${GEN_TYPES.map(([k,l])=>chip(GEN.types.includes(k),`data-ty="${k}"`,l)).join('')}</div></div>
     <div class="gen-f"><b>Dato que sobra</b><div>${chip(!GEN.extra,'data-ex="0"','No')}${chip(GEN.extra,'data-ex="1"','Sí, a veces')}</div></div>
     <div class="gen-f"><b>¿Cuántos problemas?</b><div>${[4,6,8,10].map(n=>chip(GEN.n===n,`data-n="${n}"`,n)).join('')}</div></div>
@@ -1087,6 +1122,7 @@ function genView(){VIEW='gen';G=null;document.body.classList.add('genwide');if(!
   $('back').onclick=()=>{location.href='../'};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{GEN.r=+b.dataset.r;re()});
   app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{const k=b.dataset.ty,i=GEN.types.indexOf(k);if(i>=0){if(GEN.types.length>1)GEN.types.splice(i,1)}else GEN.types.push(k);re()});
+  app.querySelectorAll('[data-ll]').forEach(b=>b.onclick=()=>{GEN.ll=b.dataset.ll;re()});
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{GEN.extra=b.dataset.ex==='1';re()});
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{GEN.n=+b.dataset.n;re()});
   app.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{GEN.fmt=b.dataset.fmt;genSave();GEN_PG=0;genView()});
