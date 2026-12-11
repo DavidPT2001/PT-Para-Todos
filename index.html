@@ -227,6 +227,11 @@
   .sb-m{background:#fde3e3;color:#b3261e;border-color:#e05252}.sb-t{background:#e1f0fd;color:#1f5f9a;border-color:#3a8fd6}
   .sb.gapb{border-style:dashed;box-shadow:0 0 0 4px #ffd54a}
   .sq{width:52px;height:60px;border-radius:10px;background:#fff;color:#1f3550;border:2px solid #b9c3cf;display:grid;place-items:center;font-size:2.1rem}
+  .dibs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:560px;margin:10px auto 0}
+  .lt.dib{font-size:3.4rem;aspect-ratio:1;min-height:96px;border-radius:20px;background:#fff;border:3px solid #e6dcc8;display:grid;place-items:center;padding:0}
+  .lt.dib.got{background:#e3f6e0;border-color:#3fae49}
+  .lt.dib.miss{background:#fde3e3;border-color:#e05252;opacity:.6}
+  @media(max-width:480px){.dibs{grid-template-columns:repeat(3,minmax(0,1fr))}.lt.dib{font-size:2.6rem;min-height:80px}}
   .slots{display:flex; justify-content:center; gap:8px; margin:12px 0}
   .slot{min-width:60px; height:70px; border:3px dashed #c9c0b0; border-radius:14px; display:grid; place-items:center; font-size:2.2rem; font-weight:700; background:#fff}
   .tiles{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
@@ -1349,8 +1354,17 @@ function itemsSonido(u){
     const goods=SW.filter(([w])=>phonemes(w)[0]===ph),good=shuffle(goods.length?goods:withP)[0],bad=shuffle(SW.filter(([w])=>phonemes(w)[0]!==ph&&!hasPh(w,ph))).slice(0,2);
     out.push({t:'elige',q:goods.length?`¿Qué dibujo empieza por ${u.f}?`:`¿Qué dibujo tiene el sonido ${u.f}?`,pics:[good,...bad],a:0});
   }
+  if(!xx){const c1=cazaDib(u),c2=cazaDib(u,c1);if(c1)out.splice(3,1,c1);if(c2)out.splice(7,1,c2)}
   return out;
 }
+/* «Caza dibujos»: varios dibujos; el alumno toca todos los que tienen el sonido (o empiezan por la vocal) */
+function cazaDib(u,prev){const ph=u.ph,vow=u.et===0,seen=new Set(),used=new Set(prev?prev.cells.map(c=>c[0]):[]);
+  const all=shuffle(ALLW()).filter(x=>x.e&&!used.has(x.w)&&!seen.has(x.e)&&seen.add(x.e));
+  const yes=all.filter(x=>vow?phonemes(x.w)[0]===ph:hasPh(x.w,ph)),no=all.filter(x=>vow?phonemes(x.w)[0]!==ph&&!/^h/.test(x.w):!hasPh(x.w,ph));
+  const ny=Math.min(yes.length,3+(rnd()<.5?1:0));if(ny<2||no.length<4)return null;
+  const cells=shuffle([...yes.slice(0,ny),...no.slice(0,8-ny)]).map(x=>[x.w,x.e]);
+  return {t:'cazadib',cells,ok:cells.map((c,i)=>yes.some(y=>y.w===c[0])?i:-1).filter(i=>i>=0),need:ny,
+    q:vow?`Toca todos los dibujos que empiezan por ${u.f}`:`Toca todos los dibujos que tienen el sonido ${u.f}`}}
 /* r suave / r fuerte (pág. 90): primero discriminar los dos sonidos */
 const R_SUAVE=['pera','loro','cara','toro','aro','mariposa','oreja','cereza','pirata','tijeras','arena','morado','caracol'],R_FUERTE=['perro','torre','ratón','rosa','rana','río','reno','remo','burro','zorro','guitarra','tierra','ropa','rama','reloj'];
 function itemsSonidoR(u){const out=[],S=shuffle(R_SUAVE),F=shuffle(R_FUERTE);
@@ -2709,6 +2723,7 @@ function play(){
   if(q.t==='leedibujo')mid=`<div class="wordbig txt">${q.w}</div>`;
   if(q.t==='omite'||q.t==='cambia'||q.t==='cuenta'||q.t==='ortog')mid=pic(q.w,q.e);
   if(q.t==='tipo')mid=q.e?pic(q.w,q.e):`<div class="center">${sp(q.sy)}<div class="wordbig txt">${esc(q.sy)}</div></div>`;
+  if(q.t==='cazadib')mid=`<div class="dibs">${q.cells.map((c,i)=>`<button class="lt dib ${G.found.has(i)?'got':G.marks.has(String(i))?'miss':''}" ${G.marks.has(String(i))?'disabled':''} data-i="${i}" data-say="${esc(c[0])}" aria-label="${esc(c[0])}">${c[1]}</button>`).join('')}</div><p class="hint" style="text-align:center">Toca un dibujo para oír su nombre. Encontrados: ${G.found.size} de ${q.need}</p>`;
   if(q.t==='cazaw')mid=`<div class="soup wsoup">${q.cells.map((c,i)=>`<button class="lt wd ${G.found.has(i)?'got':''}" data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
   if(q.t==='anade')mid=`<div class="center"><div class="wordbig txt">${esc(q.say)}</div>${sp(q.say)}</div>`;
   if(q.t==='unesonidos'){const all=q.phs.every(p=>AUD[p]);mid=`<div class="phchips">${q.phs.map(p=>`<span class="phc">${phl(p)}</span>`).join('<b>·</b>')}</div>${all?'<div class="tools"><button class="sbtn" id="playall">▶ Escuchar los sonidos</button></div>':''}`}
@@ -2744,6 +2759,7 @@ function win(){const q=G.qs[G.i];G.solved=true;const first=G.errs===0;if(first){
 function showNext(){const f=fbk(true,`${mpick(PRAISE)}${G.hist[G.i]?' ⭐':''}`);f.innerHTML+=`<button class="next" id="nx">${G.i<G.qs.length-1?'Siguiente ➜':'Terminar 🏁'}</button>`;document.getElementById('nx').onclick=next}
 function choose(b){if(G.solved||b.disabled)return;const x=G.optOrder[+b.dataset.j];if(b.dataset.say)speak(b.dataset.say);if(x.ok)return win();b.classList.add('wrong');b.disabled=true;bad()}
 function tapLetter(b){const q=G.qs[G.i],i=+b.dataset.i;if(G.solved||G.found.has(i))return;
+  if(q.t==='cazadib'){if(b.dataset.say)speak(b.dataset.say);if(q.ok.includes(i)){G.found.add(i);tone(true);if(G.found.size>=q.need)return win();play();fbk(true,'¡Sí! Busca más.')}else{G.marks.add(String(i));b.classList.add('miss');b.disabled=true;bad('Ese no lo tiene. Escucha bien.')}return}
   const val=(q.t==='busca'||q.t==='cazaw')?q.cells[i]:graphemes(q.w)[i];
   if(q.t==='cazaw'?q.ok.includes(i):val===(q.g||CUR.g)){G.found.add(i);tone(true);if(G.found.size>=q.need)return win();play();fbk(true,'¡Bien! Busca más.')}else{b.classList.add('miss');bad('Esa no es.')}}
 function tapTile(b){const q=G.qs[G.i];if(G.solved)return;const t=b.dataset.t,k=G.built.length;
