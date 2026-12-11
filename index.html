@@ -1130,6 +1130,8 @@
 }
 @media (prefers-reduced-motion:reduce){.ptc,.ptc:hover{transition:none}}
 
+.ptc img.cov{padding:0;object-fit:cover;background:none}
+
 </style>
 </head>
 <body>
@@ -2983,16 +2985,16 @@ const PT_AREAS=[
 const PT_MODS={
  len:{nm:'Lengua',pic:'lengua',c:'c-len',mods:[{id:'lecto',nm:'Lectoescritura',sub:'Sonidos, letras y palabras',pic:'c3',c:'c-len'},{id:'comp',nm:'Comprensión lectora',sub:'Leer y entender textos',pic:'c1',c:'c-inc',href:'comprension/'},{id:'gram',nm:'Gramática',sub:'Sustantivo, adjetivo, determinantes',pic:'lengua',c:'c-emo',to:'gram'}]},
  gram:{nm:'Gramática',pic:'lengua',c:'c-len',parent:'len',mods:[{id:'gsus',nm:'El sustantivo',sub:'Nombres de personas, animales y cosas',pic:'c1',c:'c-inc',href:'sustantivo/'},{id:'gadj',nm:'El adjetivo',sub:'Cómo es y cómo está',pic:'c2',c:'c-emo',href:'adjetivo/'},{id:'gdet',nm:'Los determinantes',sub:'Las palabras que van delante',pic:'c3',c:'c-fe',href:'determinantes/'}]},
- fe:{nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',mods:[{id:'c4',nm:'Cuatro en raya',sub:'Planifica y anticipa',pic:'fe',c:'c-fe',href:'cuatro/'}]},
- rec:{nm:'Recursos',pic:'c0',c:'c-com',free:1,mods:[{id:'ruleta',nm:'Ruleta de la prosodia',sub:'Lee con emoción',pic:'c0',c:'c-emo',href:'prosodia/'},{id:'abc',nm:'Ruleta del abecedario',sub:'Palabras que empiezan por…',pic:'c3',c:'c-len',href:'abecedario/'},{id:'lr',nm:'Lectura rápida',sub:'En 2 minutos · 14 fases',pic:'c1',c:'c-inc',href:'lectura-rapida/'}]},
+ fe:{nm:'Funciones ejecutivas',pic:'fe',c:'c-fe',mods:[{id:'c4',img:'portadas/cuatro.webp',nm:'Cuatro en raya',sub:'Planifica y anticipa',pic:'fe',c:'c-fe',href:'cuatro/'}]},
+ rec:{nm:'Recursos',pic:'c0',c:'c-com',free:1,mods:[{id:'ruleta',img:'portadas/prosodia.webp',nm:'Ruleta de la prosodia',sub:'Lee con emoción',pic:'c0',c:'c-emo',href:'prosodia/'},{id:'abc',img:'portadas/abecedario.webp',nm:'Ruleta del abecedario',sub:'Palabras que empiezan por…',pic:'c3',c:'c-len',href:'abecedario/'},{id:'lr',img:'portadas/lectura-rapida.webp',nm:'Lectura rápida',sub:'En 2 minutos · 14 fases',pic:'c1',c:'c-inc',href:'lectura-rapida/'}]},
  mat:{nm:'Matemáticas',pic:'mates',c:'c-mat',mods:[{id:'res',nm:'Resolución de problemas',sub:'Sesiones y generador',pic:'mates',c:'c-mat',to:'res'},{id:'ops',nm:'Operaciones',sub:'Sumas, restas, multiplicaciones…',pic:'mates',c:'c-fe',to:'ops'}]},
  res:{nm:'Resolución de problemas',pic:'mates',c:'c-mat',parent:'mat',mods:[{id:'prob',nm:'Problemas por sesiones',sub:'Paso a paso, con juegos',pic:'mates',c:'c-mat',href:'problemas/'},{id:'gen',nm:'Generador de problemas',sub:'Por nivel · plantilla y fichas',pic:'c3',c:'c-fe',href:'problemas/#generador'}]},
- ops:{nm:'Operaciones',pic:'mates',c:'c-mat',parent:'mat',mods:[{id:'calc',nm:'Aventura de cálculo',sub:'Camina hasta el resultado',pic:'mates',c:'c-inc',href:'calculo/'},{id:'duelo',nm:'Duelo de operaciones',sub:'Tú contra Robi',pic:'mates',c:'c-emo',href:'duelo/'}]}};
+ ops:{nm:'Operaciones',pic:'mates',c:'c-mat',parent:'mat',mods:[{id:'calc',img:'portadas/calculo.webp',nm:'Aventura de cálculo',sub:'Camina hasta el resultado',pic:'mates',c:'c-inc',href:'calculo/'},{id:'duelo',img:'portadas/duelo.webp',nm:'Duelo de operaciones',sub:'Tú contra Robi',pic:'mates',c:'c-emo',href:'duelo/'}]}};
 let PT_PEND=null,PT_MOD='len';
 const PT_LECTO=['home','apartado','unit','camino','repaso','repint','dondeView','end','play'];
 function ptBg(){return `<div class="pt-bg"><i class="b1"></i><i class="b2"></i><svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 120 C 300 40 520 200 820 130 S 1260 40 1440 110 V220 H0z" fill="#cfe6df"/><path d="M0 170 C 260 120 560 230 900 175 S 1300 120 1440 160 V220 H0z" fill="#a8d3c7"/><path d="M0 196 C 220 160 430 232 640 206 C 720 197 780 212 860 220 H0z" fill="#2e6b84"/></svg></div>`}
 function ptToast(t){document.querySelectorAll('.pt-toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='pt-toast';d.textContent=t;document.body.appendChild(d);try{speak(t)}catch(e){}setTimeout(()=>d.remove(),2200)}
-function ptCard(a,big){return `<button class="ptc ${a.c}" data-a="${a.id}"><img src="${PTPIC[a.pic]}" alt=""><b>${a.nm}</b>${a.sub?`<small>${a.sub}</small>`:(a.soon&&!big?'<small>Próximamente</small>':'')}</button>`}
+function ptCard(a,big){return `<button class="ptc ${a.c}" data-a="${a.id}"><img src="${a.img||PTPIC[a.pic]}" alt=""${a.img?' class="cov"':''}><b>${a.nm}</b>${a.sub?`<small>${a.sub}</small>`:(a.soon&&!big?'<small>Próximamente</small>':'')}</button>`}
 function ptTeacher(){if(document.querySelector('.pt-modal'))return;pinBuf='';pinView()}
 function ptInfo(){const d=document.createElement('div');d.className='pt-modal';d.innerHTML=`<div><h2>PT Para Todos</h2>
  <p>Recursos, actividades y seguimiento para la atención a la diversidad.</p>

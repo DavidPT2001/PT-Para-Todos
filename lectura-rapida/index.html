@@ -106,6 +106,16 @@ td small{display:block;color:var(--muted);font-size:12px}
 .como h3{font-size:24px;margin-bottom:6px}
 .como p,.como li{font-weight:400;font-family:system-ui,sans-serif;font-size:17px}
 .como ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.sheet.fit{align-content:start}
+.sheet.fit .w{min-height:0!important;padding:0 4px!important;font-size:var(--wfs)!important;line-height:1.05}
+.sheet .w.off{display:none!important}
+.pageinfo{text-align:center;color:var(--muted);font-size:14px;min-height:18px}
+#v-read.on{display:flex;flex-direction:column}
+#v-read .sheet{flex:1;min-height:0;overflow:hidden}
+#v-read .rtop{position:static}
+#v-read .pad{position:static}
+body.reading .nav{display:none}
+@media(max-width:600px){body.reading .keys{display:none}}
 </style>
 <script src="../voz.js"></script>
 </head>
@@ -158,7 +168,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 <div class="rtop"><div><h2 id="rT"></h2><div class="meta" id="rM"></div></div>
 <div class="clock"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="t" id="tt">2:00</div></div>
 <div class="cnt">Palabras<b id="cnt">0</b></div><div class="cnt">Última vez<b id="last">–</b></div></div></div>
-<div class="sheet" id="sheet"></div>
+<div class="sheet" id="sheet"></div><div class="pageinfo" id="pgInfo"></div>
 <div class="pad"><button class="again" id="again">Otra vez</button><button class="ok" id="okb">Bien ✓</button><button class="ghost" id="pauseB">Pausa</button><button class="ghost" id="stopB">Terminar</button></div>
 <div class="keys">Teclado: <b>espacio</b> o <b>→</b> = bien · <b>E</b> = otra vez · <b>P</b> = pausa. También se puede tocar la palabra marcada.</div>
 </section>
@@ -227,7 +237,7 @@ function toApp(i,p){if(!PTU)return;try{const db=JSON.parse(localStorage.getItem(
 
 /* ---------- navegación ---------- */
 let view='cover';
-function go(v){if(v!=='read')stopRun();view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+function go(v){if(v!=='read')stopRun();view=v;document.body.classList.toggle('reading',v==='read');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('.nav nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(v==='fases')drawFases();if(v==='registro')drawReg();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -262,11 +272,27 @@ function startRun(i){
  sh.innerHTML=f.w.map((w,j)=>`<div class="w" data-j="${j}">${esc(fmtW(w,D.font))}</div>`).join('')+
   `<div class="ov" id="ov"><div><div class="ttl" style="font-size:clamp(28px,5vw,42px)">¿Preparado?</div><p>Lee cada palabra en voz alta. Si te equivocas, vuelve a intentarlo: no pasamos hasta que esté bien.</p><button class="btn" id="go">Empezar · 2 minutos</button></div></div>`;
  $('go').onclick=countdown;$('pauseB').textContent='Pausa';
+ FIT={per:0};requestAnimationFrame(()=>{fitSheet();const o=$('ov');if(o)o.hidden=false});
 }
 function countdown(){let n=3;const ov=$('ov');const step=()=>{if(!R)return;if(n===0){ov.hidden=true;begin();return}ov.innerHTML=`<div class="big">${n}</div>`;beep(520);n--;setTimeout(step,800)};step()}
 function begin(){R.on=true;R.t0=Date.now();mark();beep(880,.2);clearInterval(tick);tick=setInterval(()=>{if(!R||R.paused)return;R.left--;paintClock();if(R.left<=0)finish()},1000)}
 function paintClock(){const l=Math.max(0,R.left);$('tt').textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;$('arc').style.strokeDashoffset=276.5*(1-l/SECS);$('arc').style.stroke=l<=20?'#f08c00':'var(--red)'}
-function mark(){document.querySelectorAll('.w').forEach((el,j)=>{el.classList.toggle('done',j<R.k);el.classList.toggle('cur',j===R.k)});const c=document.querySelector('.w.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}
+function mark(){const P=FIT.per,pg=P?Math.floor(R.k/P):0;
+ document.querySelectorAll('.w').forEach((el,j)=>{el.classList.toggle('done',j<R.k);el.classList.toggle('cur',j===R.k);el.classList.toggle('off',!!P&&Math.floor(j/P)!==pg)});
+ $('pgInfo').textContent=P&&R.f.w.length>P?`Hoja ${pg+1} de ${Math.ceil(R.f.w.length/P)}`:''}
+/* La hoja de lectura cabe entera en la pantalla: sin desplazarse. Si no caben todas las palabras con buen tamaño, se reparten en hojas */
+let FIT={per:0};
+function fitSheet(){if(!R)return;const sh=$('sheet'),vr=$('v-read');if(!sh)return;window.scrollTo(0,0);
+ const wpb=parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom)||0;vr.style.height=Math.max(300,innerHeight-vr.getBoundingClientRect().top-wpb-6)+'px';
+ const cs=getComputedStyle(sh),cols=cs.gridTemplateColumns.split(' ').length||R.f.cols,n=R.f.w.length,gap=parseFloat(cs.rowGap)||6;
+ const avail=sh.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),MINH=innerWidth<600?52:46;
+ let rows=Math.ceil(n/cols),rowH=(avail-gap*(rows-1))/rows,per=0;
+ if(rowH<MINH){rows=Math.max(2,Math.floor((avail+gap)/(MINH+gap)));rowH=(avail-gap*(rows-1))/rows;per=rows*cols}
+ rowH=Math.floor(rowH);FIT={per};sh.classList.add('fit');sh.style.gridAutoRows=rowH+'px';
+ const colW=(sh.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*(cols-1))/cols,lig=sh.classList.contains('lig')?1.3:sh.classList.contains('may')?1.15:1;
+ sh.querySelectorAll('.w').forEach(el=>{const L=Math.max(3,el.textContent.length),fs=Math.min(rowH*.55,46,(colW-12)/(L*.62*lig));el.style.setProperty('--wfs',Math.max(12,fs)+'px')});
+ mark()}
+window.addEventListener('resize',()=>{if(view==='read')fitSheet()});
 function good(){if(!R||!R.on||R.paused)return;R.k++;$('cnt').textContent=R.k;beep(700,.05);if(R.k>=R.f.w.length){finish();return}mark()}
 function again(){if(!R||!R.on||R.paused)return;R.tries[R.k]=(R.tries[R.k]||0)+1;const c=document.querySelector('.w.cur');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}beep(220,.12)}
 function pause(){if(!R||!R.on)return;R.paused=!R.paused;$('pauseB').textContent=R.paused?'Seguir':'Pausa';const ov=$('ov');if(R.paused){ov.hidden=false;ov.innerHTML='<div><div class="ttl" style="font-size:40px">Pausa</div><p>El cronómetro está parado.</p><button class="btn" id="res2">Seguir</button></div>';$('res2').onclick=pause}else ov.hidden=true}
