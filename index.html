@@ -1299,7 +1299,9 @@ const utk=u=>u.tk||[u.g];
 function knownTok(id){const ix=unitIx(id),K=new Set(VOW);UNITS.slice(0,ix+1).forEach(u=>{if(u.et>0)utk(u).forEach(t=>K.add(t))});
   if(UNITS[ix]&&UNITS[ix].et>=2)K.add('r_tr');return K}
 const knownUpTo=id=>new Set([...knownTok(id)].map(tokLetter));
-const BANKU=[...new Map([...BANK,...BANK2.map(b=>({w:b.w,s:syllabify(b.w),e:b.e}))].map(b=>[b.w,b])).values()];
+/* más palabras con dibujo para «Completa la palabra» y «Escribe en los cuadrados» */
+const BANK3=[{w:'casa',e:'🏠'},{w:'mesa',e:'🪑'},{w:'vaso',e:'🥛'},{w:'seta',e:'🍄'},{w:'silla',e:'🪑'},{w:'sol',e:'☀️'},{w:'sal',e:'🧂'},{w:'sirena',e:'🧜‍♀️'},{w:'serpiente',e:'🐍'},{w:'semáforo',e:'🚦'},{w:'esquí',e:'⛷️'},{w:'escoba',e:'🧹'},{w:'espada',e:'🗡️'},{w:'estrella',e:'⭐'},{w:'pastel',e:'🎂'},{w:'cesta',e:'🧺'},{w:'mosca',e:'🪰'},{w:'pescado',e:'🐟'},{w:'castillo',e:'🏰'},{w:'bolso',e:'👜'},{w:'dinosaurio',e:'🦕'},{w:'gusano',e:'🪱'},{w:'cascos',e:'🎧'},{w:'espejo',e:'🪞'},{w:'osos',e:'🧸'},{w:'cama',e:'🛏️'},{w:'moto',e:'🏍️'},{w:'manzana',e:'🍎'},{w:'mariposa',e:'🦋'},{w:'martillo',e:'🔨'},{w:'campana',e:'🔔'},{w:'tambor',e:'🥁'},{w:'ambulancia',e:'🚑'},{w:'limón',e:'🍋'},{w:'fresas',e:'🍓'},{w:'mamut',e:'🦣'},{w:'maleta',e:'🧳'},{w:'molino',e:'🌬️'},{w:'muela',e:'🦷'},{w:'cometa',e:'🪁'},{w:'gamba',e:'🦐'},{w:'bombilla',e:'💡'},{w:'bombero',e:'🧑‍🚒'},{w:'libro',e:'📕'},{w:'lápiz',e:'✏️'},{w:'árbol',e:'🌳'},{w:'globo',e:'🎈'},{w:'flor',e:'🌸'},{w:'plátano',e:'🍌'},{w:'pelota',e:'⚽'},{w:'caracol',e:'🐌'},{w:'balón',e:'🏀'},{w:'falda',e:'👗'},{w:'lechuga',e:'🥬'},{w:'helado',e:'🍦'},{w:'pulpo',e:'🐙'},{w:'bloque',e:'🧱'},{w:'clavo',e:'🔩'},{w:'planeta',e:'🪐'},{w:'lobo',e:'🐺'},{w:'pala',e:'🪣'},{w:'vela',e:'🕯️'},{w:'alas',e:'🪽'},{w:'avellana',e:'🌰'},{w:'nube',e:'☁️'},{w:'nariz',e:'👃'},{w:'naranja',e:'🍊'},{w:'cuna',e:'🛏️'},{w:'antena',e:'📡'},{w:'canguro',e:'🦘'},{w:'conejo',e:'🐰'},{w:'ventana',e:'🪟'},{w:'pan',e:'🍞'},{w:'tren',e:'🚆'},{w:'botón',e:'🔘'},{w:'camión',e:'🚚'},{w:'avión',e:'✈️'},{w:'pingüino',e:'🐧'},{w:'enano',e:'🧙'},{w:'mano',e:'✋'},{w:'luna',e:'🌙'},{w:'cono',e:'🍦'},{w:'nido',e:'🪺'},{w:'pino',e:'🌲'},{w:'piano',e:'🎹'},{w:'bandera',e:'🚩'},{w:'linterna',e:'🔦'},{w:'araña',e:'🕷️'},{w:'muñeca',e:'🪆'},{w:'montaña',e:'⛰️'},{w:'castaña',e:'🌰'},{w:'pañuelo',e:'🤧'},{w:'cabaña',e:'🛖'},{w:'caña',e:'🎋'},{w:'ñu',e:'🐃'},{w:'albañil',e:'👷'},{w:'cigüeña',e:'🐦'},{w:'bañera',e:'🛁'},{w:'sueño',e:'😴'},{w:'chocolate',e:'🍫'},{w:'churro',e:'🥖'},{w:'chupete',e:'🍼'},{w:'chaleco',e:'🦺'},{w:'hucha',e:'🐷'},{w:'chimenea',e:'🏭'},{w:'chicle',e:'🍬'},{w:'cucharón',e:'🥄'},{w:'chancla',e:'🩴'},{w:'champú',e:'🧴'},{w:'chorizo',e:'🌭'},{w:'chino',e:'🥡'},{w:'mochila',e:'🎒'},{w:'coche',e:'🚗'},{w:'noche',e:'🌙'},{w:'hacha',e:'🪓'},{w:'ocho',e:'8️⃣'},{w:'leche',e:'🥛'},{w:'cuchillo',e:'🔪'},{w:'jabón',e:'🧼'},{w:'jaula',e:'🐦'},{w:'ojo',e:'👁️'},{w:'oreja',e:'👂'},{w:'tijeras',e:'✂️'},{w:'reloj',e:'⌚'},{w:'caja',e:'📦'},{w:'abeja',e:'🐝'},{w:'jarra',e:'🫖'},{w:'jirafa',e:'🦒'},{w:'joya',e:'💎'},{w:'jamón',e:'🍖'},{w:'juguete',e:'🧸'},{w:'jersey',e:'🧥'},{w:'bruja',e:'🧙‍♀️'},{w:'ajo',e:'🧄'},{w:'hoja',e:'🍃'},{w:'foca',e:'🦭'},{w:'fuego',e:'🔥'},{w:'fresa',e:'🍓'},{w:'flecha',e:'🏹'},{w:'fantasma',e:'👻'},{w:'café',e:'☕'},{w:'teléfono',e:'📞'},{w:'elefante',e:'🐘'},{w:'sofá',e:'🛋️'},{w:'gafas',e:'👓'},{w:'faro',e:'🗼'},{w:'fideos',e:'🍜'},{w:'farola',e:'🏮'},{w:'flamenco',e:'🦩'},{w:'frigorífico',e:'🧊'},{w:'bufanda',e:'🧣'},{w:'fútbol',e:'⚽'},{w:'delfín',e:'🐬'},{w:'pato',e:'🦆'},{w:'pera',e:'🍐'},{w:'pez',e:'🐟'},{w:'pluma',e:'🪶'},{w:'sopa',e:'🍲'},{w:'playa',e:'🏖️'},{w:'princesa',e:'👸'},{w:'piña',e:'🍍'},{w:'papel',e:'📄'},{w:'pipa',e:'🌻'},{w:'pizza',e:'🍕'},{w:'plato',e:'🍽️'},{w:'pirata',e:'🏴‍☠️'},{w:'trompeta',e:'🎺'},{w:'premio',e:'🏆'},{w:'primo',e:'👦'},{w:'tomate',e:'🍅'},{w:'tortuga',e:'🐢'},{w:'tigre',e:'🐯'},{w:'tarta',e:'🎂'},{w:'patata',e:'🥔'},{w:'gato',e:'🐱'},{w:'tenedor',e:'🍴'},{w:'trofeo',e:'🏆'},{w:'tractor',e:'🚜'},{w:'tienda',e:'⛺'},{w:'tostada',e:'🍞'},{w:'tiburón',e:'🦈'},{w:'trigo',e:'🌾'},{w:'patín',e:'🛼'},{w:'dedo',e:'☝️'},{w:'dado',e:'🎲'},{w:'dragón',e:'🐉'},{w:'diente',e:'🦷'},{w:'dinero',e:'💰'},{w:'soldado',e:'💂'},{w:'ducha',e:'🚿'},{w:'cuadro',e:'🖼️'},{w:'dardo',e:'🎯'},{w:'candado',e:'🔒'},{w:'madera',e:'🪵'},{w:'escudo',e:'🛡️'},{w:'ardilla',e:'🐿️'},{w:'caldo',e:'🍲'},{w:'dormir',e:'😴'},{w:'balde',e:'🪣'},{w:'cerdo',e:'🐷'},{w:'dientes',e:'🦷'},{w:'drama',e:'🎭'}];
+const BANKU=[...new Map([...BANK,...BANK2.map(b=>({w:b.w,s:syllabify(b.w),e:b.e})),...BANK3.filter(b=>!BANK.some(x=>x.w===b.w)&&!BANK2.some(x=>x.w===b.w)).map(b=>({w:b.w,s:syllabify(b.w),e:b.e}))].map(b=>[b.w,b])).values()];
 const uHas=(u,w)=>u.has?u.has(w):tokens(w).some(t=>utk(u).includes(t));
 function readable(u){const K=knownTok(u.id);return BANKU.filter(b=>tokens(b.w).every(x=>K.has(x))&&uHas(u,b.w))}
 const hasPh=(w,ph)=>phonemes(w).includes(ph);
@@ -1381,10 +1383,12 @@ function sylls(u,st){
 function sylType(sy){const g=graphemes(deacc(sy.toLowerCase())),pat=g.map(x=>VOW.includes(x)||(x==='y'&&g.length>1&&g.indexOf(x)===g.length-1&&false)?'V':'C').join('').replace(/V+/,'V');
   if(pat==='V')return 'v';if(pat==='CV')return 'd';if(pat==='VC'||pat==='VCC')return 'i';if(/^CCV/.test(pat))return 't';if(/^CVC/.test(pat))return 'm';return 'm'}
 /* «Completa la palabra»: la palabra en cuadros, uno por sílaba y con su color; falta la sílaba de la letra */
+let USED=[];
 function compItems(u,n,mode){
-  const ws=shuffle(readable(u).filter(b=>b.s.length>=2&&b.s.some(x=>deacc(x).includes(u.g))));if(!ws.length)return [];
+  const ws=shuffle(BANKU.filter(b=>b.e&&b.s.length>=2&&b.s.some(x=>deacc(x).includes(u.g))&&!(USED||[]).includes(b.w)));if(!ws.length)return [];
   const want=u.st.filter(x=>x!=='d'),out=[];let k=0;
-  const ord=[...ws.filter(b=>b.s.some(x=>deacc(x).includes(u.g)&&want.includes(sylType(x)))),...ws];
+  const hard=ws.filter(b=>b.s.some(x=>deacc(x).includes(u.g)&&want.includes(sylType(x)))),easy=ws.filter(b=>!hard.includes(b));
+  const ord=[];while(hard.length||easy.length){if(hard.length)ord.push(hard.shift());if(hard.length)ord.push(hard.shift());if(easy.length)ord.push(easy.shift())}
   for(const b of ord){if(out.length>=n)break;if(out.some(q=>q.w===b.w))continue;
     const ix=b.s.map((x,i)=>deacc(x).includes(u.g)?i:-1).filter(i=>i>=0);
     const i=ix.find(j=>want.includes(sylType(b.s[j])))??ix[0],sy=b.s[i],st=sylType(sy);
@@ -1398,7 +1402,7 @@ function compItems(u,n,mode){
       Object.assign(q,{q:'¿Qué sílaba falta?',o,a:0})}
     else{const g=graphemes(sy),extra=shuffle([...VOW,u.g,...u.sim.slice(0,1),...(u.tr||[])].filter(x=>!g.includes(x))).slice(0,2);
       Object.assign(q,{q:'Escribe la sílaba que falta en los cuadrados',tiles:shuffle([...g,...extra]),need:g})}
-    out.push(q)}
+    out.push(q);USED.push(b.w)}
   return out}
 function itemsSilabas(u){
   const out=[];
@@ -1406,8 +1410,8 @@ function itemsSilabas(u){
     for(let i=0;i<8;i++){const [w,e]=ws[i%ws.length],d=deacc(w),k=d.indexOf(u.g);
       out.push({t:'falta',w,e,shown:w.slice(0,k)+'_'+w.slice(k+1),q:'¿Qué vocal falta?',o:[u.g,...shuffle(VOW.filter(v=>v!==u.g)).slice(0,2)],a:0,st:'d'})}
     return out}
-  const sts=u.st,plan=u.st.includes('t')?['oye','completa','forma','cuadros','tipo','oye','completa','cuadros']:['oye','completa','forma','cuadros','tipo','une','completa','cuadros'];
-  const COMP=compItems(u,2,'completa'),CUAD=compItems(u,2,'cuadros');
+  const sts=u.st,plan=['oye','completa','cuadros','forma','completa','une','cuadros','completa'];
+  USED=[];const COMP=compItems(u,3,'completa'),CUAD=compItems(u,2,'cuadros');
   for(let i=0;i<8;i++){
     let st=sts[i%sts.length];const t=plan[i];
     if(t==='completa'&&COMP.length){out.push(COMP.shift());continue}
