@@ -221,12 +221,18 @@
   .lt.big{min-width:64px} .lt.got{background:#c8f0d6; border-color:var(--ok)} .lt.miss{animation:shake .4s; background:#fbc9c9}
   .soup{max-width:520px; margin:0 auto}
   .shown{font-size:3rem; font-weight:700; text-align:center; letter-spacing:4px} .gap{color:#e05252}
+  .wsyl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .sb{min-width:74px;min-height:72px;padding:4px 14px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:2.3rem;font-weight:700;border:3px solid}
+  .sb-d,.sb-v{background:#e3f6e0;color:#1f6f2a;border-color:#3fae49}.sb-i{background:#2b2b2b;color:#fff;border-color:#000}
+  .sb-m{background:#fde3e3;color:#b3261e;border-color:#e05252}.sb-t{background:#e1f0fd;color:#1f5f9a;border-color:#3a8fd6}
+  .sb.gapb{border-style:dashed;box-shadow:0 0 0 4px #ffd54a}
+  .sq{width:52px;height:60px;border-radius:10px;background:#fff;color:#1f3550;border:2px solid #b9c3cf;display:grid;place-items:center;font-size:2.1rem}
   .slots{display:flex; justify-content:center; gap:8px; margin:12px 0}
   .slot{min-width:60px; height:70px; border:3px dashed #c9c0b0; border-radius:14px; display:grid; place-items:center; font-size:2.2rem; font-weight:700; background:#fff}
   .tiles{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
   .tile{min-width:66px; height:72px; font-size:2.2rem; font-weight:700; background:#fff; border:3px solid var(--line); box-shadow:0 4px 0 var(--line); border-radius:16px}
   .tile.miss{animation:shake .4s; background:#fbc9c9}
-  .parts{display:flex; justify-content:center; align-items:center; gap:10px; font-size:2.4rem; font-weight:700} .parts .pt{background:#fff3d6; border-radius:14px; padding:4px 14px}
+  .parts{display:flex; justify-content:center; align-items:center; gap:10px; font-size:2.4rem; font-weight:700} .parts .psy{background:#fff3d6; border-radius:14px; padding:4px 14px}
   .wordbig{font-size:3.2rem; font-weight:700; text-align:center}
   .opts.nums{grid-template-columns:repeat(3,1fr)} .opt.num{font-size:calc(1.9rem * var(--fs)); font-weight:700; min-height:84px}
   .brand .logo{font-size:2rem}
@@ -1371,15 +1377,41 @@ function sylls(u,st){
   if(['n','s','l'].includes(g))for(const v of VOW)for(const c of K.filter(c=>c!==g&&c.length===1&&c!=='ñ'))r.push(c+v+g);
   return [...new Set(r)];
 }
+/* tipo de sílaba por su forma: CV directa, VC inversa, CCV trabada, CVC mixta */
+function sylType(sy){const g=graphemes(deacc(sy.toLowerCase())),pat=g.map(x=>VOW.includes(x)||(x==='y'&&g.length>1&&g.indexOf(x)===g.length-1&&false)?'V':'C').join('').replace(/V+/,'V');
+  if(pat==='V')return 'v';if(pat==='CV')return 'd';if(pat==='VC'||pat==='VCC')return 'i';if(/^CCV/.test(pat))return 't';if(/^CVC/.test(pat))return 'm';return 'm'}
+/* «Completa la palabra»: la palabra en cuadros, uno por sílaba y con su color; falta la sílaba de la letra */
+function compItems(u,n,mode){
+  const ws=shuffle(readable(u).filter(b=>b.s.length>=2&&b.s.some(x=>deacc(x).includes(u.g))));if(!ws.length)return [];
+  const want=u.st.filter(x=>x!=='d'),out=[];let k=0;
+  const ord=[...ws.filter(b=>b.s.some(x=>deacc(x).includes(u.g)&&want.includes(sylType(x)))),...ws];
+  for(const b of ord){if(out.length>=n)break;if(out.some(q=>q.w===b.w))continue;
+    const ix=b.s.map((x,i)=>deacc(x).includes(u.g)?i:-1).filter(i=>i>=0);
+    const i=ix.find(j=>want.includes(sylType(b.s[j])))??ix[0],sy=b.s[i],st=sylType(sy);
+    const types=b.s.map(sylType),q={t:mode,w:b.w,e:b.e,parts:b.s,types,gap:i,st:['d','i','m','t'].includes(st)?st:'d',notag:1};
+    if(mode==='completa'){const d=deacc(sy),gr=graphemes(d);
+      const vi=gr.findIndex(x=>VOW.includes(x)),ov=shuffle(VOW.filter(v=>v!==gr[vi]))[0],swap=gr.map((x,j)=>j===vi?ov:x).join('');
+      const C=gr.slice(0,vi),V=gr[vi],T=gr.slice(vi+1);
+      const cand=[st==='d'?V+C.join(''):null,st==='i'?T.join('')+V:null,st==='m'?C.join('')+V:null,st==='m'?V+T.join(''):null,
+        st==='t'?C[0]+V+C.slice(1).join(''):null,st==='t'?C[0]+V:null,swap].filter(x=>x&&x!==d&&!/[0-9+ƒ]/.test(x));
+      const o=[sy,...[...new Set(cand)].slice(0,2)];if(o.length<3)o.push(...shuffle(sylls(u,'d')).filter(x=>!o.includes(x)).slice(0,3-o.length));
+      Object.assign(q,{q:'¿Qué sílaba falta?',o,a:0})}
+    else{const g=graphemes(sy),extra=shuffle([...VOW,u.g,...u.sim.slice(0,1),...(u.tr||[])].filter(x=>!g.includes(x))).slice(0,2);
+      Object.assign(q,{q:'Escribe la sílaba que falta en los cuadrados',tiles:shuffle([...g,...extra]),need:g})}
+    out.push(q)}
+  return out}
 function itemsSilabas(u){
   const out=[];
   if(u.et===0){const ws=shuffle(SW.filter(([w])=>deacc(w).includes(u.g)));
     for(let i=0;i<8;i++){const [w,e]=ws[i%ws.length],d=deacc(w),k=d.indexOf(u.g);
       out.push({t:'falta',w,e,shown:w.slice(0,k)+'_'+w.slice(k+1),q:'¿Qué vocal falta?',o:[u.g,...shuffle(VOW.filter(v=>v!==u.g)).slice(0,2)],a:0,st:'d'})}
     return out}
-  const sts=u.st,plan=u.st.includes('t')?['oye','forma','tipo','oye','une','forma','tipo','oye']:['oye','forma','une','tipo','oye','forma','tipo','une'];
+  const sts=u.st,plan=u.st.includes('t')?['oye','completa','forma','cuadros','tipo','oye','completa','cuadros']:['oye','completa','forma','cuadros','tipo','une','completa','cuadros'];
+  const COMP=compItems(u,2,'completa'),CUAD=compItems(u,2,'cuadros');
   for(let i=0;i<8;i++){
     let st=sts[i%sts.length];const t=plan[i];
+    if(t==='completa'&&COMP.length){out.push(COMP.shift());continue}
+    if(t==='cuadros'&&CUAD.length){out.push(CUAD.shift());continue}
     if(t==='oye'&&u.st.includes('t')&&i>=3)st='t';
     const pool=sylls(u,st);if(!pool.length)continue;const sy=pick(pool);
     if(t==='tipo'&&sts.length>1){const s2=sts[(i+1)%sts.length],p2=sylls(u,s2);const real=rnd()<.5?st:s2,sy2=pick(real===st?pool:p2);
@@ -2652,7 +2684,7 @@ function repInt(){
 function start(k,sub){PASOS=pasosOf(CUR);const s=PASOS.find(x=>x.k===k);G={k,s,sub,qs:(sub?genDonde(CUR,sub):s.gen(CUR)).filter(Boolean),i:0,stars:0,hist:[],done:false,stHit:{},stTot:{}};VIEW='play';prep();render();window.scrollTo({top:0})}
 function prep(){const q=G.qs[G.i];G.errs=0;G.solved=false;G.found=new Set();G.built=[];G.marks=new Set();G.optOrder=q.o?mshuffle(q.o.map((o,j)=>({o,ok:j===q.a}))):q.pics?mshuffle(q.pics.map((o,j)=>({o,ok:j===q.a}))):null;
   if(q.o&&q.t==='tiene'||q.t==='donde'||q.t==='tipo')G.optOrder=q.o.map((o,j)=>({o,ok:j===q.a}));
-  (()=>{const say=q.t==='tipo'?q.sy:q.t==='ortog'?q.w:q.t==='falta'&&(q._k||G.k)!=='silabas'?q.w:q.t==='oye'?q.sy:q.t==='forma'?q.sy:q.t==='oyelee'||q.t==='escribe'?q.w:q.t==='dicta'?q.say:q.t==='anade'?q.say:q.t==='unesonidos'?null:q.w&&((q._k||G.k)==='sonido'||(q._k||G.k)==='donde')?q.w:null;if(say)speak(say)})()}
+  (()=>{const say=q.t==='tipo'?q.sy:q.t==='ortog'?q.w:q.t==='falta'&&(q._k||G.k)!=='silabas'?q.w:q.t==='oye'?q.sy:q.t==='forma'?q.sy:q.t==='oyelee'||q.t==='escribe'||q.t==='completa'||q.t==='cuadros'?q.w:q.t==='dicta'?q.say:q.t==='anade'?q.say:q.t==='unesonidos'?null:q.w&&((q._k||G.k)==='sonido'||(q._k||G.k)==='donde')?q.w:null;if(say)speak(say)})()}
 const sp=t=>`<button class="speak" data-say="${esc(t)}" title="Escuchar">🔊</button>`;
 function play(){
   const s=G.s,q=G.qs[G.i];let mid='',opts='';
@@ -2663,7 +2695,8 @@ function play(){
   if(q.t==='falta')mid=`<div class="pic1"><span>${q.e}</span>${sp(q.w)}</div><div class="shown txt">${q.shown.replace('_','<span class="gap">_</span>')}</div>`;
   if(q.t==='oye'||q.t==='forma'||q.t==='dicta')mid=`<div class="center">${sp(q.sy||q.say)}<span class="hint">Toca para volver a escuchar</span></div>`;
   if(q.t==='forma'||q.t==='dicta'||q.t==='escribe')mid+=(q.t==='escribe'?`<div class="pic1">${q.e?`<span>${q.e}</span>`:''}${sp(q.w)}</div>`:'')+`<div class="slots">${q.need.map((_,i)=>`<span class="slot txt">${G.built[i]||''}</span>`).join('')}</div>`;
-  if(q.t==='une')mid=`<div class="parts txt">${q.parts.map(p=>`<span class="pt">${p}</span>`).join('<b>+</b>')}</div>`;
+  if(q.t==='completa'||q.t==='cuadros')mid=pic(q.w,q.e)+`<div class="wsyl txt">${q.parts.map((p,i)=>i===q.gap?(q.t==='cuadros'?`<span class="sb sb-${q.types[i]} gapb">${q.need.map((_,j)=>`<span class="sq">${G.solved?q.need[j]:(G.built[j]||'')}</span>`).join('')}</span>`:`<span class="sb sb-${q.types[i]} gapb">${G.solved?p:'?'}</span>`):`<span class="sb sb-${q.types[i]}">${p}</span>`).join('')}</div>`;
+  if(q.t==='une')mid=`<div class="parts txt">${q.parts.map(p=>`<span class="psy">${p}</span>`).join('<b>+</b>')}</div>`;
   if(q.t==='oyelee')mid=`<div class="center">${sp(q.w)}<span class="hint">Toca para volver a escuchar</span></div>`;
   if(q.t==='leedibujo')mid=`<div class="wordbig txt">${q.w}</div>`;
   if(q.t==='omite'||q.t==='cambia'||q.t==='cuenta'||q.t==='ortog')mid=pic(q.w,q.e);
@@ -2676,7 +2709,7 @@ function play(){
   if(q.t==='escucha')mid=`<div class="esc">${q.seq.map((p,i)=>`<div class="ec"><button class="speakph" data-i="${i}">🔊<small>${i+1}</small></button><button class="pb ${G.solved?(p===q.ph?'x ok':''):G.marks.has(String(i))?'x':''}" data-k="${i}">${(G.solved?p===q.ph:G.marks.has(String(i)))?'✕':''}</button></div>`).join('')}</div>
     <p class="hint" style="text-align:center">Toca cada altavoz y marca los que suenan como ${CUR.f}.</p>${G.solved?'':'<div class="tools"><button class="next" id="chk">✔ Comprobar</button></div>'}`;
   if(G.optOrder&&q.pics)opts=`<div class="opts pics">${G.optOrder.map((x,j)=>`<button class="opt pic" data-j="${j}" data-say="${esc(x.o[0])}">${x.o[1]}</button>`).join('')}</div>`;
-  else if(G.optOrder)opts=`<div class="opts ${q.t==='tiene'?'yn':['donde','tipo','ortog'].includes(q.t)?'words':'nums'}">${G.optOrder.map((x,j)=>`<button class="opt ${['donde','tipo','ortog'].includes(q.t)?'word':'num'} txt" data-j="${j}">${esc(x.o)}</button>`).join('')}</div>`;
+  else if(G.optOrder)opts=`<div class="opts ${q.t==='tiene'?'yn':['donde','tipo','ortog','completa'].includes(q.t)?'words':'nums'}">${G.optOrder.map((x,j)=>`<button class="opt ${['donde','tipo','ortog','completa'].includes(q.t)?'word':'num'} txt" data-j="${j}">${esc(x.o)}</button>`).join('')}</div>`;
   if(q.tiles)opts=`<div class="tiles">${q.tiles.map((t,i)=>`<button class="tile txt" data-i="${i}" data-t="${t}">${t}</button>`).join('')}</div><div class="tools"><button class="sbtn" id="undo">↩️ Borrar</button></div>`;
   app.innerHTML=topBar()+`<div class="ghead"><button class="back" id="back">⬅</button><div class="gtitle txt">${G.sub?DSUBS.find(x=>x.k===G.sub).ico+' '+DSUBS.find(x=>x.k===G.sub).nm:s.ico+' '+s.nm} <span class="crumb">· ${CUR.G}</span></div><div class="stars">⭐ ${G.stars}</div></div>
     <div class="dots">${G.qs.map((_,j)=>`<span class="dot ${j<G.i?(G.hist[j]?'good':'meh'):(j===G.i?'on':'')}" style="--c:${s.c}"></span>`).join('')}</div>
