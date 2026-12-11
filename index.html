@@ -1336,10 +1336,10 @@ const swHas=(u,w)=>u.id==='x'?graphemes(w).includes('x'):hasPh(w,u.ph);
 function itemsSonido(u){
   if(u.id==='r')return itemsSonidoR(u);
   const ph=u.ph,vow=u.et===0,out=[],xx=u.id==='x';
-  const pool=xx?[...SW,...BANKU.filter(b=>b.e).map(b=>[b.w,b.e])]:SW;
+  const pool=(xx?[...SW,...BANKU.filter(b=>b.e).map(b=>[b.w,b.e])]:SW).filter(([w])=>clara(w,u));
   const withP=shuffle(pool.filter(([w])=>vow?phonemes(w)[0]===ph:swHas(u,w)));
   const without=shuffle(pool.filter(([w])=>vow?phonemes(w)[0]!==ph:!swHas(u,w)));
-  const pos=xx?[]:shuffle(SW.filter(([w])=>posPh(w,ph)));
+  const pos=xx?[]:shuffle(SW.filter(([w])=>posPh(w,ph)&&clara(w,u)));
   for(let i=0;i<8;i++){
     const t=vow?['tiene','elige'][i%2]:xx?'tiene':['tiene','donde','elige'][i%3];
     if(t==='tiene'){const yes=rnd()<.5,[w,e]=yes?withP[i%withP.length]:without[i%without.length];
@@ -1358,7 +1358,7 @@ function itemsSonidoR(u){const out=[],S=shuffle(R_SUAVE),F=shuffle(R_FUERTE);
     out.push({t:'tipo',w,e,sy:w,q:'Escucha la palabra. ¿Cómo suena la r?',o:['r suave (como en «pera»)','r fuerte (como en «perro»)'],a:f?1:0})}
   return out}
 function itemsLetra(u){
-  const out=[],L=u.L||[u.g],all=[...SW,...BANKU.map(b=>[b.w,b.e||''])];
+  const out=[],L=u.L||[u.g],all=[...SW,...BANKU.map(b=>[b.w,b.e||''])].filter(([w])=>clara(w,u));
   for(let i=0;i<8;i++){const g=L[i%L.length],sim=u.L?(SIML[g]||u.sim||['n','m','u']):u.sim,simG=u.L?(SIMGL[g]||u.simG||['N','M','U']):u.simG;
     const words=shuffle(all.filter(([w])=>graphemes(w).includes(g)&&(!u.L||uHas(u,w)))).filter((x,j,a)=>a.findIndex(y=>y[0]===x[0])===j);
     const t=['busca','mayus','palabra','busca','palabra','mayus','busca','palabra'][i];
@@ -1385,7 +1385,7 @@ function sylType(sy){const g=graphemes(deacc(sy.toLowerCase())),pat=g.map(x=>VOW
 /* «Completa la palabra»: la palabra en cuadros, uno por sílaba y con su color; falta la sílaba de la letra */
 let USED=[];
 function compItems(u,n,mode){
-  const ws=shuffle(BANKU.filter(b=>b.e&&b.s.length>=2&&b.s.some(x=>deacc(x).includes(u.g))&&!(USED||[]).includes(b.w)));if(!ws.length)return [];
+  const ws=shuffle(BANKU.filter(b=>b.e&&b.s.length>=2&&b.s.some(x=>deacc(x).includes(u.g))&&clara(b.w,u)&&!(USED||[]).includes(b.w)));if(!ws.length)return [];
   const want=u.st.filter(x=>x!=='d'),out=[];let k=0;
   const hard=ws.filter(b=>b.s.some(x=>deacc(x).includes(u.g)&&want.includes(sylType(x)))),easy=ws.filter(b=>!hard.includes(b));
   const ord=[];while(hard.length||easy.length){if(hard.length)ord.push(hard.shift());if(hard.length)ord.push(hard.shift());if(easy.length)ord.push(easy.shift())}
@@ -1406,7 +1406,7 @@ function compItems(u,n,mode){
   return out}
 function itemsSilabas(u){
   const out=[];
-  if(u.et===0){const ws=shuffle(SW.filter(([w])=>deacc(w).includes(u.g)));
+  if(u.et===0){const ws=shuffle(SW.filter(([w])=>deacc(w).includes(u.g)&&clara(w,u)));
     for(let i=0;i<8;i++){const [w,e]=ws[i%ws.length],d=deacc(w),k=d.indexOf(u.g);
       out.push({t:'falta',w,e,shown:w.slice(0,k)+'_'+w.slice(k+1),q:'¿Qué vocal falta?',o:[u.g,...shuffle(VOW.filter(v=>v!==u.g)).slice(0,2)],a:0,st:'d'})}
     return out}
@@ -1527,7 +1527,11 @@ function syllabify(word){
   return out;
 }
 function phSyl(word){return syllabify(word).map(s=>phonemes(s))}
-const ALLW=()=>[...SW.map(([w,e])=>({w,e})),...BANKU.filter(b=>b.e).map(b=>({w:b.w,e:b.e}))].filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i);
+/* «Palabra clara»: cada letra es un sonido, salvo dígrafos o letras especiales (h, qu, gu, gü, ch, ll, rr, x, y vocal)
+   que el alumno ya ha trabajado. Así los cuadritos de letras y de sonidos nunca confunden (p. ej. «águila» antes de la GU). */
+const COMPLEX=t=>t==='h'||t==='x'||/^y_/.test(t)||(t.length>1&&!t.includes('_'));
+function clara(w,u){u=u||CUR;if(!u)return true;const K=knownTok(u.id);return tokens(w).every(t=>!COMPLEX(t)||K.has(t))}
+const ALLW=()=>[...SW.map(([w,e])=>({w,e})),...BANKU.filter(b=>b.e).map(b=>({w:b.w,e:b.e}))].filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i).filter(x=>clara(x.w));
 const BADW=['ano','culo','puta','puto','mierda','caca','pis'];
 /* audios de fonemas grabados por el maestro (en este dispositivo) */
 let AUD={};try{AUD=JSON.parse(localStorage.getItem('lecto_audio')||'{}')}catch(e){}
