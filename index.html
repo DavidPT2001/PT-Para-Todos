@@ -2874,7 +2874,7 @@ const saveNube=()=>{try{localStorage.setItem('lecto_nube',JSON.stringify(NUBE))}
 
 const nubeOn=()=>!!(NUBE.url&&NUBE.clase&&NUBE.pin);
 let NUBE_ST={e:'off',t:0},NUBE_T=null,NUBE_BUSY=false,NUBE_AGAIN=false,NUBE_LAST=0;
-const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).',bloqueo:'Demasiados intentos fallidos. Espera 15 minutos.',pin_corto:'El PIN de la clase debe tener al menos 6 cifras.'};
+const NUBE_ERR={clase:'El código de clase o el PIN no son correctos.',sin_preparar:'La hoja no está preparada (falta ejecutar «preparar»).',bloqueo:'Demasiados intentos fallidos. Espera 15 minutos.',pin_corto:'El PIN de la clase debe tener al menos 6 cifras.',login:'Usuario o contraseña incorrectos.',usuario_mal:'El usuario solo puede tener letras sin tilde, números, puntos, guiones o guiones bajos (de 3 a 30).',clave_corta:'La contraseña debe tener al menos 8 caracteres.',usuario_usado:'Ese usuario ya existe. Elige otro.'};
 /* ---- Alumnos identificados solo con códigos aleatorios ---- */
 const ALFA='ACDEFHJKMNPRTUVWXY3479';
 const esCodigo=s=>new RegExp('^['+ALFA+']{4}$').test(String(s||''));
@@ -2926,7 +2926,8 @@ async function nubeSync(force){
 function nubeSoon(){clearTimeout(NUBE_T);NUBE_T=setTimeout(nubeSync,2000)}
 const nubeHora=t=>t?new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
 function nubeTxt(){if(!nubeOn())return '';const s=NUBE_ST;
-  return s.e==='sync'?'☁️ Guardando…':s.e==='ok'?`☁️ Clase ${esc(NUBE.clase)} · al día (${nubeHora(s.t)})`:s.e==='offline'?'☁️ Sin conexión: se guarda aquí y se subirá luego':s.e==='err'?'⚠️ '+esc(s.msg||'Error en la nube'):`☁️ Clase ${esc(NUBE.clase)}`}
+  const quien=NUBE.usuario?esc(NUBE.usuario):'Clase '+esc(NUBE.clase);
+  return s.e==='sync'?'☁️ Guardando…':s.e==='ok'?`☁️ ${quien} · al día (${nubeHora(s.t)})`:s.e==='offline'?'☁️ Sin conexión: se guarda aquí y se subirá luego':s.e==='err'?'⚠️ '+esc(s.msg||'Error en la nube'):`☁️ ${quien}`}
 function nubePinta(){document.querySelectorAll('.nube-st').forEach(el=>el.innerHTML=nubeTxt())}
 function codHTML(){let h='';
   if(NUEVO_COD)h+=`<div class="syncbox" style="margin:0 0 10px"><b>Alumno nuevo: código <span style="font-size:1.4em;letter-spacing:.12em">${NUEVO_COD}</span></b><br>Anótalo junto a su nombre <b>fuera de la app</b> (en papel o en tu cuaderno). La app no guarda nombres.</div>`;
@@ -2934,26 +2935,60 @@ function codHTML(){let h='';
   return h}
 function nubeHTML(){
   const urlF=NUBE_URL_DEF.startsWith('https://')?'':`<label class="row2">Dirección de la hoja: <input id="nb_url" style="flex:1;min-width:220px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(NUBE.url||'')}"></label>`;
-  return `<h3 style="margin:14px 0 4px">☁️ Clase en la nube</h3>
-  ${nubeOn()?`<p class="note" style="margin:0 0 8px">Este dispositivo guarda el progreso en la clase <b>${esc(NUBE.clase)}</b>. Todo se sincroniza solo: al terminar cada actividad y al elegir alumno.</p>
+  if(nubeOn())return `<h3 style="margin:14px 0 4px">☁️ Clase en la nube</h3>
+    <p class="note" style="margin:0 0 8px">${NUBE.usuario?`Has entrado como <b>${esc(NUBE.usuario)}</b>`:`Este dispositivo está conectado a la clase <b>${esc(NUBE.clase)}</b>`}. Todo se guarda solo: al terminar cada actividad y al elegir alumno.</p>
     <p class="note nube-st" style="margin:0 0 8px">${nubeTxt()}</p>
-    <div class="row2"><button class="sbtn" id="nb_now">🔄 Sincronizar ahora</button> <button class="sbtn" id="nb_off">Desconectar este dispositivo</button></div>`
-  :`<p class="note" style="margin:0 0 8px">Escribe el código de tu clase y su PIN para que el progreso se comparta entre todos los dispositivos. Los alumnos que ya haya en este dispositivo se suman a esa clase.</p>
-    ${urlF}<div class="row2"><input id="nb_cl" maxlength="20" placeholder="Código de clase" style="text-transform:uppercase"> <input id="nb_pin" maxlength="12" inputmode="numeric" placeholder="PIN de la clase"> <button class="next" id="nb_go">Conectar</button></div>
-    <p class="note nube-msg" style="margin:6px 0 0"></p>`}`}
+    <div class="row2"><button class="sbtn" id="nb_now">🔄 Sincronizar ahora</button> <button class="sbtn" id="nb_cred">🔑 ${NUBE.usuario?'Cambiar contraseña':'Poner usuario y contraseña'}</button> <button class="sbtn" id="nb_new">➕ Crear cuenta para otro docente</button> <button class="sbtn" id="nb_off">Cerrar sesión en este dispositivo</button></div>
+    <div id="nb_form"></div><p class="note nube-msg" style="margin:6px 0 0"></p>`;
+  return `<h3 style="margin:14px 0 4px">☁️ Entrar en tu clase</h3>
+    <p class="note" style="margin:0 0 8px">Escribe tu usuario y tu contraseña. Solo hace falta una vez en cada dispositivo. Los alumnos que ya haya aquí se suman a tu clase.</p>
+    ${urlF}<form class="row2" id="nb_lf" autocomplete="on" onsubmit="return false"><input id="nb_us" name="username" autocomplete="username" maxlength="30" placeholder="Usuario" autocapitalize="none" spellcheck="false"> <input id="nb_pw" name="password" type="password" autocomplete="current-password" maxlength="60" placeholder="Contraseña"> <button class="next" id="nb_login">Entrar</button></form>
+    <p class="note nube-msg" style="margin:6px 0 0"></p>
+    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Tengo un código de clase y un PIN</summary>
+    <div class="row2" style="margin-top:6px"><input id="nb_cl" maxlength="20" placeholder="Código de clase" style="text-transform:uppercase"> <input id="nb_pin" maxlength="12" inputmode="numeric" placeholder="PIN de la clase"> <button class="sbtn" id="nb_go">Conectar</button></div></details>`}
+function credForm(nuevo){
+  return `<div class="syncbox" style="margin:10px 0 0">
+    <b>${nuevo?'➕ Cuenta nueva para otro docente':'🔑 '+(NUBE.usuario?'Cambiar contraseña':'Usuario y contraseña de esta clase')}</b>
+    <p class="note" style="margin:4px 0 8px">${nuevo?'Se crea una clase nueva y vacía. Dale el usuario y la contraseña a ese docente por un medio privado.':'Con ellos podrás entrar desde cualquier dispositivo. Los dispositivos que ya están conectados siguen funcionando.'}</p>
+    <div class="row2">${nuevo?'<input id="cf_doc" maxlength="60" placeholder="Nombre del docente (para reconocerlo)">':''}
+    <input id="cf_us" maxlength="30" placeholder="Usuario (p. ej. pt-ana)" autocapitalize="none" spellcheck="false" value="${nuevo?'':esc(NUBE.usuario||'')}" ${!nuevo&&NUBE.usuario?'readonly':''}>
+    <input id="cf_pw" type="password" autocomplete="new-password" maxlength="60" placeholder="Contraseña (8 o más)"><input id="cf_pw2" type="password" autocomplete="new-password" maxlength="60" placeholder="Repite la contraseña">
+    <button class="next" id="cf_ok">${nuevo?'Crear cuenta':'Guardar'}</button> <button class="sbtn" id="cf_x">Cancelar</button></div></div>`}
 function nubeBind(){
-  const g=id=>document.getElementById(id);
+  const g=id=>document.getElementById(id),msg=t=>{const m=document.querySelector('.nube-msg');if(m)m.textContent=t};
   if(g('mig_ok'))g('mig_ok').onclick=()=>{delete DB.migra;_saveLocal();teacher()};
   if(g('nb_now'))g('nb_now').onclick=()=>nubeSync(true);
-  if(g('nb_off'))g('nb_off').onclick=()=>{NUBE.clase='';NUBE.pin='';saveNube();NUBE_ST={e:'off',t:0};teacher()};
+  if(g('nb_off'))g('nb_off').onclick=()=>{if(!confirm('¿Cerrar sesión en este dispositivo? El progreso ya guardado sigue en la nube.'))return;NUBE.clase='';NUBE.pin='';NUBE.usuario='';saveNube();NUBE_ST={e:'off',t:0};teacher()};
+  const form=nuevo=>{g('nb_form').innerHTML=credForm(nuevo);msg('');
+    g('cf_x').onclick=()=>{g('nb_form').innerHTML=''};
+    g('cf_ok').onclick=async()=>{const us=g('cf_us').value.trim().toLowerCase(),pw=g('cf_pw').value,pw2=g('cf_pw2').value;
+      if(!/^[a-z0-9._-]{3,30}$/.test(us))return msg(NUBE_ERR.usuario_mal);
+      if(pw.length<8)return msg(NUBE_ERR.clave_corta);if(pw!==pw2)return msg('Las dos contraseñas no coinciden.');
+      msg('Guardando…');
+      try{if(nuevo){await nubeCall({accion:'crearCuenta',usuario:us,clave:pw,docente:g('cf_doc').value.trim()});g('nb_form').innerHTML='';msg(`✅ Cuenta creada. El docente entra con el usuario «${us}» y la contraseña que has puesto.`)}
+        else{await nubeCall({accion:'credenciales',usuario:us,clave:pw});NUBE.usuario=us;saveNube();g('nb_form').innerHTML='';teacher();setTimeout(()=>{const m=document.querySelector('.nube-msg');if(m)m.textContent='✅ Guardado. Ya puedes entrar con tu usuario y contraseña en cualquier dispositivo.'},0)}}
+      catch(e){msg(e.srv?e.message:'No se ha podido guardar. Revisa internet.')}}};
+  if(g('nb_cred'))g('nb_cred').onclick=()=>form(false);
+  if(g('nb_new'))g('nb_new').onclick=()=>form(true);
+  const url=()=>g('nb_url')?g('nb_url').value.trim():NUBE.url;
+  if(g('nb_login'))g('nb_login').onclick=async()=>{
+    const us=g('nb_us').value.trim().toLowerCase(),pw=g('nb_pw').value;
+    if(!url().startsWith('https://'))return msg('Falta la dirección de la hoja.');
+    if(!us||!pw)return msg('Escribe tu usuario y tu contraseña.');
+    msg('Entrando…');
+    try{const j=await nubeCall({accion:'login',usuario:us,clave:pw},{url:url(),clase:'',pin:''});
+      NUBE={url:url(),clase:j.clase,pin:j.pin,usuario:j.usuario};saveNube();await nubeSync(true);teacher()}
+    catch(e){msg(e.srv?e.message:'No se ha podido conectar. Revisa internet.')}};
   if(g('nb_go'))g('nb_go').onclick=async()=>{
-    const m=document.querySelector('.nube-msg'),cfg={url:(g('nb_url')?g('nb_url').value.trim():NUBE.url),clase:g('nb_cl').value.trim().toUpperCase(),pin:g('nb_pin').value.trim()};
-    if(!cfg.url.startsWith('https://'))return m.textContent='Falta la dirección de la hoja.';
-    if(!cfg.clase||!cfg.pin)return m.textContent='Escribe el código de clase y el PIN.';
-    m.textContent='Conectando…';
-    try{await nubeCall({accion:'probar'},cfg);NUBE=cfg;saveNube();await nubeSync(true);teacher()}
-    catch(e){m.textContent=e.srv?e.message:'No se ha podido conectar. Revisa internet y la dirección de la hoja.'}};
+    const cfg={url:url(),clase:g('nb_cl').value.trim().toUpperCase(),pin:g('nb_pin').value.trim()};
+    if(!cfg.url.startsWith('https://'))return msg('Falta la dirección de la hoja.');
+    if(!cfg.clase||!cfg.pin)return msg('Escribe el código de clase y el PIN.');
+    msg('Conectando…');
+    try{const j=await nubeCall({accion:'probar'},cfg);cfg.usuario=j.usuario||'';NUBE=cfg;saveNube();await nubeSync(true);teacher()}
+    catch(e){msg(e.srv?e.message:'No se ha podido conectar. Revisa internet y la dirección de la hoja.')}};
 }
+/* dispositivos conectados con código y PIN: averigua si la clase ya tiene usuario */
+if(nubeOn()&&NUBE.usuario===undefined)setTimeout(async()=>{try{const j=await nubeCall({accion:'probar'});NUBE.usuario=j.usuario||'';saveNube()}catch(e){}},2500);
 const _teacherN=teacher;teacher=function(){const r=_teacherN.apply(this,arguments);if(VIEW==='teacher')nubeBind();return r};
 const _whoN=who;who=function(){const r=_whoN.apply(this,arguments);
   if(nubeOn()){const p=document.createElement('p');p.className='note nube-st';p.style.cssText='text-align:center;margin:10px 0 0;opacity:.8';p.innerHTML=nubeTxt();app.appendChild(p);

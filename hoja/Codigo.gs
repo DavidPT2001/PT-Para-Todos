@@ -2,7 +2,8 @@
    1) Pega TODO este código en Extensiones → Apps Script (sustituyendo lo que haya) y guarda.
    2) Ejecuta una vez la función «preparar».
    3) Implementar → Nueva implementación → Aplicación web (Ejecutar como: yo · Acceso: cualquier usuario).
-   4) Recarga la hoja y usa el menú «Lectoescritura → Crear clase nueva» para cada docente.
+   4) Cada docente entra en la app con su usuario y contraseña (Modo maestro → Clase en la nube).
+      Desde ahí también se crean cuentas para otros docentes. Las contraseñas se guardan cifradas.
    Los alumnos se guardan con un seudónimo (nunca su nombre real). */
 /* ===== Núcleo de la sincronización (lo usa la hoja de Google) ===== */
 function mergeUnit_(a,b){const o=Object.assign({},a);let ch=false;
@@ -36,43 +37,74 @@ function respuesta_(alumnos,borr){const prog={};alumnos.forEach(a=>prog[a.id]=a.
 const H_CLASES='Clases',H_ALUMNOS='Alumnos',H_BORRADOS='Borrados';
 const APP_URL='https://davidpt2001.github.io/PT-Para-Todos/';
 const MAX_FALLOS=5,BLOQUEO_SEG=900;
+/* columnas de «Clases»: A Clase · B PIN · C Docente · D Enlace · E Usuario · F Clave (cifrada) · G Sal */
+const C_USU=4,C_CLAVE=5,C_SAL=6;
+function cabeceras_(h){const want=['Clase','PIN','Docente','Enlace de la clase','Usuario','Clave (cifrada)','Sal'];
+  const cur=h.getRange(1,1,1,7).getDisplayValues()[0];want.forEach((w,i)=>{if(!cur[i])h.getRange(1,i+1).setValue(w).setFontWeight('bold')})}
+function cifra_(clave,sal){let d=sal+'|'+clave;for(let i=0;i<300;i++){d=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,d+'|'+sal,Utilities.Charset.UTF_8))}return d}
+const normUsu_=u=>String(u||'').trim().toLowerCase();
+const usuOk_=u=>/^[a-z0-9._-]{3,30}$/.test(u);
 function onOpen(){SpreadsheetApp.getUi().createMenu('Lectoescritura').addItem('Crear clase nueva','crearClase').addToUi()}
 function preparar(){
   const ss=SpreadsheetApp.getActive();
   const mk=(n,cab)=>{let h=ss.getSheetByName(n);if(!h){h=ss.insertSheet(n);h.appendRow(cab);h.setFrozenRows(1);h.getRange(1,1,1,cab.length).setFontWeight('bold')}return h};
-  mk(H_CLASES,['Clase','PIN','Docente']).getRange('A:B').setNumberFormat('@');
+  const hc=mk(H_CLASES,['Clase','PIN','Docente']);hc.getRange('A:B').setNumberFormat('@');hc.getRange('E:G').setNumberFormat('@');cabeceras_(hc);
   mk(H_ALUMNOS,['Clase','Id','Seudónimo','Personaje','Progreso','Modificado','Actualizado']);
   mk(H_BORRADOS,['Clase','Id','Fecha']);
   const h1=ss.getSheets()[0];if(/^(Hoja|Sheet) ?1$/.test(h1.getName())&&h1.getLastRow()===0)ss.deleteSheet(h1);
 }
 function azar_(alfa,n){let s='';while(s.length<n){const b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,Utilities.getUuid());
   for(const x of b){const v=(x+256)%256;if(v<Math.floor(256/alfa.length)*alfa.length&&s.length<n)s+=alfa[v%alfa.length]}}return s}
+function nuevaClase_(h,docente,usu,clave){
+  const usados=new Set(h.getDataRange().getDisplayValues().map(x=>x[0]));
+  let cod;do{cod=azar_(ALFA_,4)+'-'+azar_(ALFA_,4)}while(usados.has(cod));
+  const pin=azar_('0123456789',6).replace(/^0/,'7'),enlace=APP_URL+'#clase='+cod+'&pin='+pin;
+  let sal='',hash='';if(usu){sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);hash=cifra_(clave,sal)}
+  h.appendRow([cod,pin,docente||'',enlace,usu||'',hash,sal]);return {cod,pin,enlace}}
 function crearClase(){
   const ui=SpreadsheetApp.getUi(),r=ui.prompt('Crear clase nueva','Nombre del docente (solo para que tú lo reconozcas):',ui.ButtonSet.OK_CANCEL);
   if(r.getSelectedButton()!==ui.Button.OK)return;
   preparar();const h=SpreadsheetApp.getActive().getSheetByName(H_CLASES);
-  const usados=new Set(h.getDataRange().getDisplayValues().map(x=>x[0]));
-  let cod;do{cod=azar_('ACDEFHJKMNPRTUVWXY3479',4)+'-'+azar_('ACDEFHJKMNPRTUVWXY3479',4)}while(usados.has(cod));
-  const pin=azar_('0123456789',6).replace(/^0/,'7');
-  if(!h.getRange('D1').getValue())h.getRange('D1').setValue('Enlace de la clase').setFontWeight('bold');
-  const enlace=APP_URL+'#clase='+cod+'&pin='+pin;
-  h.appendRow([cod,pin,r.getResponseText(),enlace]);
+  const {cod,pin,enlace}=nuevaClase_(h,r.getResponseText(),'','');
   ui.alert('Clase creada','Código de clase: '+cod+'\nPIN: '+pin+'\n\nEnlace para el docente (lo abre una vez en cada dispositivo):\n'+enlace+'\n\nEstá también en la pestaña «Clases». Pásalo solo a ese docente, por un medio privado.',ui.ButtonSet.OK);
 }
 function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
 function doGet(){return out_({ok:true})}
 function doPost(e){
   let req;try{req=JSON.parse(e.postData.contents)}catch(x){return out_({ok:false,error:'peticion'})}
-  const clase=String(req.clase||'').trim().toUpperCase(),pin=String(req.pin||'').trim();
   const ss=SpreadsheetApp.getActive(),hc=ss.getSheetByName(H_CLASES);
   if(!hc)return out_({ok:false,error:'sin_preparar'});
-  const cache=CacheService.getScriptCache(),kf='fallos_'+clase.slice(0,40);
+  const cache=CacheService.getScriptCache();
+  /* --- entrar con usuario y contraseña: devuelve la clase y su PIN para este dispositivo --- */
+  if(req.accion==='login'){
+    const usu=normUsu_(req.usuario),kl='fallosu_'+usu.slice(0,40),fl=Number(cache.get(kl)||0);
+    if(fl>=MAX_FALLOS)return out_({ok:false,error:'bloqueo'});
+    const fila=hc.getDataRange().getDisplayValues().slice(1).find(r=>usu&&normUsu_(r[C_USU])===usu);
+    if(!fila||!fila[C_SAL]||cifra_(String(req.clave||''),fila[C_SAL])!==fila[C_CLAVE]){cache.put(kl,String(fl+1),BLOQUEO_SEG);Utilities.sleep(1500);return out_({ok:false,error:'login'})}
+    cache.remove(kl);return out_({ok:true,clase:String(fila[0]).trim().toUpperCase(),pin:String(fila[1]).trim(),usuario:usu,docente:fila[2]})}
+  const clase=String(req.clase||'').trim().toUpperCase(),pin=String(req.pin||'').trim();
+  const kf='fallos_'+clase.slice(0,40);
   const fallos=Number(cache.get(kf)||0);
   if(fallos>=MAX_FALLOS)return out_({ok:false,error:'bloqueo'});
-  const fila=hc.getDataRange().getDisplayValues().slice(1).find(r=>String(r[0]).trim().toUpperCase()===clase);
+  const filas=hc.getDataRange().getDisplayValues(),ix=filas.findIndex((r,i)=>i>0&&String(r[0]).trim().toUpperCase()===clase),fila=ix>0?filas[ix]:null;
   if(!clase||!fila||String(fila[1]).trim()!==pin){cache.put(kf,String(fallos+1),BLOQUEO_SEG);Utilities.sleep(1500);return out_({ok:false,error:'clase'})}
   if(String(fila[1]).trim().length<6)return out_({ok:false,error:'pin_corto'});
-  if(req.accion==='probar')return out_({ok:true});
+  if(req.accion==='probar')return out_({ok:true,usuario:fila[C_USU]||'',docente:fila[2]||''});
+  /* --- poner o cambiar el usuario y la contraseña de esta clase --- */
+  if(req.accion==='credenciales'||req.accion==='crearCuenta'){
+    const usu=normUsu_(req.usuario),clave=String(req.clave||'');
+    if(!usuOk_(usu))return out_({ok:false,error:'usuario_mal'});
+    if(clave.length<8)return out_({ok:false,error:'clave_corta'});
+    const lock=LockService.getScriptLock();lock.waitLock(20000);
+    try{cabeceras_(hc);const todas=hc.getDataRange().getDisplayValues();
+      const otro=todas.findIndex((r,i)=>i>0&&normUsu_(r[C_USU])===usu);
+      if(req.accion==='credenciales'){
+        if(otro>0&&otro!==ix)return out_({ok:false,error:'usuario_usado'});
+        const sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);
+        hc.getRange(ix+1,C_USU+1,1,3).setValues([[usu,cifra_(clave,sal),sal]]);return out_({ok:true,usuario:usu})}
+      if(otro>0)return out_({ok:false,error:'usuario_usado'});
+      nuevaClase_(hc,String(req.docente||'').slice(0,60),usu,clave);return out_({ok:true,usuario:usu})}
+    finally{lock.releaseLock()}}
   if(req.accion!=='sync')return out_({ok:false,error:'accion'});
   const lock=LockService.getScriptLock();lock.waitLock(25000);
   try{
