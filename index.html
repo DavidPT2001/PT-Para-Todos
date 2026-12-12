@@ -1152,6 +1152,9 @@
 .adm-b{background:#1f7a4d;color:#fff;border-radius:999px;padding:0 8px;font-size:.75rem}
 .pt-menu button#pt_adm{color:#6b4fbf}
 
+.pt-guest{display:block;margin:10px auto 0;border:2px solid #cfe0dc;background:#fff;color:#1f3550;font:inherit;font-weight:800;font-size:1.05rem;padding:9px 20px;border-radius:999px;cursor:pointer}
+.pt-guest:hover{background:#f1f7f5}
+
 </style>
 </head>
 <body>
@@ -2936,7 +2939,8 @@ async function nubeSync(force){
   NUBE_BUSY=true;NUBE_LAST=Date.now();NUBE_ST={e:'sync',t:NUBE_ST.t};nubePinta();
   try{
     const dels=(DB.nubeDel||[]).slice();
-    const j=await nubeCall({accion:'sync',users:DB.users.map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog:DB.prog,borrar:dels});
+    const prog=Object.assign({},DB.prog);delete prog.invitado;
+    const j=await nubeCall({accion:'sync',users:DB.users.filter(u=>!u.guest&&u.id!=='invitado').map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog,borrar:dels});
     DB.nubeDel=(DB.nubeDel||[]).filter(id=>!dels.includes(id));
     const changed=nubeAplica(j);_saveLocal();
     NUBE_ST={e:'ok',t:Date.now()};
@@ -3073,6 +3077,7 @@ function ptSesion(view){
       <form id="s_f" onsubmit="return false" autocomplete="on">${inp('s_us','Usuario','text','name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"')}${inp('s_pw','Contraseña','password','name="password" autocomplete="current-password" maxlength="60"')}
       <button class="pt-go ses-b" id="s_in">Entrar</button></form>
       <details style="margin-top:10px"><summary style="cursor:pointer;font-size:.95rem">Tengo un código de clase y un PIN</summary>${inp('s_cl','Código de clase','text','maxlength="20" style="text-transform:uppercase"')}${inp('s_pin','PIN de la clase','text','inputmode="numeric" maxlength="12"')}<button class="ses-s" id="s_cp">Conectar</button></details>
+      <button class="ses-s" id="s_gst" style="text-align:center">👀 Continuar como invitado</button>
       <p style="margin:14px 0 0;font-size:.9rem"><a href="#" id="s_loc">Usar sin cuenta en este dispositivo (PIN local)</a> · <a href="#" id="s_inf">Información y créditos</a></p>`}
     else if(v==='cred'||v==='nuevo'){const nuevo=v==='nuevo';
       h=`<h2>${nuevo?'➕ Crear cuenta para otro docente':'🔑 '+(NUBE.usuario?'Cambiar contraseña':'Poner usuario y contraseña')}</h2>
@@ -3088,8 +3093,9 @@ function ptSesion(view){
     d.querySelector('.ses-x').onclick=close;
     if(g('s_in')){setTimeout(()=>g('s_us').focus(),50);g('s_in').onclick=async()=>{const us=g('s_us').value.trim().toLowerCase(),pw=g('s_pw').value;
       if(!us||!pw)return msg('Escribe tu usuario y tu contraseña.');msg('Entrando…');
-      try{const j=await nubeCall({accion:'login',usuario:us,clave:pw},{url:NUBE.url,clase:'',pin:''});NUBE={url:NUBE.url,clase:j.clase,pin:j.pin,usuario:j.usuario};saveNube();msg('Sincronizando tu clase…');await nubeSync(true);paint('', '✅ ¡Dentro! Ya puedes elegir alumno.')}
+      try{const j=await nubeCall({accion:'login',usuario:us,clave:pw},{url:NUBE.url,clase:'',pin:''});ptQuitaInvitado();NUBE={url:NUBE.url,clase:j.clase,pin:j.pin,usuario:j.usuario};saveNube();msg('Sincronizando tu clase…');await nubeSync(true);paint('', '✅ ¡Dentro! Ya puedes elegir alumno.')}
       catch(e){msg(e.srv?e.message:'No se ha podido conectar. Revisa internet.')}}}
+    if(g('s_gst'))g('s_gst').onclick=ptInvitado;
     if(g('s_loc'))g('s_loc').onclick=e=>{e.preventDefault();d.remove();ptTeacher()};
     if(g('s_inf'))g('s_inf').onclick=e=>{e.preventDefault();d.remove();ptInfo()};
     if(g('s_cp'))g('s_cp').onclick=async()=>{const cfg={url:NUBE.url,clase:g('s_cl').value.trim().toUpperCase(),pin:g('s_pin').value.trim()};
@@ -3148,6 +3154,14 @@ function ptAdmin(){
   };
   paint('');
 }
+
+/* ===== Invitado: explorar la app sin cuenta ni alumno; su progreso no se guarda ni se sube ===== */
+const PT_GID='invitado';
+function ptQuitaInvitado(){if(DB.users.some(u=>u.id===PT_GID)){DB.users=DB.users.filter(u=>u.id!==PT_GID);delete DB.prog[PT_GID];if(USER&&USER.id===PT_GID)USER=null;try{_saveLocal()}catch(e){save()}}}
+function ptInvitado(){document.querySelectorAll('.pt-modal').forEach(x=>x.remove());
+  let u=DB.users.find(x=>x.id===PT_GID);if(!u){u={id:PT_GID,name:'Invitado',pj:'zoriel',guest:true,m:0};DB.users.push(u)}
+  DB.prog[PT_GID]={};USER=u;try{localStorage.setItem('pt_cur',PT_GID)}catch(e){}try{_saveLocal()}catch(e){save()}
+  portada()}
 function portada(){
   VIEW='portada';const me=USER&&DB.users.includes(USER)?USER:null;
   const col=k=>PT_AREAS.filter(a=>a.col===k).map(a=>ptCard(a)).join('');
@@ -3159,10 +3173,11 @@ function portada(){
      ${me?'':`<div class="pt-circ">${[0,1,2,3,4].map(i=>`<img src="${PTPIC['c'+i]}" alt="" style="border-color:${ring[i]}">`).join('')}</div>`}
      <div class="pt-logo"><span class="p">P</span><span class="t">T</span></div>
      <h1 class="pt-name"><span class="p">P</span>ara <span class="t">T</span>odos</h1><div class="pt-line"></div>
-     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">¿Qué quieres trabajar hoy?</p><button class="pt-chg" id="pt_chg">Cambiar de explorador</button></div>
+     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">${me.guest?'Estás explorando como invitado: tu progreso no se guarda.':'¿Qué quieres trabajar hoy?'}</p><button class="pt-chg" id="pt_chg">${me.guest?'Salir del modo invitado':'Cambiar de explorador'}</button></div>
      <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button data-soon="Retos">${PT_IC.target}Retos</button></div>`
       :`<p class="pt-sub">Recursos, actividades y seguimiento<br>para la atención a la diversidad</p>
      <button class="pt-go" id="pt_go">${PT_IC.play}Entrar</button>
+     <button class="pt-guest" id="pt_guest">👀 Continuar como invitado</button>
      <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button data-soon="Retos">${PT_IC.target}Retos</button></div>`}
     </div><div class="pt-col r">${col('r')}</div></div>
    ${typeof nubeOn==='function'&&nubeOn()?`<div class="pt-st nube-st">${nubeTxt()}</div>`:''}
@@ -3172,7 +3187,8 @@ function portada(){
   if(g('pt_go'))g('pt_go').onclick=()=>{PT_PEND=null;who()};
   if(g('pt_prog'))g('pt_prog').onclick=()=>nubeOn()?ptGestion():ptSesion();
   if(g('pt_rec'))g('pt_rec').onclick=()=>ptModulos('rec');
-  if(g('pt_chg'))g('pt_chg').onclick=()=>{USER=null;PT_PEND=null;try{localStorage.removeItem('pt_cur')}catch(e){}portada()};
+  if(g('pt_guest'))g('pt_guest').onclick=ptInvitado;
+  if(g('pt_chg'))g('pt_chg').onclick=()=>{ptQuitaInvitado();USER=null;PT_PEND=null;try{localStorage.removeItem('pt_cur')}catch(e){}portada()};
   app.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>ptToast(b.dataset.soon+': muy pronto'));
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const a=PT_AREAS.find(x=>x.id===b.dataset.a);
     if(a.soon)return ptToast(a.nm+': muy pronto');

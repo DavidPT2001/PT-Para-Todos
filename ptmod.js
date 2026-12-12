@@ -19,7 +19,7 @@ const PT=(()=>{
     if(!on()||!user)return;if(busy){again=true;return}busy=true;
     try{const db=LS('lecto_db')||{users:[],prog:{}};
       const r=await fetch(NUBE.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({accion:'sync',clase:NUBE.clase,pin:NUBE.pin,users:(db.users||[]).map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog:db.prog||{},borrar:[]})});
+        body:JSON.stringify({accion:'sync',clase:NUBE.clase,pin:NUBE.pin,users:(db.users||[]).filter(u=>!u.guest&&u.id!=='invitado').map(u=>({id:u.id,name:u.name,pj:u.pj||'',m:u.m||0})),prog:Object.fromEntries(Object.entries(db.prog||{}).filter(([k])=>k!=='invitado')),borrar:[]})});
       const j=await r.json();
       if(j&&j.ok){badge('ok');const cur=LS('lecto_db')||db;cur.prog=cur.prog||{};
         for(const id in (j.prog||{})){if((cur.users||[]).some(u=>u.id===id))cur.prog[id]=mergeUnit(cur.prog[id]||{},j.prog[id])}
@@ -29,7 +29,7 @@ const PT=(()=>{
     finally{busy=false;if(again){again=false;clearTimeout(T);T=setTimeout(sync,2000)}}}
   /* distintivo: quién juega y dónde se guarda su progreso */
   let BD=null;
-  function badge(st){try{if(!user)return;if(!BD){BD=document.createElement('div');BD.id='ptBadge';
+  function badge(st){try{if(!user)return;if(user.guest||user.id==='invitado'){if(!BD){BD=document.createElement('div');BD.id='ptBadge';BD.style.cssText='position:fixed;left:10px;bottom:10px;z-index:50;background:rgba(255,255,255,.92);border:2px solid #dfe6ee;border-radius:999px;padding:4px 12px;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:#1f3550';document.body.appendChild(BD)}BD.textContent='👀 Invitado · no se guarda';return}if(!BD){BD=document.createElement('div');BD.id='ptBadge';
       BD.style.cssText='position:fixed;left:10px;bottom:10px;z-index:50;background:rgba(255,255,255,.92);border:2px solid #dfe6ee;border-radius:999px;padding:4px 12px;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:#1f3550;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
       document.body.appendChild(BD)}
     const nm=String(user.name||'').replace(/[<>&]/g,'');
