@@ -1132,6 +1132,19 @@
 
 .ptc img.cov{padding:0;object-fit:cover;background:none}
 
+.pt-menu button#pt_ses{color:#1f6fb2}
+.pt-menu button#pt_ses.on{color:#1f7a4d}
+.ses-box{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto}
+.ses-box h2{font-size:1.6rem}
+.ses-in{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;font:inherit;font-size:1.1rem;border:2px solid #d6e2ec;border-radius:14px;color:#1f3550}
+.ses-in:focus{outline:3px solid #ffd54a;border-color:#3d87d9}
+.ses-b{width:100%;font-size:1.25rem;padding:10px 0;margin-top:6px}
+.ses-s{display:block;width:100%;margin-top:8px;border:2px solid #d6e2ec;background:#f5f9fc;border-radius:14px;padding:11px 14px;font:inherit;font-weight:800;color:#1f3550;cursor:pointer;text-align:left}
+.ses-s:hover{background:#eaf3fa}
+.ses-list{margin-top:6px}
+.ses-msg{min-height:1.4em;font-weight:800;color:#1f6fb2;margin:10px 0 0}
+.ses-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.4rem;cursor:pointer;color:#5b6f86}
+
 </style>
 </head>
 <body>
@@ -3037,12 +3050,59 @@ function ptInfo(){const d=document.createElement('div');d.className='pt-modal';d
  <p style="font-size:.92rem">Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por Sergio Palao para <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, que los distribuye bajo licencia Creative Commons (BY-NC-SA).</p>
  <button class="pt-go" style="font-size:1.3rem;padding:10px 0;width:100%">Cerrar</button></div>`;
  d.onclick=e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)}
+
+/* ===== Sesión del docente: iniciar sesión con la clase desde la portada ===== */
+PT_IC.cloud='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>';
+function ptSesion(view){
+  document.querySelectorAll('.pt-modal.ses').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='pt-modal ses';document.body.appendChild(d);
+  const close=()=>{d.remove();if(VIEW==='portada')portada()};
+  d.onclick=e=>{if(e.target===d)close()};
+  const inp=(id,ph,t,extra)=>`<input id="${id}" type="${t||'text'}" placeholder="${ph}" ${extra||''} class="ses-in">`;
+  const paint=(v,msgTxt)=>{let h='';
+    if(!nubeOn()){h=`<h2>☁️ Iniciar sesión</h2><p>Entra con el usuario y la contraseña de tu clase. Solo hace falta una vez en cada dispositivo; los alumnos que ya haya aquí se suman a tu clase.</p>
+      <form id="s_f" onsubmit="return false" autocomplete="on">${inp('s_us','Usuario','text','name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"')}${inp('s_pw','Contraseña','password','name="password" autocomplete="current-password" maxlength="60"')}
+      <button class="pt-go ses-b" id="s_in">Entrar</button></form>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-size:.95rem">Tengo un código de clase y un PIN</summary>${inp('s_cl','Código de clase','text','maxlength="20" style="text-transform:uppercase"')}${inp('s_pin','PIN de la clase','text','inputmode="numeric" maxlength="12"')}<button class="ses-s" id="s_cp">Conectar</button></details>`}
+    else if(v==='cred'||v==='nuevo'){const nuevo=v==='nuevo';
+      h=`<h2>${nuevo?'➕ Crear cuenta para otro docente':'🔑 '+(NUBE.usuario?'Cambiar contraseña':'Poner usuario y contraseña')}</h2>
+      <p>${nuevo?'Se crea una clase nueva, vacía y separada de la tuya. Pásale el usuario y la contraseña a ese docente por un medio privado.':'Con tu usuario y contraseña podrás entrar desde cualquier dispositivo.'}</p>
+      ${nuevo?inp('c_doc','Nombre del docente (para reconocerlo)','text','maxlength="60"'):''}
+      ${inp('c_us','Usuario (p. ej. pt-ana)','text',`autocapitalize="none" spellcheck="false" maxlength="30" ${!nuevo&&NUBE.usuario?`value="${esc(NUBE.usuario)}" readonly`:''}`)}
+      ${inp('c_pw','Contraseña (8 o más)','password','autocomplete="new-password" maxlength="60"')}${inp('c_pw2','Repite la contraseña','password','autocomplete="new-password" maxlength="60"')}
+      <button class="pt-go ses-b" id="c_ok">${nuevo?'Crear cuenta':'Guardar'}</button><button class="ses-s" id="c_x">Volver</button>`}
+    else{h=`<h2>☁️ Mi clase</h2><p>Has entrado como <b>${esc(NUBE.usuario||('clase '+NUBE.clase))}</b>.</p><p class="nube-st" style="font-size:.95rem">${nubeTxt()}</p>
+      <div class="ses-list"><button class="ses-s" id="s_sync">🔄 Sincronizar ahora</button><button class="ses-s" id="s_cred">🔑 ${NUBE.usuario?'Cambiar contraseña':'Poner usuario y contraseña'}</button><button class="ses-s" id="s_new">➕ Crear cuenta para otro docente</button><button class="ses-s" id="s_out">↩️ Cerrar sesión en este dispositivo</button></div>`}
+    d.innerHTML=`<div class="ses-box">${h}<p class="ses-msg">${msgTxt||''}</p><button class="ses-x" aria-label="Cerrar">✕</button></div>`;
+    const g=id=>d.querySelector('#'+id),msg=t=>{d.querySelector('.ses-msg').textContent=t};
+    d.querySelector('.ses-x').onclick=close;
+    if(g('s_in')){setTimeout(()=>g('s_us').focus(),50);g('s_in').onclick=async()=>{const us=g('s_us').value.trim().toLowerCase(),pw=g('s_pw').value;
+      if(!us||!pw)return msg('Escribe tu usuario y tu contraseña.');msg('Entrando…');
+      try{const j=await nubeCall({accion:'login',usuario:us,clave:pw},{url:NUBE.url,clase:'',pin:''});NUBE={url:NUBE.url,clase:j.clase,pin:j.pin,usuario:j.usuario};saveNube();msg('Sincronizando tu clase…');await nubeSync(true);paint('', '✅ ¡Dentro! Ya puedes elegir alumno.')}
+      catch(e){msg(e.srv?e.message:'No se ha podido conectar. Revisa internet.')}}}
+    if(g('s_cp'))g('s_cp').onclick=async()=>{const cfg={url:NUBE.url,clase:g('s_cl').value.trim().toUpperCase(),pin:g('s_pin').value.trim()};
+      if(!cfg.clase||!cfg.pin)return msg('Escribe el código de clase y el PIN.');msg('Conectando…');
+      try{const j=await nubeCall({accion:'probar'},cfg);cfg.usuario=j.usuario||'';NUBE=cfg;saveNube();await nubeSync(true);paint('','✅ Conectado.')}catch(e){msg(e.srv?e.message:'No se ha podido conectar. Revisa internet.')}};
+    if(g('s_sync'))g('s_sync').onclick=async()=>{msg('Sincronizando…');await nubeSync(true);paint('',NUBE_ST.e==='ok'?'✅ Todo al día.':'')};
+    if(g('s_cred'))g('s_cred').onclick=()=>paint('cred');
+    if(g('s_new'))g('s_new').onclick=()=>paint('nuevo');
+    if(g('s_out'))g('s_out').onclick=()=>{if(g('s_out').dataset.ok){NUBE.clase='';NUBE.pin='';NUBE.usuario='';saveNube();NUBE_ST={e:'off',t:0};paint('','Sesión cerrada en este dispositivo. El progreso sigue guardado en la nube.')}else{g('s_out').dataset.ok=1;g('s_out').textContent='¿Seguro? Pulsa otra vez para cerrar sesión'}};
+    if(g('c_x'))g('c_x').onclick=()=>paint('');
+    if(g('c_ok'))g('c_ok').onclick=async()=>{const nuevo=v==='nuevo',us=g('c_us').value.trim().toLowerCase(),pw=g('c_pw').value,pw2=g('c_pw2').value;
+      if(!/^[a-z0-9._-]{3,30}$/.test(us))return msg(NUBE_ERR.usuario_mal);if(pw.length<8)return msg(NUBE_ERR.clave_corta);if(pw!==pw2)return msg('Las dos contraseñas no coinciden.');
+      msg('Guardando…');
+      try{if(nuevo){await nubeCall({accion:'crearCuenta',usuario:us,clave:pw,docente:g('c_doc').value.trim()});paint('',`✅ Cuenta creada. El docente entra con el usuario «${us}» y la contraseña que has puesto.`)}
+        else{await nubeCall({accion:'credenciales',usuario:us,clave:pw});NUBE.usuario=us;saveNube();paint('','✅ Guardado. Ya puedes entrar con tu usuario y contraseña en cualquier dispositivo.')}}
+      catch(e){msg(e.srv?e.message:'No se ha podido guardar. Revisa internet.')}};
+  };
+  paint(view||'');
+}
 function portada(){
   VIEW='portada';const me=USER&&DB.users.includes(USER)?USER:null;
   const col=k=>PT_AREAS.filter(a=>a.col===k).map(a=>ptCard(a)).join('');
   const ring=['#f2c14e','#239a8a','#e8645e','#7cb342','#3d87d9'];
   app.innerHTML=`<div class="pt">${ptBg()}<div class="pt-in">
-   <div class="pt-top"><div class="pt-menu"><button id="pt_acc">${PT_IC.user}<span>${me?'Modo maestro':'Acceder'}</span></button><button id="pt_cfg" title="Ajustes" aria-label="Ajustes">${PT_IC.gear}</button><button id="pt_inf" title="Información" aria-label="Información">${PT_IC.info}</button></div></div>
+   <div class="pt-top"><div class="pt-menu"><button id="pt_ses" class="${nubeOn()?'on':''}" title="${nubeOn()?'Mi clase':'Iniciar sesión'}">${PT_IC.cloud}<span>${nubeOn()?esc(NUBE.usuario||('Clase '+NUBE.clase)):'Iniciar sesión'}</span></button><button id="pt_acc">${PT_IC.user}<span>Modo maestro</span></button><button id="pt_cfg" title="Ajustes" aria-label="Ajustes">${PT_IC.gear}</button><button id="pt_inf" title="Información" aria-label="Información">${PT_IC.info}</button></div></div>
    <div class="pt-grid"><div class="pt-col l">${col('l')}</div>
     <div class="pt-mid">
      ${me?'':`<div class="pt-circ">${[0,1,2,3,4].map(i=>`<img src="${PTPIC['c'+i]}" alt="" style="border-color:${ring[i]}">`).join('')}</div>`}
@@ -3057,7 +3117,7 @@ function portada(){
    ${typeof nubeOn==='function'&&nubeOn()?`<div class="pt-st nube-st">${nubeTxt()}</div>`:''}
   </div></div>`;
   const g=id=>document.getElementById(id);
-  g('pt_acc').onclick=ptTeacher;g('pt_cfg').onclick=ptTeacher;g('pt_inf').onclick=ptInfo;
+  g('pt_ses').onclick=ptSesion;g('pt_acc').onclick=ptTeacher;g('pt_cfg').onclick=ptTeacher;g('pt_inf').onclick=ptInfo;
   if(g('pt_go'))g('pt_go').onclick=()=>{PT_PEND=null;who()};
   if(g('pt_prog'))g('pt_prog').onclick=ptTeacher;
   if(g('pt_rec'))g('pt_rec').onclick=()=>ptModulos('rec');
