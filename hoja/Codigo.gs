@@ -2,8 +2,9 @@
    1) Pega TODO este código en Extensiones → Apps Script (sustituyendo lo que haya) y guarda.
    2) Ejecuta una vez la función «preparar».
    3) Implementar → Nueva implementación → Aplicación web (Ejecutar como: yo · Acceso: cualquier usuario).
-   4) Cada docente entra en la app con su usuario y contraseña (Modo maestro → Clase en la nube).
-      Desde ahí también se crean cuentas para otros docentes. Las contraseñas se guardan cifradas.
+   4) Cada docente entra en la app con «Iniciar sesión» (usuario y contraseña).
+      El administrador (columna «Administrador» = sí) da de alta a los docentes desde el botón «Administrador».
+      Las contraseñas se guardan cifradas.
    Los alumnos se guardan con un seudónimo (nunca su nombre real). */
 /* ===== Núcleo de la sincronización (lo usa la hoja de Google) ===== */
 function mergeUnit_(a,b){const o=Object.assign({},a);let ch=false;
@@ -37,10 +38,10 @@ function respuesta_(alumnos,borr){const prog={};alumnos.forEach(a=>prog[a.id]=a.
 const H_CLASES='Clases',H_ALUMNOS='Alumnos',H_BORRADOS='Borrados';
 const APP_URL='https://davidpt2001.github.io/PT-Para-Todos/';
 const MAX_FALLOS=5,BLOQUEO_SEG=900;
-/* columnas de «Clases»: A Clase · B PIN · C Docente · D Enlace · E Usuario · F Clave (cifrada) · G Sal */
-const C_USU=4,C_CLAVE=5,C_SAL=6;
-function cabeceras_(h){const want=['Clase','PIN','Docente','Enlace de la clase','Usuario','Clave (cifrada)','Sal'];
-  const cur=h.getRange(1,1,1,7).getDisplayValues()[0];want.forEach((w,i)=>{if(!cur[i])h.getRange(1,i+1).setValue(w).setFontWeight('bold')})}
+/* columnas de «Clases»: A Clase · B PIN · C Docente · D Enlace · E Usuario · F Clave (cifrada) · G Sal · H Administrador */
+const C_USU=4,C_CLAVE=5,C_SAL=6,C_ADM=7;
+function cabeceras_(h){const want=['Clase','PIN','Docente','Enlace de la clase','Usuario','Clave (cifrada)','Sal','Administrador'];
+  const cur=h.getRange(1,1,1,8).getDisplayValues()[0];want.forEach((w,i)=>{if(!cur[i])h.getRange(1,i+1).setValue(w).setFontWeight('bold')})}
 function cifra_(clave,sal){let d=sal+'|'+clave;for(let i=0;i<300;i++){d=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,d+'|'+sal,Utilities.Charset.UTF_8))}return d}
 const normUsu_=u=>String(u||'').trim().toLowerCase();
 const usuOk_=u=>/^[a-z0-9._-]{3,30}$/.test(u);
@@ -48,7 +49,7 @@ function onOpen(){SpreadsheetApp.getUi().createMenu('Lectoescritura').addItem('C
 function preparar(){
   const ss=SpreadsheetApp.getActive();
   const mk=(n,cab)=>{let h=ss.getSheetByName(n);if(!h){h=ss.insertSheet(n);h.appendRow(cab);h.setFrozenRows(1);h.getRange(1,1,1,cab.length).setFontWeight('bold')}return h};
-  const hc=mk(H_CLASES,['Clase','PIN','Docente']);hc.getRange('A:B').setNumberFormat('@');hc.getRange('E:G').setNumberFormat('@');cabeceras_(hc);
+  const hc=mk(H_CLASES,['Clase','PIN','Docente']);hc.getRange('A:B').setNumberFormat('@');hc.getRange('E:H').setNumberFormat('@');cabeceras_(hc);
   mk(H_ALUMNOS,['Clase','Id','Seudónimo','Personaje','Progreso','Modificado','Actualizado']);
   mk(H_BORRADOS,['Clase','Id','Fecha']);
   const h1=ss.getSheets()[0];if(/^(Hoja|Sheet) ?1$/.test(h1.getName())&&h1.getLastRow()===0)ss.deleteSheet(h1);
@@ -60,7 +61,7 @@ function nuevaClase_(h,docente,usu,clave){
   let cod;do{cod=azar_(ALFA_,4)+'-'+azar_(ALFA_,4)}while(usados.has(cod));
   const pin=azar_('0123456789',6).replace(/^0/,'7'),enlace=APP_URL+'#clase='+cod+'&pin='+pin;
   let sal='',hash='';if(usu){sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);hash=cifra_(clave,sal)}
-  h.appendRow([cod,pin,docente||'',enlace,usu||'',hash,sal]);return {cod,pin,enlace}}
+  h.appendRow([cod,pin,docente||'',enlace,usu||'',hash,sal,'']);return {cod,pin,enlace}}
 function crearClase(){
   const ui=SpreadsheetApp.getUi(),r=ui.prompt('Crear clase nueva','Nombre del docente (solo para que tú lo reconozcas):',ui.ButtonSet.OK_CANCEL);
   if(r.getSelectedButton()!==ui.Button.OK)return;
@@ -82,6 +83,26 @@ function doPost(e){
     const fila=hc.getDataRange().getDisplayValues().slice(1).find(r=>usu&&normUsu_(r[C_USU])===usu);
     if(!fila||!fila[C_SAL]||cifra_(String(req.clave||''),fila[C_SAL])!==fila[C_CLAVE]){cache.put(kl,String(fl+1),BLOQUEO_SEG);Utilities.sleep(1500);return out_({ok:false,error:'login'})}
     cache.remove(kl);return out_({ok:true,clase:String(fila[0]).trim().toUpperCase(),pin:String(fila[1]).trim(),usuario:usu,docente:fila[2]})}
+  /* --- administrador: da de alta docentes, cambia contraseñas y ve las cuentas --- */
+  if(String(req.accion||'').startsWith('admin')){
+    const usu=normUsu_(req.usuario),kl='fallosa_'+usu.slice(0,40),fl=Number(cache.get(kl)||0);
+    if(fl>=MAX_FALLOS)return out_({ok:false,error:'bloqueo'});
+    const filas=hc.getDataRange().getDisplayValues(),me=filas.find((r,i)=>i>0&&usu&&normUsu_(r[C_USU])===usu);
+    const okAdm=me&&/^(s[ií]|x|1|true|admin)$/i.test(String(me[C_ADM]||'').trim())&&me[C_SAL]&&cifra_(String(req.clave||''),me[C_SAL])===me[C_CLAVE];
+    if(!okAdm){cache.put(kl,String(fl+1),BLOQUEO_SEG);Utilities.sleep(1500);return out_({ok:false,error:'admin'})}
+    cache.remove(kl);
+    const lista=()=>{const ha=ss.getSheetByName(H_ALUMNOS),cnt={};if(ha)ha.getDataRange().getDisplayValues().slice(1).forEach(r=>{const c=String(r[0]).toUpperCase();cnt[c]=(cnt[c]||0)+1});
+      return hc.getDataRange().getDisplayValues().slice(1).filter(r=>r[0]).map(r=>({docente:r[2]||'',usuario:r[C_USU]||'',alumnos:cnt[String(r[0]).toUpperCase()]||0,admin:/^(s[ií]|x|1|true|admin)$/i.test(String(r[C_ADM]||'').trim())}))};
+    if(req.accion==='adminEntrar'||req.accion==='adminLista')return out_({ok:true,cuentas:lista()});
+    const nu=normUsu_(req.nuevoUsuario),clave=String(req.nuevaClave||'');
+    if(!usuOk_(nu))return out_({ok:false,error:'usuario_mal'});
+    if(clave.length<8)return out_({ok:false,error:'clave_corta'});
+    const lock=LockService.getScriptLock();lock.waitLock(20000);
+    try{cabeceras_(hc);const todas=hc.getDataRange().getDisplayValues(),ix=todas.findIndex((r,i)=>i>0&&normUsu_(r[C_USU])===nu);
+      if(req.accion==='adminCrear'){if(ix>0)return out_({ok:false,error:'usuario_usado'});nuevaClase_(hc,String(req.docente||'').slice(0,60),nu,clave);return out_({ok:true,cuentas:lista()})}
+      if(req.accion==='adminClave'){if(ix<0)return out_({ok:false,error:'no_existe'});const sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);hc.getRange(ix+1,C_CLAVE+1,1,2).setValues([[cifra_(clave,sal),sal]]);return out_({ok:true,cuentas:lista()})}
+      return out_({ok:false,error:'accion'})}
+    finally{lock.releaseLock()}}
   const clase=String(req.clase||'').trim().toUpperCase(),pin=String(req.pin||'').trim();
   const kf='fallos_'+clase.slice(0,40);
   const fallos=Number(cache.get(kf)||0);
@@ -91,19 +112,16 @@ function doPost(e){
   if(String(fila[1]).trim().length<6)return out_({ok:false,error:'pin_corto'});
   if(req.accion==='probar')return out_({ok:true,usuario:fila[C_USU]||'',docente:fila[2]||''});
   /* --- poner o cambiar el usuario y la contraseña de esta clase --- */
-  if(req.accion==='credenciales'||req.accion==='crearCuenta'){
+  if(req.accion==='credenciales'){
     const usu=normUsu_(req.usuario),clave=String(req.clave||'');
     if(!usuOk_(usu))return out_({ok:false,error:'usuario_mal'});
     if(clave.length<8)return out_({ok:false,error:'clave_corta'});
     const lock=LockService.getScriptLock();lock.waitLock(20000);
     try{cabeceras_(hc);const todas=hc.getDataRange().getDisplayValues();
       const otro=todas.findIndex((r,i)=>i>0&&normUsu_(r[C_USU])===usu);
-      if(req.accion==='credenciales'){
-        if(otro>0&&otro!==ix)return out_({ok:false,error:'usuario_usado'});
-        const sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);
-        hc.getRange(ix+1,C_USU+1,1,3).setValues([[usu,cifra_(clave,sal),sal]]);return out_({ok:true,usuario:usu})}
-      if(otro>0)return out_({ok:false,error:'usuario_usado'});
-      nuevaClase_(hc,String(req.docente||'').slice(0,60),usu,clave);return out_({ok:true,usuario:usu})}
+      if(otro>0&&otro!==ix)return out_({ok:false,error:'usuario_usado'});
+      const sal=azar_('abcdefghijkmnpqrstuvwxyz23456789',16);
+      hc.getRange(ix+1,C_USU+1,1,3).setValues([[usu,cifra_(clave,sal),sal]]);return out_({ok:true,usuario:usu})}
     finally{lock.releaseLock()}}
   if(req.accion!=='sync')return out_({ok:false,error:'accion'});
   const lock=LockService.getScriptLock();lock.waitLock(25000);
