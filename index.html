@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only">
 <title>PT Para Todos</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23239a8a'/%3E%3Ctext x='32' y='46' font-family='Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3EPT%3C/text%3E%3C/svg%3E" type="image/svg+xml">
@@ -1145,6 +1145,10 @@
   .pt-foot{margin-top:10px}.pt-foot svg{width:30px;height:30px}
   .pt-menu button{padding-top:6px;padding-bottom:6px}
 }
+@media (max-width:620px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-mid,.pt-me,.pt-me p,.pt-me b{min-width:0;max-width:100%;overflow-wrap:anywhere}}
+@media (max-width:300px){.pt-logo span{width:46px;height:46px;font-size:2rem;border-radius:12px}.pt-name{font-size:1.6rem}.pt-circ img{width:34px;height:34px}.pt-me .av{width:96px;height:96px}.pt-me b{font-size:1.4rem}.pt-me p{font-size:.9rem}.pt-go{font-size:1.25rem}.pt-sub{font-size:.85rem}.pt-foot button{padding:2px 5px;font-size:.8rem}.pt-foot svg{width:28px;height:28px}.pt-grid{grid-template-columns:1fr;grid-template-areas:"m" "l" "r"}}
+.pt{overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.ptc,.ptc:hover{transition:none}}
 
 .ptc img.cov{padding:0;object-fit:cover;background:none}
