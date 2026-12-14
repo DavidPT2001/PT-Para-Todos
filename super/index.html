@@ -98,6 +98,64 @@ button:disabled{opacity:.5;cursor:default}
  .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px}
  .prod .em{font-size:2.5rem}
 }
+
+/* ---------- tienda ilustrada (estanterías de madera) ---------- */
+.shop{grid-template-columns:150px minmax(0,1fr) 340px;background:linear-gradient(180deg,#fbf2e4 0%,#f6e6cf 62%,#efd6b4 62%,#e9cba3 100%);background-attachment:local}
+.top{background:rgba(255,253,248,.92)}
+.aisles{background:transparent;border-right:0;gap:10px;padding:14px 10px}
+.ai{background:#fffaf1;border:2px solid #efdfca;box-shadow:0 5px 0 #e2cdb2;border-radius:20px;min-height:96px;font-size:1rem;gap:4px;padding:8px 4px}
+.ai span{font-size:2.5rem;filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+.ai[aria-current=true]{background:linear-gradient(#3584e0,#1d5fae);color:#fff;border-color:#174f92;box-shadow:0 5px 0 #123f75}
+.shelf{background:none!important;padding:56px clamp(8px,2vw,26px) 20px}
+.rack{position:relative;background:linear-gradient(90deg,#c98b4f,#e3ad72 12%,#d99c5d 50%,#e3ad72 88%,#c98b4f);border-radius:12px;padding:16px 16px 22px;box-shadow:inset 0 0 0 3px #a8703a,0 12px 22px rgba(80,45,10,.28)}
+.back{background:linear-gradient(90deg,#252c35,#343e4a 50%,#252c35);border-radius:6px;padding:34px 10px 0;box-shadow:inset 0 6px 14px rgba(0,0,0,.5)}
+.sign{position:absolute;left:50%;top:-46px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:linear-gradient(#ecc08b,#d29a5c);border:4px solid #9c6532;border-radius:14px;padding:8px 30px 8px 12px;box-shadow:0 6px 0 #7e4f25,0 10px 16px rgba(0,0,0,.25);white-space:nowrap;z-index:2}
+.sign .ic{width:62px;height:62px;border-radius:50%;background:var(--sc);display:grid;place-items:center;font-size:2.1rem;border:4px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.sign h2{font-size:clamp(1.5rem,3vw,2.3rem);color:#3a2412}
+.bay{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px clamp(8px,1.6vw,22px);align-items:end;padding:10px 8px 0}
+.bay+.bay{margin-top:18px}
+.bay::after{content:"";grid-column:1/-1;height:16px;margin:0 -18px;background:linear-gradient(#fbf8f3,#d9d2c8 60%,#b9b0a4);border-radius:3px;box-shadow:0 8px 10px rgba(0,0,0,.45)}
+.prod{background:none;border:0;border-radius:12px;padding:0;gap:0;margin-bottom:-26px;z-index:1;align-self:end;justify-items:center;display:grid}
+.prod:hover{transform:translateY(-4px)}.prod:hover .tag{background:#ffe27a}
+.prod .art{width:100%;height:clamp(92px,11vw,138px);display:grid;place-items:end center}
+.prod .art{position:relative}.prod .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45))}
+.prod .tag{position:relative;z-index:2;margin-top:4px;font-family:"Baloo 2";font-weight:800;font-size:clamp(1rem,1.6vw,1.3rem);padding:2px 14px;border-radius:10px;background:#fff3c4;border:2px solid #e4c36a;box-shadow:0 3px 0 #c9a443;color:#2b2118}
+.prod .tag.up{background:#ffd0c4;border-color:#e8492f;box-shadow:0 3px 0 var(--red2)}
+.prod .mb{top:-6px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.prod.out::after{top:38%}
+.pk{width:min(100%,124px);height:100%;border-radius:12px 12px 6px 6px;background:linear-gradient(160deg,hsl(var(--h) 75% 62%),hsl(var(--h) 65% 44%));box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),inset 0 3px 0 rgba(255,255,255,.35),0 5px 5px rgba(0,0,0,.4);display:grid;grid-template-rows:auto 1fr;padding:7px;gap:2px;position:relative}
+.pk .lb{background:#fffdf6;border-radius:8px;font-family:"Baloo 2";font-weight:800;color:#4b1b12;font-size:clamp(.8rem,1.2vw,1.05rem);line-height:1;padding:5px 4px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.pk .em{font-size:clamp(2.1rem,3.6vw,3.2rem);line-height:1;display:grid;place-items:center;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.pk.crate{background:repeating-linear-gradient(0deg,#c98b4f 0 10px,#b57940 10px 12px);box-shadow:inset 0 0 0 4px #9c6532,0 5px 5px rgba(0,0,0,.4);grid-template-rows:1fr auto;padding:4px}
+.pk.crate .em{font-size:clamp(1.6rem,2.6vw,2.4rem);letter-spacing:-.25em;padding-right:.25em}
+.pk.crate .lb{font-size:clamp(.75rem,1.1vw,.95rem);padding:3px}
+.shint{margin:30px auto 0;background:#fffdf8;border-radius:999px;padding:8px 20px;display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;font-weight:800;color:#3a2a1c;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.shint i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#3584e0;color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-weight:900;flex:none}
+.side{background:transparent;border-left:0;padding:10px 12px 12px 0;gap:12px}
+.pane{background:#fffaf2;border:2px solid #f0e1cc;border-radius:22px;box-shadow:0 5px 0 #e6d1b6;padding:14px 14px 12px}
+.pane h3{font-size:1.6rem;justify-content:flex-start}.pane h3 #bSay{margin-left:auto}
+.list{gap:6px}
+.list li{background:#fdecd2;border-radius:14px;padding:7px 12px;font-size:1.05rem}
+.list li .e{font-size:1.6rem;width:34px;text-align:center}
+.list li .q{font-size:1.2rem}
+.cart li{background:#fff;border:2px solid #f0e1cc;padding:6px 8px}
+.cart li .th{width:46px;height:46px;display:grid;place-items:center;font-size:1.7rem;flex:none}
+.cart li .th img{max-width:100%;max-height:100%;object-fit:contain}
+.tot{background:#ffd659;border:0;border-radius:14px;padding:10px 16px;font-family:"Baloo 2";font-size:1.45rem;margin-top:12px;box-shadow:0 4px 0 #e2b63a}
+.sidego{padding:0}
+.sidego .go{font-size:1.9rem;padding:12px 10px;border-radius:20px;box-shadow:0 6px 0 var(--ok2)}
+.bigart{height:130px;display:grid;place-items:center;margin-bottom:6px}.bigart img{max-height:100%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}.bigart .pk{width:140px;height:120px}
+@media(min-width:981px){.view:has(>.shop){height:100dvh}.shop{min-height:0}.side{overflow:hidden}.side .pane:first-child{flex:none;max-height:48%}}
+@media(max-width:1200px){.shop{grid-template-columns:118px minmax(0,1fr) 300px}.ai{font-size:.88rem;min-height:84px}.ai span{font-size:2.1rem}}
+@media(max-width:980px){
+ .shop{grid-template-columns:minmax(0,1fr)}
+ .aisles{padding:8px;gap:8px;background:rgba(255,250,241,.7)}
+ .ai{min-width:88px;min-height:74px;box-shadow:0 3px 0 #e2cdb2}.ai span{font-size:1.9rem}
+ .shelf{padding-top:52px}
+ .rack{padding:10px 10px 16px}.back{padding-top:30px}
+ .sign{top:-42px;padding:6px 20px 6px 8px;gap:10px}.sign .ic{width:50px;height:50px;font-size:1.7rem}
+ .bay::after{margin:0 -12px}
+}
 /* ---------- ventanas ---------- */
 .ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -218,8 +276,8 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 /* ---------------- catálogo ----------------
    [id, nombre corto, unidad singular, unidad plural, emoji, sección, tipo, precio (céntimos), se vende por unidades sueltas] */
 const SECC=[
- {id:'fru',nm:'Frutería',e:'🍎',c:'#e8f6df'},{id:'pan',nm:'Panadería',e:'🥖',c:'#fdebd3'},{id:'lac',nm:'Lácteos',e:'🧀',c:'#eef6ff'},
- {id:'beb',nm:'Bebidas',e:'🧃',c:'#e7f7f6'},{id:'des',nm:'Despensa',e:'🥫',c:'#fff1d6'},{id:'con',nm:'Congelados',e:'🧊',c:'#e6f2ff'}];
+ {id:'fru',nm:'Frutería',e:'🍎',c:'#e8f6df',ic:'#ffe1dc'},{id:'pan',nm:'Panadería',e:'🥖',c:'#fdebd3',ic:'#ffe7c2'},{id:'lac',nm:'Lácteos',e:'🧀',c:'#eef6ff',ic:'#fff1b8'},
+ {id:'beb',nm:'Bebidas',e:'🧃',c:'#e7f7f6',ic:'#d6f1ff'},{id:'des',nm:'Despensa',e:'🥫',c:'#fff1d6',ic:'#ffe0d0'},{id:'con',nm:'Congelados',e:'❄️',c:'#e6f2ff',ic:'#3584e0'}];
 const CAT=[
  ['manzana','Manzanas','manzana','manzanas','🍎','fru','fruta',40,1],['platano','Plátanos','plátano','plátanos','🍌','fru','fruta',30,1],
  ['naranja','Naranjas','naranja','naranjas','🍊','fru','fruta',35,1],['pera','Peras','pera','peras','🍐','fru','fruta',45,1],
@@ -392,11 +450,24 @@ function listaHTML(sinMarcas){return `<ul class="list">${G.list.map(l=>{const p=
   const done=!sinMarcas&&G.c.ayudas&&qtyOf(l)===l.q;const ag=G.agot.has(l.id);
   return `<li class="${done?'done':''} ${G.news.has(l.id)?'new':''} ${G.chgs.has(l.id)?'chg':''}"><span class="e">${p.e}</span>${esc(p.nm)}${ag?' <small>(agotado)</small>':''}<span class="q">${l.q}${done?' ✔':''}</span></li>`}).join('')}</ul>`}
 function cestaHTML(){if(!G.cart.length)return '<p class="small" style="color:var(--muted);font-weight:700;margin:4px 0">La cesta está vacía.</p>';
-  return `<ul class="list cart">${G.cart.map(x=>{const p=BYID[x.id];return `<li><span class="e">${p.e}</span><span>${esc(p.nm)}${p.mb?' <small>(marca blanca)</small>':''}<span class="sub">${x.q} × ${eur(G.prices[x.id])}</span></span>
+  return `<ul class="list cart">${G.cart.map(x=>{const p=BYID[x.id];return `<li>${thumb(p)}<span>${esc(p.nm)}${p.mb?' <small>(marca blanca)</small>':''}<span class="sub">${x.q} × ${eur(G.prices[x.id])}</span></span>
    <span class="step"><button data-dec="${x.id}" aria-label="Quitar uno">−</button><b>${x.q}</b><button data-inc="${x.id}" aria-label="Añadir uno">+</button></span></li>`}).join('')}</ul>
-   ${G.c.ayudas?`<div class="tot"><span>Subtotal</span><span>${eur(total())}</span></div>`:''}`}
+   ${G.c.ayudas?`<div class="tot"><span>Total:</span><span>${eur(total())}</span></div>`:''}`}
 let TT=null;function stopTimer(){clearInterval(TT);TT=null}
 function tiempoChip(){if(!G.deadline)return '';const s=Math.max(0,Math.round((G.deadline-Date.now())/1000));return `<span class="chip ${s<60?'warn':''}" id="tchip">⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`}
+
+/* ---------------- dibujo de productos ---------------- */
+const IMGS=new Set(['guisantes','gambas','fritas','fritas_mb','pizza','pescado','polos','helado','hielo']);
+const imgDe=p=>IMGS.has(p.id)?p.id:null;
+const hueDe=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
+function arte(p){const k=imgDe(p);if(k)return `<img src="img/${k}.webp" alt="" loading="lazy" draggable="false">`;
+  const h=p.mb?212:hueDe(p.tipo+p.id);
+  if(p.sec==='fru'&&!p.mb)return `<span class="pk crate"><span class="em">${p.e}${p.e}${p.e}</span><span class="lb">${esc(p.nm)}</span></span>`;
+  return `<span class="pk" style="--h:${h}"><span class="lb">${esc(p.nm)}</span><span class="em">${p.e}</span></span>`}
+function thumb(p){const k=imgDe(p);return `<span class="th">${k?`<img src="img/${k}.webp" alt="">`:p.e}</span>`}
+const nCol=()=>{const w=innerWidth;return w<440?2:w<760?3:4};
+const filas=ids=>{const n=nCol(),r=[];for(let i=0;i<ids.length;i+=n)r.push(ids.slice(i,i+n));return r.length?r:[[]]};
+let _nc=null;addEventListener('resize',()=>{const n=nCol();if(n!==_nc){_nc=n;if(G&&G.phase==='tienda'&&!$('#ov'))draw()}});
 function tienda(){G.phase='tienda';draw();
   if(G.deadline&&!TT)TT=setInterval(()=>{const c=$('#tchip');const s=Math.round((G.deadline-Date.now())/1000);
     if(c){c.outerHTML=tiempoChip()}if(s<=0&&!G.timeUp){G.timeUp=true;stopTimer();say('¡Se acabó el tiempo! Ve a la caja.');modal(`<div class="big">⏰</div><h2>¡Se acabó el tiempo!</h2><p>Ve a la caja con lo que llevas en la cesta.</p><button class="go" id="mOk" style="width:100%">Ir a la caja</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();caja()}})}},1000)}
@@ -407,10 +478,10 @@ function draw(){if(!G||G.phase!=='tienda')return;
   vista(`<div class="view">${cabecera(extra)}
    <div class="shop">
     <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><span>${x.e}</span>${x.nm}</button>`).join('')}</nav>
-    <main class="shelf" style="background:linear-gradient(${s.c},var(--floor))"><div class="banner"><span class="sig">${s.e}</span><h2>${s.nm}</h2></div>
-     <div class="grid">${ids.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
-      return `<button class="prod ${G.agot.has(id)?'out':''} ${p.mb?'mbp':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''}>${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="em">${p.e}</span><span class="nm">${esc(p.nm)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}${p.suelto?'':''}</span></button>`}).join('')}</div>
-     <p style="color:var(--muted);font-weight:700;font-size:.9rem;margin-top:16px">${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
+    <main class="shelf"><div class="rack" style="--sc:${s.ic}"><div class="sign"><span class="ic">${s.e}</span><h2>${s.nm}</h2></div><div class="back">
+     ${filas(ids).map(r=>`<div class="bay" style="--n:${nCol()}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
+      return `<button class="prod ${G.agot.has(id)?'out':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></button>`}).join('')}</div>`).join('')}</div></div>
+     <p class="shint"><i>i</i>${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
     <aside class="side"><div class="pane"><h3>📝 Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
      <div class="pane" style="flex:1"><h3>🧺 Mi cesta</h3>${cestaHTML()}</div>
      <div class="sidego"><button class="go green" id="bCaja">🧾 Ir a la caja</button></div></aside>
@@ -428,7 +499,7 @@ function draw(){if(!G||G.phase!=='tienda')return;
 function bindCesta(root,inModal){root.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{quitar(b.dataset.dec,1);if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}});
   root.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const it=enCesta(b.dataset.inc);if(it){it.q++;G.acts++;draw();if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}}})}
 function elegir(id){const p=BYID[id];let q=1;
-  modal(`<div class="big">${p.e}</div><h2 style="text-align:center;padding:0">${esc(p.nm)}${p.mb?' <small style="font-size:1rem;color:var(--blue)">(marca blanca)</small>':''}</h2>
+  modal(`<div class="bigart">${arte(p)}</div><h2 style="text-align:center;padding:0">${esc(p.nm)}${p.mb?' <small style="font-size:1rem;color:var(--blue)">(marca blanca)</small>':''}</h2>
    <p style="text-align:center"><span class="tag">${eur(G.prices[id])}</span> ${p.suelto?'cada '+p.sg:'cada '+p.sg}</p>
    <div class="qty"><button id="qm" aria-label="Menos">−</button><b id="qv">1</b><button id="qp" aria-label="Más">+</button></div>
    <p style="text-align:center;font-weight:800;color:var(--muted)" id="qt">${unidad(p,1)}</p>
