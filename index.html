@@ -1130,6 +1130,21 @@
   .pt-top{padding:12px 12px 10px}
   .pt-mods .ptc{width:100%}
 }
+@media (max-width:620px){
+  .pt-circ{margin-bottom:6px}.pt-circ img{width:48px;height:48px;border-width:3px;margin:0 -4px}
+  .pt-logo{gap:8px;margin:2px 0}.pt-logo span{width:64px;height:64px;font-size:2.9rem;border-radius:16px}
+  .pt-name{font-size:2.2rem}.pt-line{margin:8px 0}.pt-sub{font-size:.95rem;margin-bottom:14px}
+  .pt-go{font-size:1.5rem;padding:10px 0}.pt-go svg{width:28px;height:28px}
+  .pt-foot{margin-top:14px}.pt-foot svg{width:34px;height:34px}.pt-foot button{padding:2px 12px}
+}
+@media (max-width:360px){.pt-circ img{width:42px;height:42px}.pt-logo span{width:56px;height:56px;font-size:2.5rem}.pt-name{font-size:1.9rem}.pt-sub:before,.pt-sub:after{display:none}.pt-foot button{padding:2px 8px;font-size:.92rem}}
+@media (max-height:520px) and (orientation:landscape){
+  .pt-circ{display:none}.pt-logo span{width:56px;height:56px;font-size:2.5rem;border-radius:14px}
+  .pt-name{font-size:2rem}.pt-line{margin:6px 0}.pt-sub{font-size:.95rem;margin-bottom:10px}
+  .pt-go{font-size:1.4rem;padding:8px 0;width:min(360px,90%)}.pt-go svg{width:26px;height:26px}
+  .pt-foot{margin-top:10px}.pt-foot svg{width:30px;height:30px}
+  .pt-menu button{padding-top:6px;padding-bottom:6px}
+}
 @media (prefers-reduced-motion:reduce){.ptc,.ptc:hover{transition:none}}
 
 .ptc img.cov{padding:0;object-fit:cover;background:none}
