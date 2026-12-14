@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¡A toda cocina!</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: videojuego de gestión de cocina, cálido y profesional; claro para 1.er ciclo y atractivo para 3.er ciclo.
+   IDEA: la cocina de un restaurante: la comanda colgada a la izquierda, la encimera con los huecos numerados y la bandeja de pasos.
+   PICTURE: la propia cocina es la imagen: comanda con el plato, tarjetas ilustradas de cada acción, plato terminado al final.
+   COLOUR y TYPE: azulejo crema, barra superior verde azulado oscuro, madera y tomate de acento; Fredoka + Nunito (la letra de PT Para Todos).
+   LAYOUT: barra de progreso arriba · comanda | encimera · bandeja de pasos y botones abajo; en tableta vertical la comanda pasa arriba. */
+:root{--bg:#fbf1e2;--tile:#f3e2c8;--card:#fffdf8;--ink:#2a2118;--muted:#7a6650;--teal:#1f4f57;--teal2:#163c43;--tom:#e8590c;--tom2:#b8440a;--mus:#f4b400;--ok:#2b9348;--bad:#d63b3b;--line:#ead6b8;--wood:#c98a4b;--wood2:#9a6330}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:48px 48px;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:700;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:14px}
+button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.btn{background:var(--tom);color:#fff;font-family:Fredoka,sans-serif;font-size:22px;padding:6px 26px;box-shadow:0 5px 0 var(--tom2)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #1d6b34}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.gh{background:var(--card);padding:0 16px;box-shadow:0 3px 0 var(--line);font-weight:800}
+.view{display:none}.view.on{display:block}
+svg{display:block}
+[hidden]{display:none!important}
+/* platos terminados (arte.js) */
+.dw{position:relative;width:100%;max-width:240px;margin:auto}.dw svg{width:100%;height:auto}
+.dbowl,.dplate{position:relative}.dtop{position:absolute;left:16%;right:16%;top:21%;display:flex;justify-content:center;align-items:flex-end}.dtop span{width:38%;margin:0 -6%}.dtop img,.dtop svg{width:100%;height:auto}
+.dw-plate .dtop{top:auto;bottom:30%}.dw-plate .dtop span{width:50%}
+.dside{position:absolute;right:4%;bottom:8%;width:28%}.dside svg,.dside img{width:100%;height:auto}
+.dstack{display:flex;flex-direction:column-reverse;align-items:center;width:62%;margin:auto;padding-bottom:6px}.dstack span{width:100%;margin-top:-27%;position:relative}.dstack span:last-child{margin-top:0}.dstack img,.dstack svg{width:100%;height:auto;display:block}.dstack .flat{width:96%;aspect-ratio:100/44;overflow:hidden}.dstack .flat svg{margin-top:-34%}
+.dmini{width:64px;flex:none}.dmini .dw{max-width:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hud{position:sticky;top:0;z-index:30;background:var(--teal);color:#fbf1e2;display:flex;align-items:center;gap:10px;padding:8px max(2vw,10px);flex-wrap:wrap;box-shadow:0 4px 0 var(--teal2)}
+.hud .home{background:rgba(255,255,255,.12);color:#fff;padding:0 14px}
+.hud h1{font-size:clamp(22px,3vw,30px);display:flex;align-items:center;gap:8px;margin-right:auto}
+.hud h1 svg{width:36px;height:36px}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}
+.chip b{font-family:Fredoka,sans-serif;font-size:19px;color:#ffe08a}
+.chip svg{width:20px;height:20px}
+.hud .snd{background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:15px}
+.tbar{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:transparent}
+.tbar i{display:block;height:100%;background:var(--mus);transition:width 1s linear}
+@media(max-width:900px){.hud{gap:6px}.hud h1{font-size:19px}.hud h1 svg{width:28px;height:28px}.chip{padding:3px 8px;font-size:13px}.chip b{font-size:16px}.hud .home,.hud .snd{padding:0 9px;font-size:14px}}
+@media(max-width:560px){.hud h1{font-size:0}.hud h1 svg{width:32px;height:32px}}
+.wrap{max-width:1360px;margin:0 auto;padding:16px max(2vw,10px) 40px}
+</style>
+<header class="hud" id="hud">
+<button class="home" onclick="location.href='../'" aria-label="Volver al inicio de PT Para Todos">🏠 Inicio</button>
+<h1><span id="hat"></span>¡A toda cocina!</h1>
+<span class="chip" id="cPed" hidden>Pedido <b id="hPed">1/5</b></span>
+<span class="chip" id="cLv">Nivel <b id="hLv">Pinche</b></span>
+<span class="chip">⭐ <b id="hSt">0</b></span>
+<span class="chip">🪙 <b id="hCo">0</b></span>
+<button class="snd" id="sndB" aria-pressed="true">🔊 Audio sí</button>
+<div class="tbar" id="tbar" hidden><i id="tbi"></i></div>
+</header>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;background:var(--card);border-radius:28px;padding:clamp(18px,3vw,36px);box-shadow:0 6px 0 var(--line)}
+.start h2{font-size:clamp(36px,5.6vw,60px);color:var(--teal)}
+.start .lead{font-size:clamp(17px,1.8vw,20px);color:var(--muted);margin:10px 0 18px;max-width:560px}
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.lvc{background:#fff6e6;border:3px solid var(--line);border-radius:18px;padding:10px 12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}
+.lvc .hats{grid-row:span 2;display:flex}.lvc .hats svg{width:26px;height:26px;margin-right:-8px}
+.lvc b{font-family:Fredoka,sans-serif;font-size:20px;line-height:1.1}
+.lvc small{color:var(--muted);font-size:14px;line-height:1.25}
+.lvc[aria-pressed=true]{border-color:var(--teal);background:#e3f1ef;box-shadow:0 4px 0 var(--teal)}
+.sacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scene{position:relative}
+.scene svg{width:100%;height:auto}
+.mine{font-size:15px;color:var(--muted);margin-top:12px}
+@media(max-width:820px){.start{grid-template-columns:1fr}.scene{order:-1;max-width:420px;margin:auto}}
+</style>
+<main class="wrap">
+<section class="view on" id="v-start"><div class="start">
+<div>
+<h2>¡A toda cocina!</h2>
+<p class="lead">Trabajas en la cocina de un restaurante. Llegan pedidos: lee la comanda, <b>ordena los pasos de la receta</b> y saca los platos adelante. ¡Cuidado con los imprevistos!</p>
+<div class="lvls" id="lvls"></div>
+<div class="sacts"><button class="btn" id="goB">¡Abrir la cocina!</button><button class="gh" id="cfgB">⚙️ Ajustes del docente</button></div>
+<p class="mine" id="mine"></p>
+</div>
+<div class="scene" id="scene"></div>
+</div></section>
+
+<style>
+.kit{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.kit{grid-template-columns:1fr}}
+/* comanda */
+.tk{position:sticky;top:76px;background:#fffef9;border-radius:6px 6px 0 0;box-shadow:0 8px 18px rgba(80,50,20,.12);padding:14px 16px 26px;--z:radial-gradient(circle at 10px 0,transparent 9px,#fffef9 10px);mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle at 50% 100%,transparent 8px,#000 8.5px) bottom/20px 13px repeat-x;-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle at 50% 100%,transparent 8px,#000 8.5px) bottom/20px 13px repeat-x}
+.tk::before{content:"";position:absolute;top:-10px;left:50%;width:44px;height:18px;transform:translateX(-50%);background:#adb5bd;border-radius:6px;box-shadow:0 2px 0 #868e96}
+.tk .no{display:flex;justify-content:space-between;align-items:center;font-family:Fredoka,sans-serif;color:var(--tom);font-size:18px;border-bottom:2px dashed var(--line);padding-bottom:6px}
+.tk .no span{font-size:14px;color:var(--muted);font-family:Nunito,sans-serif}
+.urg{background:var(--bad);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.tk h3{font-size:24px;margin:8px 0 2px;color:var(--teal)}
+.dishbox{height:150px;display:grid;place-items:center;position:relative}
+.dishbox>.dw{max-width:220px}.dishbox>.dw-stack{max-width:104px}.dishbox{overflow:hidden}
+.tk h4{margin:10px 0 4px;font-size:15px;color:var(--muted);text-transform:none;font-family:Nunito,sans-serif;font-weight:900}
+.ings{display:flex;flex-wrap:wrap;gap:6px}
+.ing{display:flex;align-items:center;gap:4px;background:#fff4e2;border-radius:999px;padding:2px 10px 2px 4px;font-size:15px}
+.ing i{width:28px;height:28px;display:grid;place-items:center}.ing i svg,.ing i img{width:28px;height:28px;object-fit:contain}
+.ing.off{text-decoration:line-through;opacity:.5}
+.ings.hl .ing{animation:glow 1s 2}
+@keyframes glow{50%{background:#ffe08a;transform:scale(1.06)}}
+.xtra{margin-top:8px;display:grid;gap:4px}
+.xtra div{background:#fff0e6;border-left:5px solid var(--tom);border-radius:6px;padding:3px 8px;font-size:15px}
+.instr{margin-top:8px;font-size:16px;line-height:1.5;font-weight:700;background:#f6fbf9;border-radius:10px;padding:8px 10px;max-height:240px;overflow:auto}
+.instr.hid{color:var(--muted);text-align:center;background:#f1ece4}
+.tkb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tkb button{background:#e3f1ef;color:var(--teal);padding:0 12px;font-size:15px;min-height:40px}
+.wait{margin-top:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.wait span{background:#fff;border:2px solid var(--line);border-radius:8px;padding:2px 8px}
+@media(max-width:900px){.tk{position:relative;top:0;display:grid;grid-template-columns:150px 1fr;gap:0 14px}.tk .no,.tk .tkb,.tk .instr,.tk .wait,.tk .xtra{grid-column:1/-1}.dishbox{grid-row:span 4;height:130px}}
+</style>
+<style>
+/* encimera y tarjetas */
+.board{background:linear-gradient(#d9a56a,#c98a4b);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--wood2),inset 0 2px 0 rgba(255,255,255,.3)}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;margin-bottom:10px}
+.bh h2{font-size:clamp(20px,2.6vw,26px);text-shadow:0 2px 0 var(--wood2)}
+.bh .msg{font-size:15px;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 12px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.slot{position:relative;min-height:196px;border-radius:18px;border:3px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);display:grid;place-items:center;transition:background .15s,transform .15s}
+.slot .num{position:absolute;top:-10px;left:-8px;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-family:Fredoka,sans-serif;font-size:19px;display:grid;place-items:center;box-shadow:0 3px 0 var(--teal2);z-index:3}
+.slot.over{background:rgba(255,255,255,.45);transform:scale(1.03)}
+.slot.ready{border-color:#ffe08a}
+.slot .ph{color:rgba(255,255,255,.85);font-size:14px;text-align:center;padding:0 10px}
+.slot>.card{width:100%;height:100%}
+.tray{margin-top:14px;background:rgba(255,253,248,.8);border:3px solid var(--line);border-radius:22px;padding:12px;min-height:130px}
+.tray h3{font-size:19px;color:var(--teal);margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tray h3 small{font-family:Nunito,sans-serif;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.card{position:relative;background:var(--card);border-radius:16px;box-shadow:0 4px 0 var(--line),0 2px 8px rgba(80,50,20,.08);border:3px solid transparent;display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:8px 8px 10px;gap:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:190px;text-align:center}
+.card .art{position:relative;width:110px;height:100px;display:grid;place-items:center}
+.card .art .bgc{position:absolute;inset:2px 6px;border-radius:50%;background:#fff0d9}
+.card .art .ut{position:relative;width:82px;height:82px}
+.card .art .ut svg{width:100%;height:100%}
+.card .art .ip{position:absolute;right:-4px;bottom:-2px;display:flex}
+.card .art .ip span{width:40px;height:40px;margin-left:-14px;display:grid;place-items:center;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
+.card .art .ip svg,.card .art .ip img{width:40px;height:40px;object-fit:contain}
+.card p{margin:0;font-size:15.5px;line-height:1.22;font-weight:800;align-self:center}
+.card .spk{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:30px;border-radius:50%;background:#e3f1ef;font-size:14px;display:grid;place-items:center;padding:0}
+.card.sel{border-color:var(--mus);box-shadow:0 0 0 4px rgba(244,180,0,.35),0 4px 0 var(--line)}
+.card.lift{opacity:.25}
+.card.good{border-color:var(--ok)}
+.card.bad{border-color:var(--bad);animation:sh .4s}
+.card.bad::after,.card.good::after{content:"✓";position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:16px;z-index:2}
+.card.bad::after{content:"!";background:var(--bad)}
+.card.lock{cursor:default;border-color:#74c0fc}
+.card.lock::before{content:"🔒";position:absolute;top:4px;left:6px;font-size:14px}
+.card.hint{animation:hint 1s ease-in-out 4;border-color:var(--mus)}
+.card.cook{border-color:var(--mus);transform:scale(1.05);box-shadow:0 0 0 6px rgba(244,180,0,.4)}
+.card.done-c{opacity:.6}
+.nov .card .art{display:none}.nov .card{min-height:110px}.nov .slot{min-height:120px}
+.notx .card p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.notx .card{min-height:130px}.notx .slot{min-height:140px}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes hint{50%{transform:translateY(-6px) scale(1.04);box-shadow:0 0 0 7px rgba(244,180,0,.5)}}
+.ghost{position:fixed;z-index:100;pointer-events:none;width:150px;transform:rotate(-3deg) scale(1.05);box-shadow:0 14px 26px rgba(0,0,0,.25)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;align-items:center}
+.acts .help{background:#e3f1ef;color:var(--teal);padding:0 16px;font-weight:900;box-shadow:0 3px 0 #b7d9d3}
+.fb{margin-top:10px;text-align:center;font-size:18px;font-weight:900;min-height:1.5em}
+.fb.no{color:var(--bad)}.fb.ok{color:var(--ok)}.fb.tip{color:var(--teal)}
+.fb button{margin-left:8px;vertical-align:middle;background:#fff3bf;padding:0 12px;font-size:15px}
+@media(max-width:600px){.slots,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:176px}.slot{min-height:182px}.card .art{width:96px;height:86px}.card .art .ut{width:70px;height:70px}}
+</style>
+<section class="view" id="v-game"><div class="kit">
+<aside class="tk" id="tk"></aside>
+<div>
+<div class="board" id="boardWrap"><div class="bh"><h2>Organiza la receta</h2><span class="msg" id="bmsg">Arrastra cada paso a su número</span></div><div class="slots" id="slots"></div></div>
+<div class="tray" id="trayWrap"><h3>Pasos desordenados <small>Arrastra o toca una tarjeta y luego el hueco</small></h3><div class="cards" id="tray"></div></div>
+<div class="acts"><button class="help" id="helpB">💡 Ayuda</button><button class="btn ok" id="cookB">¡A cocinar!</button></div>
+<div class="fb" id="fb" aria-live="polite"></div>
+</div>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:60;background:rgba(30,20,10,.55);display:none;place-items:center;padding:14px}
+.ov.on{display:grid}
+.box{background:var(--card);border-radius:24px;max-width:min(760px,100%);width:100%;max-height:92vh;overflow:auto;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.15);text-align:center;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.box h2{font-size:clamp(26px,4vw,38px);color:var(--teal);margin-bottom:6px}
+.box p{margin:6px 0 12px;font-size:18px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{background:#fff6e6;border:3px solid var(--line);padding:10px 16px;font-size:18px;font-weight:800;text-align:left;display:flex;gap:10px;align-items:center}
+.opt i{width:44px;height:44px;flex:none;display:grid;place-items:center}.opt i svg,.opt i img{width:44px;height:44px;object-fit:contain}
+.opt.no{border-color:var(--bad);background:#fff0f0;animation:sh .4s}
+.opt.yes{border-color:var(--ok);background:#ebfbee}
+.imp{display:inline-flex;align-items:center;gap:6px;background:var(--bad);color:#fff;border-radius:999px;padding:3px 14px;font-family:Fredoka,sans-serif;font-size:18px;margin-bottom:8px}
+.impart{width:110px;height:110px;margin:6px auto}.impart svg,.impart img{width:100%;height:100%;object-fit:contain}
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;text-align:center;margin:12px 0}
+.rec .card{cursor:default;min-height:170px}
+.cnt{display:inline-block;font-family:Fredoka,sans-serif;font-size:30px;background:var(--mus);color:#3a2a00;border-radius:999px;min-width:56px;padding:0 14px;margin-bottom:8px}
+.win .dish{width:min(340px,80vw);margin:0 auto;position:relative}
+.win .dish .dw{max-width:none}
+.spark{position:absolute;inset:0;pointer-events:none}
+.spark i{position:absolute;width:12px;height:12px;background:var(--mus);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.8) rotate(45deg);opacity:.4}}
+.stars{font-size:48px;color:var(--mus);letter-spacing:6px;line-height:1}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.pill{background:#fff4e2;border-radius:999px;padding:4px 12px;font-size:15px}
+table.sum{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+table.sum th,table.sum td{padding:6px 8px;border-bottom:2px solid var(--line);text-align:center}
+table.sum td:first-child,table.sum th:first-child{text-align:left}
+/* panel del docente */
+.cfg{text-align:left}
+.cfg h2{text-align:center}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.cf{background:#fff8ec;border-radius:14px;padding:10px 12px}
+.cf>span{display:block;font-weight:900;margin-bottom:6px}
+.cf small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{background:#fff;border:2px solid var(--line);padding:0 12px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+</style>
+<section class="view" id="v-end"><div class="box" style="margin:0 auto" id="endBox"></div></section>
+</main>
+<div class="ov" id="ov"><div class="box" id="ovBox" role="dialog" aria-modal="true"></div></div>
+
+<script src="../voz.js"></script>
+<script src="../ptmod.js"></script>
+<script src="arte.js"></script>
+<script src="recetas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const HAT='<svg viewBox="0 0 64 64"><path d="M14 40c-8-2-10-14-2-18c2-10 14-12 20-6c6-6 18-4 20 6c8 4 6 16-2 18z" fill="#fff" stroke="#5b3a1e" stroke-width="3.5" stroke-linejoin="round"/><rect x="16" y="38" width="32" height="14" rx="3" fill="#fff" stroke="#5b3a1e" stroke-width="3.5"/><path d="M24 40v10M32 40v10M40 40v10" stroke="#e3d8c8" stroke-width="2.5"/></svg>';
+$('hat').innerHTML=HAT;
+
+/* ================= NIVELES Y AJUSTES ================= */
+const LV=[null,
+ {n:'Pinche de cocina',d:'Recetas de 3 pasos, con el modelo a la vista',pasos:[3,3],dis:0,imp:false,freq:'baja',tipos:'F',modo:'ver',varios:false},
+ {n:'Ayudante de cocina',d:'Recetas de 4 y 5 pasos, algún imprevisto',pasos:[4,5],dis:1,imp:true,freq:'baja',tipos:'AEF',modo:'ver',varios:false},
+ {n:'Cocinero profesional',d:'6 y 7 pasos, distractores e imprevistos',pasos:[6,7],dis:2,imp:true,freq:'media',tipos:'ABDEF',modo:'mem',varios:false},
+ {n:'Jefe de cocina',d:'8 a 10 pasos, varios pedidos e imprevistos',pasos:[8,10],dis:3,imp:true,freq:'alta',tipos:'ABCDEF',modo:'mem',varios:true}];
+const PASOS={auto:null,'3':[3,3],'45':[4,5],'67':[6,7],'810':[8,10]};
+const FREQ={baja:.35,media:.6,alta:.9};
+const TIPOS={A:'Falta un ingrediente',B:'Se ha quemado la comida',C:'Pedido urgente',D:'Utensilio ocupado',E:'Cambio de pedido',F:'Error de orden (aviso concreto)'};
+const def=lv=>({lv,pasos:'auto',cats:Object.keys(CATS),vis:true,txt:true,audio:true,modo:LV[lv].modo,obs:10,dis:LV[lv].dis,imp:LV[lv].imp,freq:LV[lv].freq,tipos:LV[lv].tipos,varios:LV[lv].varios,pedidos:5,tiempo:0});
+let C=def(1);
+try{const s=JSON.parse(localStorage.getItem('cocina-cfg')||'null');if(s&&s.lv)C=Object.assign(def(s.lv),s)}catch(e){}
+const saveC=()=>{try{localStorage.setItem('cocina-cfg',JSON.stringify(C))}catch(e){}};
+
+/* ================= PROGRESO (PT Para Todos) ================= */
+const MOD='cocina';
+let P={};try{P=PT.load(MOD)||{}}catch(e){P={}}
+function addProg(o){try{const cur=PT.load(MOD)||{};const n={};for(const k in o)n[k]=(cur[k]||0)+o[k];PT.save(MOD,n);P=Object.assign(cur,n)}catch(e){}}
+function maxProg(o){try{PT.save(MOD,o);P=Object.assign(PT.load(MOD)||{},o)}catch(e){}}
+try{PT.onMerge(p=>{P=p||P;paintHud();if($('v-start').classList.contains('on'))drawStart()})}catch(e){}
+
+/* ================= SONIDO Y VOZ ================= */
+let ac=null;
+function beep(f,d=.1,t='sine',v=.12){if(!C.audio)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if(!C.audio)return;try{const u=new SpeechSynthesisUtterance(String(t).replace(/[«»]/g,''));u.lang='es-ES';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const ding=()=>{beep(880,.08);setTimeout(()=>beep(1320,.14),90)};
+const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*120))};
+$('sndB').onclick=()=>{C.audio=!C.audio;saveC();paintSnd();if(!C.audio)try{speechSynthesis.cancel()}catch(e){}};
+const paintSnd=()=>{$('sndB').textContent=C.audio?'🔊 Audio':'🔇 Audio';$('sndB').title=C.audio?'Audio activado':'Audio desactivado';$('sndB').setAttribute('aria-pressed',C.audio)};
+
+/* ================= PANTALLA DE INICIO ================= */
+function hats(n){return Array.from({length:n},()=>HAT).join('')}
+function drawStart(){
+ $('lvls').innerHTML=[1,2,3,4].map(l=>`<button class="lvc" data-l="${l}" aria-pressed="${C.lv===l}"><span class="hats">${hats(l)}</span><b>${LV[l].n}</b><small>${LV[l].d}</small></button>`).join('');
+ const done=P.completadas||0;
+ $('mine').textContent=done?`Llevas ${done} pedido${done>1?'s':''} servido${done>1?'s':''} y ${P.monedas||0} monedas. Nivel más alto: ${LV[Math.min(4,Math.max(1,P.nivel||1))].n}.`:'';
+ paintHud();
+}
+$('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=+b.dataset.l;const keep={pasos:C.pasos,cats:C.cats,vis:C.vis,txt:C.txt,audio:C.audio,obs:C.obs,pedidos:C.pedidos,tiempo:C.tiempo};C=Object.assign(def(l),keep);saveC();drawStart();beep(600,.06)};
+$('scene').innerHTML=`<svg viewBox="0 0 420 330" role="img" aria-label="Una cocina de restaurante con una comanda, una sartén al fuego y platos preparados">
+<rect x="10" y="20" width="400" height="170" rx="18" fill="#e9dcc6"/><g stroke="#d8c6a8" stroke-width="3">${[60,110,160,210,260,310,360].map(x=>`<path d="M${x} 20v170"/>`).join('')}<path d="M10 70h400M10 120h400"/></g>
+<rect x="36" y="44" width="110" height="10" rx="5" fill="#8a5a2b"/>${[52,80,108,130].map((x,i)=>`<path d="M${x} 54v14" stroke="#5b3a1e" stroke-width="3"/><g transform="translate(${x-16} 66) scale(.32)">${[ART.UT.sarten,ART.UT.olla,ART.UT.taza,ART.UT.cuchara][i].replace(/<\/?svg[^>]*>/g,'')}</g>`).join('')}
+<rect x="250" y="34" width="120" height="74" rx="6" fill="#fffef9" stroke="#5b3a1e" stroke-width="3"/><text x="262" y="58" font-family="Fredoka,sans-serif" font-size="17" fill="#e8590c">PEDIDO Nº 7</text><path d="M262 72h90M262 86h70M262 100h80" stroke="#cbb99e" stroke-width="5" stroke-linecap="round"/><circle cx="310" cy="30" r="7" fill="#adb5bd" stroke="#5b3a1e" stroke-width="3"/>
+<rect x="0" y="190" width="420" height="40" rx="8" fill="#c98a4b"/><rect x="0" y="226" width="420" height="104" fill="#9a6330"/><rect x="20" y="246" width="110" height="70" rx="8" fill="#8a5a2b"/><rect x="290" y="246" width="110" height="70" rx="8" fill="#8a5a2b"/>
+<g transform="translate(36 118) scale(.85)">${ART.UT.sarten.replace(/<\/?svg[^>]*>/g,'')}</g>
+<g transform="translate(140 100) scale(.62)">${ART.dish({t:'pizza'}).replace(/<\/?(svg|div)[^>]*>/g,'')}</g>
+<g transform="translate(268 112) scale(.62)">${ART.dish({t:'sandwich',f:['#5cb85c','#e8432c','#f4c88a']}).replace(/<\/?(svg|div)[^>]*>/g,'')}</g>
+<g transform="translate(176 8) scale(1.3)">${HAT.replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
+
+/* ================= PANEL DEL DOCENTE ================= */
+function segH(key,arr){return `<div class="seg" data-k="${key}">${arr.map(([v,l])=>`<button data-v="${esc(JSON.stringify(v))}" aria-pressed="${JSON.stringify(C[key])===JSON.stringify(v)}">${l}</button>`).join('')}</div>`}
+function openCfg(){
+ const box=$('ovBox');
+ const tipos=Object.keys(TIPOS).map(k=>`<button data-t="${k}" aria-pressed="${C.tipos.includes(k)}">${TIPOS[k]}</button>`).join('');
+ const cats=Object.keys(CATS).map(k=>`<button data-c="${k}" aria-pressed="${C.cats.includes(k)}">${CATS[k]}</button>`).join('');
+ box.innerHTML=`<div class="cfg"><h2>Ajustes del docente</h2><p style="text-align:center;color:var(--muted);font-size:15px;margin:0">Al elegir un nivel en la portada se cargan sus valores recomendados. Aquí puedes ajustarlos para cada alumno.</p>
+ <div class="cg">
+ <div class="cf"><span>Nivel</span>${segH('lv',[[1,'1 · Pinche'],[2,'2 · Ayudante'],[3,'3 · Cocinero'],[4,'4 · Jefe']])}<small>El nivel marca las recetas, los distractores y los imprevistos por defecto.</small></div>
+ <div class="cf"><span>Número de pasos</span>${segH('pasos',[['auto','Según el nivel'],['3','3'],['45','4-5'],['67','6-7'],['810','8-10']])}</div>
+ <div class="cf" style="grid-column:1/-1"><span>Tipo de recetas</span><div class="seg" id="cfCats">${cats}</div></div>
+ <div class="cf"><span>Modalidad</span>${segH('modo',[['ver','Con modelo visible'],['mem','Sin modelo (memoria)'],['raz','Sin receta (razonar)']])}<small>Con modelo: la receta se puede consultar siempre. Sin modelo: se ve unos segundos y desaparece. Sin receta: el alumno deduce el orden.</small></div>
+ <div class="cf"><span>Tiempo para observar el modelo</span>${segH('obs',[[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']])}</div>
+ <div class="cf"><span>Apoyo visual (dibujos en las tarjetas)</span>${segH('vis',[[true,'Sí'],[false,'No']])}</div>
+ <div class="cf"><span>Instrucciones escritas en las tarjetas</span>${segH('txt',[[true,'Sí'],[false,'No (solo dibujo y audio)']])}</div>
+ <div class="cf"><span>Audio</span>${segH('audio',[[true,'Sí'],[false,'No']])}</div>
+ <div class="cf"><span>Distractores (pasos que sobran)</span>${segH('dis',[[0,'0'],[1,'1'],[2,'2'],[3,'3']])}</div>
+ <div class="cf"><span>Imprevistos</span>${segH('imp',[[true,'Activados'],[false,'Desactivados']])}<div style="height:6px"></div>${segH('freq',[['baja','Pocos'],['media','A veces'],['alta','Muchos']])}</div>
+ <div class="cf" style="grid-column:1/-1"><span>Tipos de imprevistos</span><div class="seg" id="cfTipos">${tipos}</div></div>
+ <div class="cf"><span>Varios pedidos a la vez (decidir qué va primero)</span>${segH('varios',[[true,'Sí'],[false,'No']])}</div>
+ <div class="cf"><span>Pedidos por partida</span>${segH('pedidos',[[3,'3'],[5,'5'],[8,'8']])}</div>
+ <div class="cf"><span>Tiempo por pedido</span>${segH('tiempo',[[0,'Sin límite'],[120,'2 min'],[180,'3 min'],[300,'5 min']])}</div>
+ </div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="gh" id="cfReset">Valores recomendados del nivel</button><button class="btn" id="cfOk">Guardar</button></div></div>`;
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const sg=b.closest('.seg[data-k]');
+  if(sg){const k=sg.dataset.k;const v=JSON.parse(b.dataset.v);if(k==='lv'){const keep={pasos:C.pasos,cats:C.cats,vis:C.vis,txt:C.txt,audio:C.audio,obs:C.obs,pedidos:C.pedidos,tiempo:C.tiempo};C=Object.assign(def(v),keep)}else C[k]=v;saveC();openCfg();return}
+  if(b.dataset.t){const t=b.dataset.t;C.tipos=C.tipos.includes(t)?C.tipos.replace(t,''):C.tipos+t;saveC();openCfg();return}
+  if(b.dataset.c){const c=b.dataset.c;C.cats=C.cats.includes(c)?C.cats.filter(x=>x!==c):C.cats.concat(c);if(!C.cats.length)C.cats=[c];saveC();openCfg();return}
+  if(b.id==='cfReset'){C=Object.assign(def(C.lv),{cats:C.cats,audio:C.audio});saveC();openCfg();return}
+  if(b.id==='cfOk'){closeOv();drawStart();paintSnd()}};
+ openOv();
+}
+$('cfgB').onclick=openCfg;
+function openOv(){$('ov').classList.add('on');setTimeout(()=>{const f=$('ovBox').querySelector('button');if(f)f.focus()},50)}
+function closeOv(){$('ov').classList.remove('on');$('ovBox').onclick=null}
+
+/* ================= PARTIDA ================= */
+let G=null,O=null,tick=0;
+const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$('cPed').hidden=v!=='game';window.scrollTo(0,0)};
+function pool(lv){
+ const rg=PASOS[C.pasos]||LV[lv].pasos;
+ let r=RECETAS.filter(x=>x.steps.length>=rg[0]&&x.steps.length<=rg[1]&&C.cats.includes(x.cat));
+ if(!r.length)r=RECETAS.filter(x=>x.steps.length>=rg[0]&&x.steps.length<=rg[1]);
+ if(!r.length)r=RECETAS.filter(x=>x.lv===lv);
+ return r;
+}
+function start(){
+ const pl=pool(C.lv);let last=[];try{last=JSON.parse(localStorage.getItem('cocina-last')||'[]')}catch(e){}
+ const fresh=shuffle(pl.filter(r=>!last.includes(r.id))).concat(shuffle(pl.filter(r=>last.includes(r.id))));
+ const list=[];for(let i=0;i<C.pedidos;i++)list.push(fresh[i%fresh.length]);
+ try{localStorage.setItem('cocina-last',JSON.stringify(list.map(r=>r.id).concat(last).slice(0,8)))}catch(e){}
+ G={total:list.length,queue:list.map(r=>r.id),done:0,stars:0,coins:0,log:[],t0:Date.now(),no:10+R(80),stack:[],imps:0,steps:0,errs:0,helps:0};
+ show('game');nextOrder();
+}
+function mkOrder(id,urgent){
+ const r=JSON.parse(JSON.stringify(RECETAS.find(x=>x.id===id)));
+ G.no++;
+ const o={r,no:G.no,urgent:!!urgent,removed:[],extras:[],helps:0,errors:0,checks:0,t0:Date.now(),imp:null,impDone:0,placed:0,locked:{},left:C.tiempo,subbed:null,burned:false};
+ o.extras=urgent?['¡Urgente! Prepáralo antes que el resto']:[shuffle(['Para la mesa 4','Para llevar','Mesa 2 · familia','Barra · cliente habitual','Mesa 6'])[0]];
+ /* distractores */
+ const nd=Math.min(C.dis,(r.dis||[]).length);
+ o.cards={};r.steps.forEach(s=>o.cards['s:'+s.id]={k:'s',s});
+ shuffle(r.dis||[]).slice(0,nd).forEach((d,i)=>o.cards['d:'+i]={k:'d',s:Object.assign({id:'d'+i},d)});
+ o.slots=Array(r.steps.length).fill(null);
+ o.tray=shuffle(Object.keys(o.cards));
+ /* imprevisto de esta receta */
+ if(!urgent&&C.imp&&Math.random()<FREQ[C.freq]){
+  const ok=[];
+  if(C.tipos.includes('A')&&r.sub&&Object.keys(r.sub).some(k=>r.ing.includes(k)&&SUSTITUTOS[k]))ok.push('A');
+  if(C.tipos.includes('B')&&r.burn)ok.push('B');
+  if(C.tipos.includes('C')&&G.queue.length>=0&&C.lv>=2)ok.push('C');
+  if(C.tipos.includes('D')&&busyPlan(r))ok.push('D');
+  if(C.tipos.includes('E')&&r.opt)ok.push('E');
+  if(ok.length)o.imp=ok[R(ok.length)];
+ }
+ return o;
+}
+function nextOrder(){
+ if(G.stack.length){O=G.stack.pop();renderOrder();toast(`Sigue con el pedido nº ${O.no}: ${O.r.n}`);startTimer();return}
+ if(!G.queue.length)return finish();
+ /* varios pedidos: decidir cuál va primero */
+ if(C.varios&&G.queue.length>=2&&Math.random()<.6){return choosePriority()}
+ O=mkOrder(G.queue.shift());beginOrder();
+}
+function beginOrder(){
+ renderOrder();beep(700,.08);setTimeout(()=>beep(990,.12),100);
+ say(`¡Nuevo pedido! ${O.r.n}.`);
+ if(C.modo==='mem')showModel(true);else startTimer();
+}
+function choosePriority(){
+ const a=RECETAS.find(x=>x.id===G.queue[0]),b=RECETAS.find(x=>x.id===G.queue[1]);
+ const fast=R(2);const pair=[a,b];const rush=pair[fast];
+ $('ovBox').innerHTML=`<span class="imp">🧾 Dos pedidos a la vez</span><h2>¿Qué pedido preparas primero?</h2><p>Han llegado dos comandas. Organiza el trabajo de la cocina.</p>
+ <div class="opts">${pair.map((r,i)=>`<button class="opt" data-i="${i}"><span class="dmini">${ART.dish(r.dish)}</span><span><b>${esc(r.n)}</b><br><small style="color:var(--muted)">${i===fast?'Para llevar · el cliente tiene mucha prisa':'Mesa 3 · el cliente acaba de sentarse y no tiene prisa'}</small></span></button>`).join('')}</div><p class="tipx" id="tipx" style="min-height:1.5em;color:var(--bad)"></p>`;
+ say('¿Qué pedido preparas primero?');
+ $('ovBox').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.i;
+  if(i===fast){b.classList.add('yes');ding();G.imps++;
+   setTimeout(()=>{closeOv();const first=G.queue.splice(fast,1)[0];O=mkOrder(first);O.extras=['Para llevar · tiene prisa'];O.impDone++;toast('¡Bien pensado! Primero el cliente con prisa.');beginOrder()},900)}
+  else{b.classList.add('no');beep(220,.2,'triangle');$('tipx').textContent='Piensa: ¿qué cliente no puede esperar?';O&&O.errors++}};
+ openOv();
+}
+
+/* ---------- comanda ---------- */
+const ingChip=(k,off)=>`<span class="ing${off?' off':''}"><i>${ART.pic(k)}</i>${esc(cap(NOMBRES[k]||k).replace(/^(El|La|Los|Las) /,''))}</span>`;
+function narr(){const st=activeSteps();const con=['Primero','Después','Luego','A continuación','Más tarde','Después','Luego','A continuación','Después'];
+ return st.map((s,i)=>`${i===st.length-1&&i>0?'Por último':con[i]}, ${lc(s.t)}.`).join(' ')}
+const activeSteps=()=>O.r.steps.filter(s=>!O.removed.includes(s.id));
+function renderTicket(){
+ const r=O.r;const mode=C.modo;
+ let ins='';
+ if(mode==='ver')ins=`<div class="instr">${esc(narr())}</div>`;
+ else if(mode==='mem')ins=`<div class="instr hid">🧠 La receta está en tu memoria</div>`;
+ else ins=`<div class="instr hid">🤔 Piensa en qué orden se prepara</div>`;
+ $('tk').innerHTML=`<div class="no">PEDIDO Nº ${O.no}${O.urgent?'<span class="urg">URGENTE</span>':`<span>${activeSteps().length} pasos</span>`}</div>
+ <div class="dishbox">${ART.dish(r.dish)}</div>
+ <div><h3>${esc(r.n)}</h3>
+ <h4>Ingredientes</h4><div class="ings" id="tkIngs">${r.ing.map(k=>ingChip(k,O.offIng&&O.offIng.includes(k))).join('')}</div>
+ <div class="xtra">${O.extras.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
+ <h4>Cómo se prepara</h4>${ins}
+ <div class="tkb"><button id="tkSay">🔊 Escuchar el pedido</button>${mode==='ver'?'<button id="tkRec">📖 Ver la receta en dibujos</button>':''}</div>
+ ${G.queue.length?`<div class="wait">En espera: ${G.queue.slice(0,3).map(id=>`<span>${esc(RECETAS.find(x=>x.id===id).n)}</span>`).join('')}${G.queue.length>3?` +${G.queue.length-3}`:''}</div>`:''}`;
+ $('tkSay').onclick=()=>say(`Pedido número ${O.no}: ${r.n}. Ingredientes: ${r.ing.filter(k=>!(O.offIng||[]).includes(k)).map(k=>NOMBRES[k]||k).join(', ')}. ${O.extras.join('. ')}.${mode==='ver'?' '+narr():''}`);
+ if($('tkRec'))$('tkRec').onclick=()=>showModel(false);
+}
+/* ---------- tarjetas ---------- */
+function cardH(id,extra=''){const c=O.cards[id],s=c.s;const ips=(s.i||[]).slice(0,2);
+ return `<div class="card${extra}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(s.t)}"><div class="art"><span class="bgc"></span><span class="ut">${ART.UT[s.ac]||ART.UT.plato}</span><span class="ip">${ips.map(k=>`<span>${ART.pic(k)}</span>`).join('')}</span></div><p>${esc(s.t)}</p>${C.audio?`<button class="spk" data-spk="${id}" aria-label="Escuchar este paso">🔊</button>`:''}</div>`}
+function renderBoard(marks){
+ const n=O.slots.length;
+ $('slots').innerHTML=O.slots.map((id,i)=>`<div class="slot" data-slot="${i}"><span class="num">${i+1}</span>${id?cardH(id,(O.locked[i]?' lock':'')+(marks&&marks[i]?' '+marks[i]:'')):`<span class="ph">Paso ${i+1}</span>`}</div>`).join('');
+ $('tray').innerHTML=O.tray.length?O.tray.map(id=>cardH(id,'')).join(''):'<p style="margin:6px;color:var(--muted)">Ya has colocado todas las tarjetas.</p>';
+ const cl=document.querySelector('.kit');cl.classList.toggle('nov',!C.vis);cl.classList.toggle('notx',!C.txt);
+ $('helpB').textContent=O.helps<4?`💡 Ayuda ${O.helps+1} de 4`:'💡 Ayudas agotadas';$('helpB').disabled=O.helps>=4;
+ $('bmsg').textContent=`${n} pasos · ${O.slots.filter(Boolean).length} colocados`;
+}
+function renderOrder(){renderTicket();renderBoard();$('fb').textContent='';$('fb').className='fb';paintHud();sel=null}
+function paintHud(){$('hLv').textContent=LV[C.lv].n.split(' ')[0];$('hSt').textContent=(G?G.stars:0);$('hCo').textContent=(P.monedas||0)+(G?G.coins:0);
+ if(G){const tot=G.total;const cur=O&&!O.finished&&!O.urgent?G.done+1:G.done;$('hPed').textContent=`${Math.max(1,Math.min(cur,tot))}/${tot}`}}
+
+/* ---------- mover tarjetas ---------- */
+function where(id){const i=O.slots.indexOf(id);return i>=0?i:'tray'}
+function move(id,to){
+ if(!O||O.busy)return;
+ const from=where(id);if(from!=='tray'&&O.locked[from])return;
+ if(to!=='tray'&&O.locked[to])return;
+ if(from===to)return;
+ if(to==='tray'){O.slots[from]=null;O.tray.push(id)}
+ else{const occ=O.slots[to];
+  if(from==='tray'){O.tray=O.tray.filter(x=>x!==id);if(occ)O.tray.push(occ)}
+  else{O.slots[from]=occ||null}
+  O.slots[to]=id;O.placed++}
+ beep(to==='tray'?360:520+(+to||0)*40,.05);
+ renderBoard();$('fb').textContent='';
+ maybeImp();
+}
+let sel=null,drag=null;
+const board=document.querySelector('.kit');
+board.addEventListener('pointerdown',e=>{
+ const spk=e.target.closest('[data-spk]');if(spk)return;
+ const c=e.target.closest('.card');if(!c||!O||O.busy||c.classList.contains('lock'))return;
+ if(!$('v-game').classList.contains('on'))return;
+ drag={id:c.dataset.id,el:c,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};
+ try{c.setPointerCapture(e.pointerId)}catch(_){}
+});
+board.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pid)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.on&&Math.hypot(dx,dy)>8){drag.on=true;const r=drag.el.getBoundingClientRect();const g=drag.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','good','bad','hint');g.style.width=r.width+'px';document.body.appendChild(g);drag.g=g;drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;drag.el.classList.add('lift');clearSel()}
+ if(drag.on){drag.g.style.left=(e.clientX-drag.ox)+'px';drag.g.style.top=(e.clientY-drag.oy)+'px';
+  const t=document.elementFromPoint(e.clientX,e.clientY);document.querySelectorAll('.slot.over').forEach(s=>s.classList.remove('over'));const s=t&&t.closest('.slot');if(s&&!O.locked[+s.dataset.slot])s.classList.add('over');
+  if(e.clientY<70)window.scrollBy(0,-12);else if(e.clientY>innerHeight-70)window.scrollBy(0,12)}
+});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
+ document.querySelectorAll('.slot.over').forEach(s=>s.classList.remove('over'));
+ if(d.on){d.g.remove();d.el.classList.remove('lift');
+  const t=document.elementFromPoint(e.clientX,e.clientY);const s=t&&t.closest('.slot');const tr=t&&t.closest('#trayWrap');
+  if(s)move(d.id,+s.dataset.slot);else if(tr)move(d.id,'tray');else renderBoard()}
+ else tapCard(d.id);
+}
+board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',e=>{if(drag&&drag.on){drag.g.remove();drag.el.classList.remove('lift')}drag=null;document.querySelectorAll('.slot.over').forEach(s=>s.classList.remove('over'))});
+function clearSel(){sel=null;document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));document.querySelectorAll('.slot.ready').forEach(s=>s.classList.remove('ready'))}
+function tapCard(id){
+ if(sel&&sel!==id){const to=where(id);const a=sel;clearSel();if(to!=='tray'){move(a,to);return}}
+ if(sel===id){clearSel();return}
+ clearSel();sel=id;const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.classList.add('sel');
+ document.querySelectorAll('.slot').forEach(s=>{if(!O.locked[+s.dataset.slot])s.classList.add('ready')});
+ beep(640,.04);
+}
+board.addEventListener('click',e=>{
+ const spk=e.target.closest('[data-spk]');if(spk){e.stopPropagation();say(O.cards[spk.dataset.spk].s.t);return}
+ if(!sel)return;if(e.target.closest('.card'))return;
+ const s=e.target.closest('.slot');if(s){const a=sel;clearSel();move(a,+s.dataset.slot);return}
+ if(e.target.closest('#trayWrap')){const a=sel;clearSel();move(a,'tray')}
+});
+board.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!c.classList.contains('lock'))tapCard(c.dataset.id)}
+ const s=e.target.closest('.slot');if(!c&&s&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const a=sel;clearSel();move(a,+s.dataset.slot)}});
+
+/* ---------- comprobar ---------- */
+function evaluate(){
+ const st=activeSteps(),ids=st.map(s=>'s:'+s.id);
+ const pos={};O.slots.forEach((id,i)=>{if(id)pos[id]=i});
+ const marks=[],issues=[];
+ O.slots.forEach((id,i)=>{
+  if(!id){issues.push({i,k:'empty'});return}
+  const c=O.cards[id];
+  if(c.k==='d'){marks[i]='bad';issues.push({i,k:'dis',t:c.s.t});return}
+  if(O.removed.includes(c.s.id)){marks[i]='bad';issues.push({i,k:'rem',t:c.s.t});return}
+  const pre=(c.s.after||[]).filter(a=>!O.removed.includes(a));
+  const late=pre.find(a=>pos['s:'+a]===undefined||pos['s:'+a]>i);
+  if(late){marks[i]='bad';issues.push({i,k:'ord',t:c.s.t,pre:O.r.steps.find(s=>s.id===late).t,missing:pos['s:'+late]===undefined})}
+  else marks[i]='good';
+ });
+ return {marks,issues,ok:!issues.length};
+}
+$('cookB').onclick=()=>{
+ if(!O||O.busy)return;
+ const ev=evaluate();O.checks++;
+ if(ev.issues.some(x=>x.k==='empty')&&ev.issues.every(x=>x.k==='empty'||x.k!=='ord')){
+  const e=ev.issues.filter(x=>x.k==='empty').length;
+  if(e){fb(`Te ${e>1?'faltan':'falta'} ${e} paso${e>1?'s':''} por colocar.`,'no');beep(220,.15,'triangle');return}}
+ if(ev.ok){cook();return}
+ O.errors++;G.errs++;renderBoard(ev.marks);beep(220,.2,'triangle');
+ const f=ev.issues.find(x=>x.k==='dis')||ev.issues.find(x=>x.k==='rem')||ev.issues.find(x=>x.k==='ord')||ev.issues[0];
+ let m='';
+ if(f.k==='dis')m=`«${f.t}» no forma parte de esta receta. ¡Sácalo de la encimera!`;
+ else if(f.k==='rem')m=`El cliente ha cambiado el pedido: «${f.t}» ya no hace falta.`;
+ else if(f.k==='ord')m=C.tipos.includes('F')?(f.missing?`¡Para ${lc(f.t)} primero hay que ${lc(f.pre)}! Busca ese paso.`:`¡Has intentado ${lc(f.t)} antes de ${lc(f.pre)}!`):'Hay algún paso en un orden que no es posible. Revisa los que tienen «!».';
+ else m='Te faltan pasos por colocar.';
+ const good=ev.marks.filter(x=>x==='good').length;
+ fb(`${m} <span style="color:var(--muted);font-weight:700">(${good} de ${O.slots.length} bien)</span>${O.helps<4?' <button id="fbHelp">💡 Quiero una pista</button>':''}`,'no',true);
+ if($('fbHelp'))$('fbHelp').onclick=help;
+ say(m);
+};
+function fb(t,k,html){const f=$('fb');f.className='fb '+(k||'');if(html)f.innerHTML=t;else f.textContent=t}
+function toast(t){fb(t,'tip');say(t)}
+
+/* ---------- cocinar (animación) ---------- */
+function cook(){
+ O.busy=true;clearInterval(tick);renderBoard(O.slots.map(()=>'good'));fb('¡A cocinar! 🔥','ok');
+ const cards=[...document.querySelectorAll('.slot .card')];let i=0;
+ const burnStep=O.imp==='B'&&!O.burned?Object.keys(O.r.burn||{}).find(k=>!O.removed.includes(k)):null;
+ const stepAt=k=>O.cards[O.slots[k]].s.id;
+ const next=()=>{
+  if(i>0)cards[i-1].classList.replace('cook','done-c');
+  if(i>=cards.length){serve();return}
+  cards[i].classList.add('cook');beep(300+i*60,.08,'triangle');cards[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(burnStep&&stepAt(i)===burnStep){O.burned=true;const idx=i;setTimeout(()=>burnEvent(()=>{i=idx+1;setTimeout(next,450)}),600);return}
+  i++;setTimeout(next,520)};
+ next();
+}
+function serve(){
+ const sec=Math.round((Date.now()-O.t0)/1000);
+ let st=3;if(O.errors>0)st--;if(O.errors>2)st--;if(O.helps>=3)st--;st=Math.max(1,st);
+ const coins=st*10+O.impDone*5+(O.urgent?5:0);
+ G.stars+=st;G.coins+=coins;G.done+=O.urgent?0:1;G.steps+=O.slots.length;G.helps+=O.helps;
+ G.log.push({n:O.r.n,steps:O.slots.length,errors:O.errors,helps:O.helps,imp:O.impDone,st,sec,urgent:O.urgent});
+ addProg({completadas:1,pasos:O.slots.length,errores:O.errors,ayudas:O.helps,imprevistos:O.impDone,tiempo:sec,estrellas:st,monedas:coins,['modo_'+C.modo]:1});
+ maxProg({nivel:C.lv});
+ O.finished=true;paintHud();
+ const msgs=['¡Excelente trabajo, chef!','¡Has organizado todos los pasos correctamente!','¡Tu cliente está encantado!'];
+ const m=O.impDone?'¡Has resuelto un imprevisto!':msgs[R(msgs.length)];
+ $('ovBox').innerHTML=`<div class="win"><h2>${m}</h2><div class="dish">${ART.dish(O.r.dish)}<div class="spark">${[[10,20],[85,15],[20,70],[90,60],[50,5]].map(([x,y],k)=>`<i style="left:${x}%;top:${y}%;animation-delay:${k*.2}s"></i>`).join('')}</div></div>
+ <p style="margin:4px 0"><b>${esc(O.r.n)}</b> listo para servir · pedido nº ${O.no}</p><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ <div class="pills"><span class="pill">🪙 +${coins} monedas</span><span class="pill">${O.slots.length} pasos bien ordenados</span>${O.helps?`<span class="pill">💡 ${O.helps} ayuda${O.helps>1?'s':''}</span>`:''}${O.impDone?`<span class="pill">⚡ Imprevisto resuelto</span>`:''}</div>
+ <button class="btn" id="nextB">${G.stack.length?'Volver al pedido anterior':G.queue.length?'Siguiente pedido':'Ver resultados'}</button></div>`;
+ openOv();fanfare();say(m);
+ $('nextB').onclick=()=>{closeOv();O=null;nextOrder()};
+}
+
+/* ---------- ayudas progresivas ---------- */
+function prefixInfo(){
+ const st=activeSteps();const done=[];let k=0;
+ for(;k<O.slots.length;k++){const id=O.slots[k];if(!id)break;const c=O.cards[id];if(c.k!=='s'||O.removed.includes(c.s.id))break;
+  const pre=(c.s.after||[]).filter(a=>!O.removed.includes(a));if(!pre.every(a=>done.includes(a)))break;done.push(c.s.id)}
+ const cand=st.filter(s=>!done.includes(s.id)&&(s.after||[]).filter(a=>!O.removed.includes(a)).every(a=>done.includes(a)));
+ return {k,done,cand};
+}
+function help(){
+ if(!O||O.busy||O.helps>=4)return;O.helps++;
+ const h=O.helps;
+ if(h===1){const t=C.modo==='raz'?`${O.r.n}. Piensa qué hay que hacer primero y qué hay que hacer al final. ${O.r.ing.map(k=>NOMBRES[k]||k).join(', ')}.`:`${O.r.n}. ${narr()}`;say(t);fb(C.audio?'💡 Ayuda 1: escucha otra vez las instrucciones.':`💡 Ayuda 1: ${C.modo==='raz'?'piensa qué va primero y qué va al final.':narr()}`,'tip')}
+ if(h===2){const g=$('tkIngs');g.classList.remove('hl');void g.offsetWidth;g.classList.add('hl');$('tk').scrollIntoView({block:'nearest',behavior:'smooth'});
+  const t='Ingredientes: '+O.r.ing.filter(k=>!(O.offIng||[]).includes(k)).map(k=>NOMBRES[k]||k).join(', ')+'. ¿Qué tienes que preparar con cada uno?';fb('💡 Ayuda 2: '+t,'tip');say(t)}
+ if(h===3){const p=prefixInfo();const s=p.cand[0];
+  if(s){const id='s:'+s.id;const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el){el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+   const t=`Pista: en el hueco ${p.k+1} puede ir «${s.t}». ¡Búscalo!`;fb('💡 Ayuda 3: '+t,'tip');say(t)}
+  else fb('💡 Ayuda 3: ¡vas muy bien! Revisa los últimos pasos.','tip')}
+ if(h===4){const st=activeSteps();const m=Math.max(1,Math.ceil(st.length/3));
+  for(let i=0;i<m;i++){const id='s:'+st[i].id;const occ=O.slots[i];const from=where(id);
+   if(occ===id){O.locked[i]=1;continue}
+   if(from!=='tray')O.slots[from]=null;else O.tray=O.tray.filter(x=>x!==id);
+   if(occ)O.tray.push(occ);O.slots[i]=id;O.locked[i]=1}
+  renderBoard();const t=`Te enseño los ${m} primeros pasos. ¡Ahora sigue tú!`;fb('💡 Ayuda 4: '+t,'tip');say(t)}
+ G.helps;renderBoard();
+}
+$('helpB').onclick=help;
+
+/* ---------- el modelo (receta en dibujos) ---------- */
+function showModel(timed){
+ const st=activeSteps();let n=C.obs;
+ $('ovBox').innerHTML=`${timed?`<div class="cnt" id="mCnt">${n}</div>`:''}<h2>Receta: ${esc(O.r.n)}</h2><p>${timed?'Observa bien el orden de los pasos. ¡Después desaparecerá!':'Así se prepara, paso a paso.'}</p>
+ <div class="rec">${st.map((s,i)=>`<div style="position:relative"><span style="position:absolute;top:-8px;left:-4px;z-index:3;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:Fredoka,sans-serif">${i+1}</span>${cardH('s:'+s.id).replace('data-id','data-x')}</div>`).join('')}</div>
+ <button class="btn" id="mOk">${timed?'¡Ya me lo sé!':'Cerrar'}</button>`;
+ openOv();if(timed)say('Observa bien la receta.');
+ let t=0;const end=()=>{clearInterval(t);closeOv();if(timed){beep(330,.15);toast('¡Ahora ordena los pasos de memoria!');startTimer()}};
+ $('mOk').onclick=end;
+ if(timed)t=setInterval(()=>{n--;const c=$('mCnt');if(c)c.textContent=n;if(n<=3&&n>0)beep(500,.05);if(n<=0)end()},1000);
+}
+
+/* ---------- tiempo por pedido ---------- */
+function startTimer(){
+ clearInterval(tick);$('tbar').hidden=!C.tiempo;if(!C.tiempo||!O)return;
+ const tot=C.tiempo;tick=setInterval(()=>{if(!O||O.busy||$('ov').classList.contains('on'))return;O.left--;$('tbi').style.width=(O.left/tot*100)+'%';$('tbi').style.background=O.left<20?'#ff6b6b':'';if(O.left<=0){clearInterval(tick);timeout()}},1000);$('tbi').style.width=(O.left/tot*100)+'%';
+}
+function timeout(){
+ O.busy=true;G.log.push({n:O.r.n,steps:O.slots.length,errors:O.errors,helps:O.helps,imp:O.impDone,st:0,sec:C.tiempo,lost:1});
+ $('ovBox').innerHTML=`<span class="imp">⏰ Se acabó el tiempo</span><h2>El cliente se ha cansado de esperar</h2><p>No pasa nada: ¡el siguiente pedido saldrá mejor! Era: <b>${esc(O.r.n)}</b>.</p><button class="btn" id="toB">Siguiente pedido</button>`;
+ openOv();say('El cliente se ha cansado de esperar.');$('toB').onclick=()=>{closeOv();O=null;nextOrder()};
+}
+
+/* ================= IMPREVISTOS ================= */
+function closure(r,id){const out=new Set();const walk=x=>{r.steps.forEach(s=>{if((s.after||[]).includes(x)&&!out.has(s.id)){out.add(s.id);walk(s.id)}})};walk(id);return out}
+function busyPlan(r){
+ const us=r.steps.filter(s=>ART.UTN[s.ac]);for(const u of shuffle([...new Set(us.map(s=>s.ac))])){
+  const useIds=r.steps.filter(s=>s.ac===u).map(s=>s.id);const dep=new Set(useIds);useIds.forEach(id=>closure(r,id).forEach(x=>dep.add(x)));
+  const good=r.steps.filter(s=>!dep.has(s.id));const bad=r.steps.filter(s=>dep.has(s.id));
+  if(good.length&&bad.length)return {u,good,bad}}return null}
+function maybeImp(){
+ if(!O||!O.imp||O.impFired||O.imp==='B')return;
+ const need=O.slots.length<=4?1:2;if(O.slots.filter(Boolean).length<need)return;
+ O.impFired=true;setTimeout(()=>fireImp(O.imp),450);
+}
+function impBox(title,q,art,opts,onOk,why){
+ $('ovBox').innerHTML=`<span class="imp">⚡ ¡Imprevisto!</span><h2>${title}</h2>${art?`<div class="impart">${art}</div>`:''}<p>${q}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.art?`<i>${o.art}</i>`:''}<span>${esc(o.t)}</span></button>`).join('')}</div><p id="impWhy" style="min-height:1.5em;color:var(--bad);font-size:16px"></p>`;
+ say(`${title.replace(/<[^>]+>/g,'')}. ${q.replace(/<[^>]+>/g,'')}`);openOv();
+ $('ovBox').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const o=opts[+b.dataset.i];
+  if(o.ok){b.classList.add('yes');ding();O.impDone++;G.imps++;[...document.querySelectorAll('.opt')].forEach(x=>x.disabled=true);setTimeout(()=>{closeOv();onOk&&onOk(o)},900)}
+  else{b.classList.add('no');b.disabled=true;O.errors++;beep(220,.2,'triangle');$('impWhy').textContent=o.why||why||'Piénsalo otra vez: ¿qué haría un buen cocinero?';say(o.why||why||'Piénsalo otra vez')}};
+}
+function fireImp(t){
+ const r=O.r;
+ if(t==='A'){const k=Object.keys(r.sub).find(k=>r.ing.includes(k)&&SUSTITUTOS[k]);const S=SUSTITUTOS[k];
+  impBox(`Se ha terminado ${NOMBRES[k]}`,`¡Oh, no! No queda ${NOMBRES[k].replace(/^(el|la) /,'')} en la despensa. ¿Qué puedes hacer?`,ART.pic(k),shuffle([
+   {t:`Usar ${NOMBRES[S.ok]} en su lugar`,art:ART.pic(S.ok),ok:1},
+   {t:`Usar ${NOMBRES[S.bad]} en su lugar`,art:ART.pic(S.bad),why:`${cap(NOMBRES[S.bad])} no pega nada en ${r.n.toLowerCase()}. Busca algo parecido.`},
+   {t:'Cancelar el pedido y que el cliente se vaya',why:'Un buen cocinero busca una solución antes de rendirse.'}]),()=>{
+    const [a,b]=S.word;const re=new RegExp(a,'gi');
+    r.steps.forEach(s=>{s.t=s.t.replace(re,b);if(s.no)for(const q in s.no)s.no[q]=s.no[q].replace(re,b);s.i=(s.i||[]).map(x=>x===k?S.ok:x)});
+    Object.values(O.cards).forEach(c=>{c.s.t=c.s.t.replace(re,b);c.s.i=(c.s.i||[]).map(x=>x===k?S.ok:x)});
+    r.ing=r.ing.map(x=>x===k?S.ok:x);r.n=r.n.replace(re,b);if(r.opt&&r.opt[k]){r.opt[S.ok]=r.opt[k];delete r.opt[k]}
+    O.extras.push(`Sin ${NOMBRES[k].replace(/^(el|la|los|las) /,'')}: con ${NOMBRES[S.ok].replace(/^(el|la|los|las) /,'')}`);
+    renderTicket();renderBoard();toast(`¡Bien resuelto! Ahora usamos ${NOMBRES[S.ok]}. Mira cómo han cambiado las tarjetas.`)})}
+ if(t==='C'){const pool=URGENTES.filter(x=>x!==r.id);const u=RECETAS.find(x=>x.id===pool[R(pool.length)]);
+  impBox('¡Ha llegado otro cliente!',`Necesita <b>${esc(u.n.toLowerCase())}</b> antes que el resto de pedidos: tiene muchísima prisa. ¿Qué haces?`,ART.dish(u.dish),shuffle([
+   {t:`Preparar primero ${u.n.toLowerCase()} y después seguir con mi pedido`,ok:1},
+   {t:'Terminar primero mi pedido aunque el otro cliente espere',why:'El otro pedido es urgente y muy corto: conviene sacarlo primero.'},
+   {t:'Mezclar los dos pedidos en el mismo plato',why:'¡Cada cliente quiere su plato! Hay que organizarse.'}]),()=>{
+    clearInterval(tick);G.stack.push(O);O=mkOrder(u.id,true);O.impDone=0;renderOrder();say(`Pedido urgente: ${u.n}`);startTimer()})}
+ if(t==='D'){const p=busyPlan(r);if(!p)return;const g=p.good[R(p.good.length)],b=shuffle(p.bad).slice(0,2);
+  impBox(`${cap(ART.UTN[p.u])} está ocupad${/^la /.test(ART.UTN[p.u])?'a':'o'}`,`Otro cocinero está usando ${ART.UTN[p.u]}. ¿Qué paso de tu receta puedes hacer mientras esperas?`,ART.UT[p.u],shuffle([
+   {t:g.t,art:ART.UT[g.ac],ok:1},...b.map(s=>({t:s.t,art:ART.UT[s.ac],why:s.ac===p.u?`Para eso necesitas ${ART.UTN[p.u]}, que está ocupad${/^la /.test(ART.UTN[p.u])?'a':'o'}.`:'Ese paso va después de usar '+ART.UTN[p.u]+'.'}))]),()=>toast(`¡Bien organizado! Mientras ${ART.UTN[p.u]} está ocupad${/^la /.test(ART.UTN[p.u])?'a':'o'}, puedes ${lc(g.t)}.`))}
+ if(t==='E'){const k=Object.keys(r.opt)[0];const nm=NOMBRES[k].replace(/^(el|la|los|las) /,'');
+  impBox('¡Cambio de pedido!',`El cliente ya no quiere <b>${esc(nm)}</b>. ¿Qué tienes que hacer?`,ART.pic(k),shuffle([
+   {t:`Quitar los pasos de ${nm} y seguir con la receta`,ok:1},
+   {t:`Hacerlo igual con ${nm}: el cliente no se dará cuenta`,why:'El cliente ha pedido un cambio: hay que respetarlo.'},
+   {t:'Empezar otra receta distinta desde cero',why:'No hace falta empezar de nuevo: basta con adaptar la receta.'}]),()=>{
+    O.removed=O.removed.concat(r.opt[k]);O.offIng=(O.offIng||[]).concat(k);
+    r.steps.forEach(s=>{if(s.no&&s.no[k])s.t=s.no[k]});
+    const n=activeSteps().length;
+    while(O.slots.length>n){const i=O.slots.length-1;const id=O.slots.pop();delete O.locked[i];if(id)O.tray.push(id)}
+    O.extras.push(`Sin ${nm}`);renderTicket();renderBoard();
+    toast(`Ahora la receta tiene ${n} pasos. Quita de la encimera el paso que ya no hace falta.`)})}
+}
+function burnEvent(cont){
+ const b=O.r.burn[Object.keys(O.r.burn).find(k=>!O.removed.includes(k))];
+ impBox(`¡${cap(b.it)} se ha quemado!`,'¿Qué deberías hacer ahora?',ART.UT.sarten.replace('#495057','#2b2b2b'),shuffle([{t:b.ok,ok:1},...b.bad.map(x=>({t:x,why:'Así el cliente recibiría un plato quemado. Hay que volver a cocinarlo antes de seguir.'}))]),()=>{toast('¡Bien hecho! Se vuelve a cocinar y seguimos.');cont()});
+}
+
+/* ================= FINAL ================= */
+function finish(){
+ clearInterval(tick);$('tbar').hidden=true;show('end');
+ const L=G.log.filter(x=>!x.urgent),sec=Math.round((Date.now()-G.t0)/1000);
+ const avg=L.length?L.reduce((a,x)=>a+x.st,0)/L.length:0;
+ const up=avg>=2.5&&C.lv<4;
+ $('endBox').innerHTML=`<h2>${avg>=2.5?'¡Cocina de cinco estrellas!':avg>=1.5?'¡Buen servicio, chef!':'¡Servicio terminado!'}</h2>
+ <div class="stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(3-Math.round(avg))}</div>
+ <div class="pills"><span class="pill">🍽️ ${L.filter(x=>!x.lost).length} de ${L.length} pedidos servidos</span><span class="pill">⭐ ${G.stars} estrellas</span><span class="pill">🪙 +${G.coins} monedas</span><span class="pill">⚡ ${G.imps} imprevistos resueltos</span><span class="pill">⏱️ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span></div>
+ <table class="sum"><thead><tr><th>Pedido</th><th>Pasos</th><th>Errores</th><th>Ayudas</th><th>Imprevistos</th><th>Estrellas</th></tr></thead><tbody>${G.log.map(x=>`<tr><td>${esc(x.n)}${x.urgent?' <small>(urgente)</small>':''}</td><td>${x.steps}</td><td>${x.errors}</td><td>${x.helps}</td><td>${x.imp}</td><td>${x.lost?'⏰':'★'.repeat(x.st)}</td></tr>`).join('')}</tbody></table>
+ ${up?`<p>¡Estás preparado para el siguiente nivel: <b>${LV[C.lv+1].n}</b>!</p>`:''}
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${up?'<button class="btn" id="upB">Subir de nivel</button>':''}<button class="${up?'gh':'btn'}" id="againB">Otra partida</button><button class="gh" id="homeB">Volver a la portada del juego</button></div>`;
+ fanfare();say(avg>=2.5?'¡Cocina de cinco estrellas!':'¡Servicio terminado!');
+ if($('upB'))$('upB').onclick=()=>{const keep={pasos:C.pasos,cats:C.cats,vis:C.vis,txt:C.txt,audio:C.audio,obs:C.obs,pedidos:C.pedidos,tiempo:C.tiempo};C=Object.assign(def(C.lv+1),keep);saveC();start()};
+ $('againB').onclick=start;$('homeB').onclick=()=>{G=null;O=null;drawStart();show('start')};
+ G=null;O=null;paintHud();
+}
+
+/* ================= ARRANQUE ================= */
+$('goB').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}start()};
+paintSnd();drawStart();try{PT.sync()}catch(e){}
+window.__cocina={get G(){return G},get O(){return O},evaluate,help,move,C:()=>C};
+}
+</script>
+</body>
+</html>
