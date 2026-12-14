@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¡Vamos al súper! · PT Para Todos</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="../voz.js"></script>
+<style>
+/* ¡Vamos al súper! · supermercado cálido: suelo claro, estanterías de madera, etiquetas amarillas de precio,
+   rojo tomate de acento y verde para aciertos. Baloo 2 para títulos, Nunito para el resto. */
+:root{--bg:#fff7ee;--floor:#f6e7d4;--card:#fff;--ink:#2b2118;--muted:#7a6656;--red:#e8492f;--red2:#b8341f;--sun:#ffc531;--sun2:#d99a12;--ok:#2b9348;--ok2:#1f6f36;--bad:#d64545;--line:#ecdcc8;--wood:#c98b4f;--wood2:#a06a35;--blue:#2f6fd6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.bal{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--red);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:1.3rem;padding:6px 26px;box-shadow:0 5px 0 var(--red2)}
+.go.green{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}
+.ghost{background:var(--card);padding:0 16px;font-weight:800;box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;white-space:nowrap}
+.hidden{display:none!important}
+.view{min-height:100dvh;display:flex;flex-direction:column}
+/* ---------- cabecera ---------- */
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#fff,#fff7ee);border-bottom:3px solid var(--line);flex-wrap:wrap}
+.top h1{font-size:clamp(1.3rem,3vw,1.9rem);flex:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.top h1 .lv{font-size:.9rem;font-family:Nunito;font-weight:900;background:var(--sun);border-radius:999px;padding:2px 10px}
+.ib{width:46px;height:46px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:1.3rem;display:grid;place-items:center;padding:0}
+.chip.warn{border-color:var(--red);color:var(--red2)}
+/* ---------- portada ---------- */
+.home{flex:1;display:grid;place-items:center;padding:20px}
+.homecard{max-width:1040px;width:100%;display:grid;gap:18px}
+.hero{background:linear-gradient(135deg,#ffe3d6,#fff3c8);border-radius:28px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;border:3px solid #f6d3b8}
+.hero h1{font-size:clamp(2.2rem,6vw,3.8rem);color:var(--red)}
+.hero p{margin:8px 0 0;font-size:1.1rem;color:var(--muted);font-weight:700}
+.hero .art{font-size:clamp(4rem,10vw,7rem);text-align:center;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .art{order:-1}}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.lvc{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 16px;text-align:left;display:grid;gap:4px;box-shadow:0 5px 0 var(--line);min-height:150px;align-content:start;transition:transform .15s}
+.lvc:hover{transform:translateY(-3px)}
+.lvc .n{font-family:"Baloo 2";font-weight:800;font-size:.95rem;color:#fff;background:var(--c);border-radius:999px;padding:1px 12px;justify-self:start}
+.lvc b{font-family:"Baloo 2";font-size:1.35rem}
+.lvc small{color:var(--muted);font-weight:700;line-height:1.3}
+.lvc .st{color:var(--sun2);font-size:1.2rem;letter-spacing:2px}
+.homebar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* ---------- tienda ---------- */
+.shop{flex:1;display:grid;grid-template-columns:96px minmax(0,1fr) 320px;min-height:0}
+.aisles{background:#fff;border-right:3px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:10px 8px;overflow-y:auto}
+.ai{background:var(--floor);border:3px solid transparent;border-radius:16px;padding:6px 2px;display:grid;justify-items:center;gap:2px;font-weight:900;font-size:.78rem;min-height:72px}
+.ai span{font-size:1.9rem;line-height:1}
+.ai[aria-current=true]{background:var(--sun);border-color:var(--sun2)}
+.shelf{padding:14px clamp(10px,2vw,22px);overflow-y:auto;background:linear-gradient(var(--bg),var(--floor))}
+.banner{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.banner h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+.banner .sig{font-size:2.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px 12px;padding-bottom:18px;border-bottom:10px solid var(--wood);border-radius:0 0 6px 6px;box-shadow:0 6px 0 var(--wood2)}
+.prod{position:relative;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 6px 10px;display:grid;justify-items:center;gap:2px;text-align:center;transition:transform .12s,border-color .12s}
+.prod:hover{transform:translateY(-3px);border-color:var(--sun)}
+.prod .em{font-size:3rem;line-height:1.1}
+.prod.mbp{padding-top:20px}
+.prod .nm{font-weight:900;font-size:.95rem;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
+.tag{background:var(--sun);border-radius:8px 8px 8px 2px;padding:1px 10px;font-weight:900;font-size:1.05rem;box-shadow:0 2px 0 var(--sun2)}
+.tag.up{background:#ffd0c4;box-shadow:0 2px 0 var(--red)}
+.mb{position:absolute;top:6px;left:6px;background:#e9f3ff;color:var(--blue);border-radius:999px;font-size:.66rem;font-weight:900;padding:1px 6px}
+.prod.out{filter:grayscale(1);opacity:.6}
+.prod.out::after{content:"AGOTADO";position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);background:var(--red);color:#fff;font-weight:900;padding:2px 10px;border-radius:6px;font-size:.85rem}
+.side{background:#fff;border-left:3px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.pane{padding:12px 14px;border-bottom:3px solid var(--line);overflow-y:auto}
+.pane h3{font-size:1.3rem;display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.list li{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;font-weight:800;background:var(--floor)}
+.list li .e{font-size:1.4rem}
+.list li .q{margin-left:auto;font-weight:900}
+.list li.done{background:#e3f6e0;color:#1f6f36}
+.list li.new{outline:3px solid var(--sun)}
+.list li.chg{outline:3px solid #8ec5ff}
+.cart li{background:#fff;border:2px solid var(--line)}
+.cart li .sub{font-size:.8rem;color:var(--muted);display:block;font-weight:700}
+.step{display:flex;align-items:center;gap:4px;margin-left:auto}
+.step button{min-height:32px;width:32px;padding:0;background:var(--floor);font-weight:900;font-size:1.1rem;border-radius:10px}
+.tot{display:flex;justify-content:space-between;font-weight:900;font-size:1.1rem;margin-top:8px;padding-top:6px;border-top:2px dashed var(--line)}
+.sidego{padding:12px 14px;margin-top:auto}
+.sidego .go{width:100%}
+.mbar{display:none}
+@media(max-width:980px){
+ .shop{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .aisles{flex-direction:row;border-right:0;border-bottom:3px solid var(--line);overflow-x:auto;padding:6px}
+ .ai{min-width:84px;min-height:64px}
+ .side{display:none}
+ .mbar{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid var(--line);position:sticky;bottom:0;z-index:5}
+ .mbar button{flex:1;font-weight:900}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px}
+ .prod .em{font-size:2.5rem}
+}
+/* ---------- ventanas ---------- */
+.ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.md{background:#fff;border-radius:24px;padding:20px;width:min(560px,100%);max-height:92dvh;overflow:auto;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:pop .2s}
+@keyframes pop{from{transform:scale(.92)}}
+.md h2{font-size:1.7rem;margin-bottom:6px;padding-right:36px}
+.md .x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;background:var(--floor);font-size:1.1rem}
+.md .big{font-size:4rem;text-align:center;line-height:1.1}
+.md p{margin:6px 0}
+.ev{border:4px solid var(--sun)}
+.ev .badge{display:inline-block;background:var(--sun);border-radius:999px;padding:2px 12px;font-weight:900;margin-bottom:6px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{background:var(--floor);border:3px solid var(--line);padding:8px 14px;font-weight:900;font-size:1.1rem;text-align:left;display:flex;align-items:center;gap:10px}
+.opt .e{font-size:1.8rem}
+.opt.okk{background:#e3f6e0;border-color:var(--ok)}
+.opt.no{background:#fde3e3;border-color:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:1.5em;font-weight:900;margin-top:8px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.hint{background:#fff7dc;border-radius:14px;padding:8px 12px;font-weight:700;margin-top:8px}
+.qty{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+.qty button{width:56px;height:56px;font-size:1.8rem;font-weight:900;background:var(--floor);border:2px solid var(--line)}
+.qty b{font-family:"Baloo 2";font-size:2.6rem;min-width:60px;text-align:center}
+/* teclado numérico */
+.kp{display:grid;gap:8px;margin-top:10px}
+.kpd{font-family:"Baloo 2";font-weight:800;font-size:2.1rem;text-align:right;background:#f3f8fd;border:3px solid #cfe0f2;border-radius:14px;padding:4px 14px;min-height:58px}
+.kpd.ok{border-color:var(--ok);background:#e3f6e0}.kpd.no{border-color:var(--bad);background:#fde3e3;animation:sh .3s}
+.kpk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kpk button{background:var(--floor);border:2px solid var(--line);font-size:1.4rem;font-weight:900;min-height:52px}
+.kpk .ck{background:var(--ok);color:#fff;border-color:var(--ok2);grid-row:span 2;font-size:1.05rem}
+.kp{max-width:440px}
+@media(max-width:520px){.ckt{display:none}.kpk .ck{font-size:1.6rem}}
+.stage .kp{margin-left:auto;margin-right:auto}
+/* ---------- caja ---------- */
+.till{flex:1;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;padding:16px clamp(10px,2vw,24px);align-items:start}
+@media(max-width:860px){.till{grid-template-columns:1fr}.till .stage{order:-1}}
+@media(max-width:980px){#ptBadge{display:none}}
+.ticket{background:#fffdf7;border-radius:6px;padding:16px 16px 22px;font-family:ui-monospace,Consolas,monospace;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.1);position:relative;--z:linear-gradient(-45deg,transparent 8px,#fffdf7 0) 0 0/16px 16px repeat-x}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(-45deg,transparent 6px,#fffdf7 0),linear-gradient(45deg,transparent 6px,#fffdf7 0);background-size:12px 8px;background-repeat:repeat-x}
+.ticket h3{font-family:"Baloo 2";text-align:center;font-size:1.4rem}
+.ticket .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #e6dccb}
+.ticket .row.ask{background:#fff3c8}
+.ticket .row .q{color:var(--muted)}
+.ticket .sum{font-weight:900;font-size:1.15rem;border-top:2px solid #333;margin-top:8px;padding-top:6px;display:flex;justify-content:space-between}
+.stage{background:#fff;border:3px solid var(--line);border-radius:24px;padding:16px 18px}
+.stage h2{font-size:1.6rem;margin-bottom:6px}
+.cashier{display:flex;align-items:center;gap:10px;font-weight:800;background:var(--floor);border-radius:16px;padding:8px 12px;margin-bottom:10px}
+.cashier .f{font-size:2.6rem}
+.wallet,.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:70px;padding:10px;border-radius:16px}
+.wallet{background:#f3ecdf}
+.tray{background:#e9f6ff;border:3px dashed #8ec5ff;margin-top:8px}
+.tray:empty::before{content:"Toca billetes y monedas para ponerlos aquí";color:var(--muted);font-weight:700;font-size:.95rem}
+.money{position:relative;border:0;padding:0;min-height:0;display:inline-grid;place-items:center;font-family:"Baloo 2";font-weight:800;color:#3a2a00;transition:transform .12s}
+.money:hover{transform:translateY(-2px)}
+.coin{width:56px;height:56px;border-radius:50%;font-size:1rem;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.2)}
+.coin small{font-size:.65rem}
+.coin.cu{background:radial-gradient(circle at 35% 30%,#f6b37a,#c06a2b);color:#4a2306;width:46px;height:46px}
+.coin.au{background:radial-gradient(circle at 35% 30%,#ffe58a,#d4a017)}
+.coin.bi{background:radial-gradient(circle,#ffe58a 0 52%,#c9ced6 53%);font-size:1.05rem}
+.coin.bi2{background:radial-gradient(circle,#c9ced6 0 52%,#ffe58a 53%);width:62px;height:62px;font-size:1.1rem}
+.bill{width:96px;height:52px;border-radius:8px;font-size:1.2rem;box-shadow:0 2px 4px rgba(0,0,0,.25);border:2px solid rgba(0,0,0,.15)}
+.b500{background:linear-gradient(135deg,#d9dcd3,#a9b2a0)}.b1000{background:linear-gradient(135deg,#f6b3a8,#d8635a)}.b2000{background:linear-gradient(135deg,#a9c9f2,#4f86c6)}.b5000{background:linear-gradient(135deg,#ffc98e,#e08a2c)}
+.money .cnt{position:absolute;top:-6px;right:-6px;background:var(--ink);color:#fff;font:900 .7rem Nunito;border-radius:999px;padding:1px 6px}
+.paid{display:flex;justify-content:space-between;font-weight:900;font-size:1.15rem;margin-top:8px}
+/* ---------- resultados ---------- */
+.res{flex:1;display:grid;place-items:center;padding:18px}
+.rescard{background:#fff;border:3px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,30px);width:min(720px,100%);text-align:center;display:grid;gap:10px;justify-items:center}
+.stars{font-size:3.4rem;color:var(--sun2);letter-spacing:6px}
+.rew{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bdg{background:#fff7dc;border:2px solid var(--sun);border-radius:14px;padding:6px 12px;font-weight:900}
+.prog{width:min(900px,100%);margin:0 auto;padding:16px;display:grid;gap:14px}
+.prog table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.prog td,.prog th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center}
+.prog th{background:var(--floor);font-family:"Baloo 2"}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:8px;align-items:center;font-weight:800}
+.bar .t{height:18px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ok)}
+/* ---------- panel docente ---------- */
+.cfg{display:grid;gap:12px}
+.cfg fieldset{border:2px solid var(--line);border-radius:16px;padding:8px 12px;margin:0}
+.cfg legend{font-weight:900;padding:0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;align-items:center;gap:6px;background:var(--floor);border-radius:12px;padding:6px 10px;font-weight:800;cursor:pointer}
+.seg input{width:18px;height:18px;accent-color:var(--red)}
+.calc{position:fixed;right:14px;bottom:80px;z-index:45;background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;width:250px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.calc .kpd{font-size:1.5rem;min-height:46px}
+.calc .kpk button{min-height:42px;font-size:1.1rem}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;border-radius:999px;padding:8px 18px;z-index:60;animation:fade .2s;max-width:92vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../ptmod.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   ¡VAMOS AL SÚPER!  ·  PT Para Todos
+   Todo el dinero se maneja en CÉNTIMOS ENTEROS (sin decimales flotantes).
+   ===================================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const eur=c=>{c=Math.round(c);const neg=c<0;c=Math.abs(c);const e=Math.floor(c/100),ct=c%100;return (neg?'−':'')+(ct?`${e},${String(ct).padStart(2,'0')} €`:`${e} €`)};
+const eurTxt=c=>{const e=Math.floor(c/100),ct=c%100;return e&&ct?`${e} euros con ${ct} céntimos`:e?`${e} ${e===1?'euro':'euros'}`:`${ct} céntimos`};
+/* lee «1,50», «1.5», «2» → céntimos */
+const parseEur=s=>{s=String(s).trim().replace(/€/g,'').replace('.',',');if(!/^\d{0,4}(,\d{0,2})?$/.test(s)||s==='')return null;const [e,c='']=s.split(',');return (+e||0)*100+(+(c+'00').slice(0,2))};
+
+/* ---------------- voz y sonidos ---------------- */
+let VOZ=true;
+function say(t){if(!VOZ)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s.,;:¿?¡!€()-]/gu,''));u.lang='es-ES';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+let AC=null;function tone(f,d=.12,v=.1){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const ding=()=>{tone(660);setTimeout(()=>tone(880),90)},buzz=()=>tone(200,.2),coin=()=>{tone(1200,.05,.06);setTimeout(()=>tone(1600,.06,.05),50)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------------- catálogo ----------------
+   [id, nombre corto, unidad singular, unidad plural, emoji, sección, tipo, precio (céntimos), se vende por unidades sueltas] */
+const SECC=[
+ {id:'fru',nm:'Frutería',e:'🍎',c:'#e8f6df'},{id:'pan',nm:'Panadería',e:'🥖',c:'#fdebd3'},{id:'lac',nm:'Lácteos',e:'🧀',c:'#eef6ff'},
+ {id:'beb',nm:'Bebidas',e:'🧃',c:'#e7f7f6'},{id:'des',nm:'Despensa',e:'🥫',c:'#fff1d6'},{id:'con',nm:'Congelados',e:'🧊',c:'#e6f2ff'}];
+const CAT=[
+ ['manzana','Manzanas','manzana','manzanas','🍎','fru','fruta',40,1],['platano','Plátanos','plátano','plátanos','🍌','fru','fruta',30,1],
+ ['naranja','Naranjas','naranja','naranjas','🍊','fru','fruta',35,1],['pera','Peras','pera','peras','🍐','fru','fruta',45,1],
+ ['limon','Limones','limón','limones','🍋','fru','fruta',25,1],['tomate','Tomates','tomate','tomates','🍅','fru','verdura',30,1],
+ ['zanahoria','Zanahorias','zanahoria','zanahorias','🥕','fru','verdura',20,1],['lechuga','Lechuga','lechuga','lechugas','🥬','fru','verdura',90,1],
+ ['patata','Patatas','bolsa de patatas','bolsas de patatas','🥔','fru','verdura',180,0],['uvas','Uvas','racimo de uvas','racimos de uvas','🍇','fru','fruta',220,0],
+ ['fresas','Fresas','bandeja de fresas','bandejas de fresas','🍓','fru','fruta',250,0],['sandia','Sandía','sandía','sandías','🍉','fru','fruta',400,0],
+ ['barra','Barra de pan','barra de pan','barras de pan','🥖','pan','pan',90,0],['molde','Pan de molde','pan de molde','panes de molde','🍞','pan','pan',160,0],
+ ['cruasan','Cruasanes','cruasán','cruasanes','🥐','pan','bolleria',80,1],['magdalena','Magdalenas','paquete de magdalenas','paquetes de magdalenas','🧁','pan','bolleria',190,0],
+ ['galletas','Galletas','paquete de galletas','paquetes de galletas','🍪','pan','galletas',160,0],['rosquilla','Rosquillas','paquete de rosquillas','paquetes de rosquillas','🍩','pan','bolleria',210,0],
+ ['tarta','Tarta','tarta','tartas','🎂','pan','tarta',900,0],['galletasc','Galletas de chocolate','paquete de galletas de chocolate','paquetes de galletas de chocolate','🍪','pan','galletas',190,0],
+ ['leche','Leche','brik de leche','briks de leche','🥛','lac','leche',95,0],['yogur','Yogures','yogur','yogures','🍶','lac','postre',45,1],
+ ['flan','Flanes','flan','flanes','🍮','lac','postre',60,1],['queso','Queso','queso','quesos','🧀','lac','queso',320,0],
+ ['mantequilla','Mantequilla','mantequilla','mantequillas','🧈','lac','mantequilla',210,0],['huevos','Huevos','docena de huevos','docenas de huevos','🥚','lac','huevos',240,0],
+ ['agua','Agua','botella de agua','botellas de agua','💧','beb','agua',50,0],['zumo','Zumo','brik de zumo','briks de zumo','🧃','beb','zumo',120,0],
+ ['refresco','Refresco','lata de refresco','latas de refresco','🥤','beb','refresco',80,0],['batido','Batido','batido','batidos','🧋','beb','zumo',110,0],
+ ['cafe','Café','paquete de café','paquetes de café','☕','beb','cafe',350,0],['te','Té','caja de té','cajas de té','🍵','beb','cafe',220,0],
+ ['arroz','Arroz','paquete de arroz','paquetes de arroz','🍚','des','cereal',130,0],['pasta','Pasta','paquete de pasta','paquetes de pasta','🍝','des','cereal',110,0],
+ ['aceite','Aceite','botella de aceite','botellas de aceite','🫒','des','aceite',650,0],['sal','Sal','paquete de sal','paquetes de sal','🧂','des','condimento',40,0],
+ ['miel','Miel','tarro de miel','tarros de miel','🍯','des','dulce',380,0],['cereales','Cereales','caja de cereales','cajas de cereales','🥣','des','desayuno',260,0],
+ ['chocolate','Chocolate','tableta de chocolate','tabletas de chocolate','🍫','des','dulce',150,0],['lentejas','Lentejas','paquete de lentejas','paquetes de lentejas','🫘','des','legumbre',140,0],
+ ['atun','Atún','lata de atún','latas de atún','🥫','des','conserva',120,0],['palomitas','Palomitas','bolsa de palomitas','bolsas de palomitas','🍿','des','snack',130,0],
+ ['helado','Helado','tarrina de helado','tarrinas de helado','🍦','con','helado',350,0],['pizza','Pizza','pizza','pizzas','🍕','con','plato',300,0],
+ ['guisantes','Guisantes','bolsa de guisantes','bolsas de guisantes','🫛','con','verdcong',150,0],['pescado','Pescado','bandeja de pescado','bandejas de pescado','🐟','con','pescado',450,0],
+ ['gambas','Gambas','bolsa de gambas','bolsas de gambas','🍤','con','pescado',600,0],['fritas','Patatas fritas','bolsa de patatas fritas','bolsas de patatas fritas','🍟','con','plato',190,0],
+ ['hielo','Cubitos de hielo','bolsa de hielo','bolsas de hielo','🧊','con','hielo',100,0],['polos','Polos','caja de polos','cajas de polos','🍧','con','helado',280,0]
+].map(([id,nm,sg,pl,e,sec,tipo,p,suelto])=>({id,nm,sg,pl,e,sec,tipo,base:p,suelto:!!suelto}));
+const BYID=Object.fromEntries(CAT.map(p=>[p.id,p]));
+const unidad=(p,q)=>`${q} ${q===1?p.sg:p.pl}`;
+
+/* ---------------- configuración ---------------- */
+const IMP={A:'Productos agotados',B:'Presupuesto limitado',C:'Cambios de precio',D:'Producto equivocado',E:'Nuevos encargos',F:'Dinero insuficiente',G:'Cambio de instrucciones'};
+const OPS={suma:'Suma',resta:'Resta',mult:'Multiplicación',div:'División',comb:'Operaciones combinadas'};
+const DEN=[1,2,5,10,20,50,100,200,500,1000,2000,5000];
+const LEVELS=[
+ {n:1,nm:'Mi primera compra',d:'Pocos productos, precios en euros enteros y pago justo. Sin imprevistos.',c:'#2b9348',
+  cfg:{ops:['suma'],items:3,distract:'pocos',precios:'enteros',rango:'bajo',cant:'uno',den:[100,200,500,1000],pago:'exacto',imp:false,freq:'baja',tipos:[],ayudas:true,calc:false,tiempo:0}},
+ {n:2,nm:'Aprendo a comprar',d:'Más productos, varias unidades, sumas y restas sencillas. Primeros imprevistos.',c:'#2f6fd6',
+  cfg:{ops:['suma','resta'],items:4,distract:'medio',precios:'medios',rango:'medio',cant:'pocos',den:[50,100,200,500,1000,2000],pago:'cambio',imp:true,freq:'baja',tipos:['A','E','G'],ayudas:true,calc:false,tiempo:0}},
+ {n:3,nm:'Comprador experto',d:'Multiplicar y dividir, precios con céntimos y calcular el cambio. Varios imprevistos.',c:'#e8590c',
+  cfg:{ops:['suma','resta','mult','div'],items:5,distract:'muchos',precios:'decimales',rango:'medio',cant:'pocos',den:[1,2,5,10,20,50,100,200,500,1000,2000],pago:'cambio',imp:true,freq:'media',tipos:['A','C','D','E','G'],ayudas:true,calc:false,tiempo:0}},
+ {n:4,nm:'¡Supermercado ajetreado!',d:'Operaciones combinadas, presupuesto limitado, varios encargos y muchos imprevistos.',c:'#c2255c',
+  cfg:{ops:['suma','resta','mult','comb'],items:6,distract:'muchos',precios:'decimales',rango:'alto',cant:'muchos',den:[1,2,5,10,20,50,100,200,500,1000,2000,5000],pago:'cambio',imp:true,freq:'alta',tipos:['A','B','C','D','E','F','G'],ayudas:false,calc:false,tiempo:0}}];
+let SET={lv:1,cfg:null,custom:false,voz:true};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('pt_super_set')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('pt_super_set',JSON.stringify(SET))}catch(e){}};
+const CFG=()=>SET.custom&&SET.cfg?SET.cfg:LEVELS[SET.lv-1].cfg;
+VOZ=SET.voz!==false;
+
+/* ---------------- progreso (se guarda en la nube con el alumno) ---------------- */
+let PR={};try{PR=PT.load('super')||{}}catch(e){PR={}}
+const saveProg=()=>{try{PT.save('super',PR)}catch(e){}};
+try{PT.onMerge(p=>{PR=PT.merge(PR,p)});PT.sync()}catch(e){}
+
+/* ======================= PARTIDA ======================= */
+let G=null;
+function precio(p,c){let v=p.base;
+  const f={bajo:1,medio:1.15,alto:1.35}[c.rango]||1;v=v*f;
+  if(c.precios==='enteros')v=Math.max(100,Math.round(v/100)*100);
+  else if(c.precios==='medios')v=Math.max(50,Math.round(v/50)*50);
+  else v=Math.max(5,Math.round(v/5)*5);
+  return v}
+function maxPrecio(c){return {bajo:400,medio:700,alto:1500}[c.rango]||700}
+function cantidad(c,p){if(c.cant==='uno')return 1;const m=c.cant==='pocos'?3:6;return p.suelto?1+rnd(m):1+rnd(Math.min(m,3))}
+function nuevaPartida(){
+  const c=JSON.parse(JSON.stringify(CFG()));
+  const prices={};CAT.forEach(p=>prices[p.id]=precio(p,c));
+  const okP=CAT.filter(p=>prices[p.id]<=maxPrecio(c));
+  // lista: productos de secciones variadas
+  let list=[];const used=new Set();
+  const secs=shuffle(SECC.map(s=>s.id));
+  for(let i=0;list.length<c.items&&i<60;i++){const sec=secs[i%secs.length];const cand=okP.filter(p=>p.sec===sec&&!used.has(p.id)&&!list.some(l=>BYID[l.id].tipo===p.tipo));
+    if(!cand.length)continue;const p=pick(cand);used.add(p.id);list.push({id:p.id,q:cantidad(c,p)})}
+  // división: un producto que se pueda repartir (6, 8, 9, 10 o 12 unidades sueltas)
+  if(c.ops.includes('div')){const s=okP.filter(p=>p.suelto&&!used.has(p.id));if(s.length){const p=pick(s);const q=pick([6,8,9,10,12]);
+    if(list.length>=c.items)list.pop();list.push({id:p.id,q});used.add(p.id)}}
+  // multiplicación: al menos dos productos con varias unidades
+  if(c.ops.includes('mult')||c.ops.includes('comb')){let k=list.filter(l=>l.q>1).length;for(const l of list){if(k>=2)break;if(l.q===1){l.q=2+rnd(2);k++}}}
+  // marcas blancas: versión más barata de cada producto de la lista (para presupuesto, agotados y dinero insuficiente)
+  const mb={};const conMB=c.imp&&c.tipos.some(t=>'ABF'.includes(t));
+  if(conMB)list.forEach(l=>{const p=BYID[l.id];mb[l.id]={id:l.id+'_mb',base:p.base,nm:p.nm,sg:p.sg,pl:p.pl,e:p.e,sec:p.sec,tipo:p.tipo,suelto:p.suelto,mb:true}});
+  const paso=c.precios==='enteros'?100:c.precios==='medios'?50:5;
+  Object.values(mb).forEach(p=>{const o=prices[p.id.replace('_mb','')];let v=Math.floor(o*.75/paso)*paso;if(v>=o)v=o-paso;
+    if(v>=paso){BYID[p.id]=p;prices[p.id]=v}else delete mb[p.id.replace('_mb','')]});
+  // estanterías: productos de la lista + distractores
+  const nd={pocos:2,medio:4,muchos:99}[c.distract]||4;
+  const shelf={};SECC.forEach(s=>{const mine=list.filter(l=>BYID[l.id].sec===s.id).map(l=>l.id);
+    const dis=shuffle(okP.filter(p=>p.sec===s.id&&!mine.includes(p.id))).slice(0,nd).map(p=>p.id);
+    const ext=mine.map(id=>mb[id]&&BYID[id+'_mb']?id+'_mb':null).filter(Boolean);
+    shelf[s.id]=shuffle([...mine,...dis,...ext])});
+  G={c,prices,orig:{...prices},list,cart:[],shelf,sec:list.length?BYID[list[0].id].sec:'fru',agot:new Set(),budget:null,wallet:null,
+    acts:0,events:[],evDone:[],evQueue:[],errors:0,helps:0,t0:Date.now(),ops:{},marks:{},firstReview:true,overBudgetOnce:false,timeUp:false,
+    news:new Set(),chgs:new Set(),stepsLog:[]};
+  planEventos();
+  if(c.imp&&c.tipos.includes('B')){const pre=presupuestoMin();G.budget=Math.ceil((pre+ (c.precios==='enteros'?0:30))/100)*100;
+    G.evQueue.unshift('B')}
+  if(c.tiempo>0){G.deadline=Date.now()+c.tiempo*60000}
+  return G}
+/* coste más barato posible de la lista (con marcas blancas) */
+function presupuestoMin(){return G.list.reduce((s,l)=>{const mb=BYID[l.id+'_mb'];const p=Math.min(G.prices[l.id],mb&&G.prices[mb.id]?G.prices[mb.id]:1e9);return s+p*l.q},0)}
+function planEventos(){const c=G.c;if(!c.imp||!c.tipos.length)return;
+  const n={baja:1,media:2,alta:3}[c.freq]||1;
+  // momentos (nº de productos metidos en la cesta) en los que salta un imprevisto
+  const slots=[];for(let i=0;i<n;i++)slots.push(1+Math.round((i+.5)*(G.list.length)/(n)));
+  G.evAt=slots;G.evTypes=shuffle(c.tipos.filter(t=>!'BF'.includes(t)))}
+
+/* ---------------- cesta ---------------- */
+const enLista=id=>G.list.find(l=>l.id===id||l.id+'_mb'===id||(BYID[id]&&BYID[id].mb&&l.id===id.replace('_mb','')));
+const listaDe=id=>G.list.find(l=>l.id===id.replace('_mb',''));
+const enCesta=id=>G.cart.find(x=>x.id===id);
+const qtyOf=l=>((enCesta(l.id)||{}).q||0)+((enCesta(l.id+'_mb')||{}).q||0);
+const total=()=>G.cart.reduce((s,x)=>s+G.prices[x.id]*x.q,0);
+function meter(id,q){if(q<=0)return;const it=enCesta(id);if(it)it.q+=q;else G.cart.push({id,q});G.acts++;coin();
+  const p=BYID[id];toast(`🧺 ${unidad(p,q)} a la cesta`);
+  // producto que no está en la lista
+  const l=listaDe(id);if(!l&&G.c.imp&&G.c.tipos.includes('D')&&!G.evDone.includes('D')&&rnd(2)===0){draw();return evento('D',id)}
+  draw();comprobarEventos()}
+function quitar(id,q){const it=enCesta(id);if(!it)return;it.q-=q;if(it.q<=0)G.cart=G.cart.filter(x=>x!==it);draw()}
+function comprobarEventos(){if(!G.evAt)return;const n=G.cart.length;
+  while(!G.pendEv&&G.evAt.length&&n>=G.evAt[0]){G.evAt.shift();const t=siguienteEvento();if(t){G.pendEv=t;break}}
+  setTimeout(lanzaPendiente,350)}
+/* lanza el imprevisto pendiente en cuanto no haya ninguna ventana abierta */
+function lanzaPendiente(){if(G&&G.pendEv&&G.phase==='tienda'&&!document.getElementById('ov')){const t=G.pendEv;G.pendEv=null;evento(t)}}
+function siguienteEvento(){while(G.evTypes&&G.evTypes.length){const t=G.evTypes.shift();if(posible(t))return t}return null}
+function posible(t){
+  if(t==='A')return G.list.some(l=>!enCesta(l.id)&&!G.agot.has(l.id)&&sustitutos(l.id).length);
+  if(t==='C')return G.list.length>0;
+  if(t==='D')return false; // salta solo al meter un producto que no está en la lista
+  if(t==='E')return CAT.some(p=>!G.list.some(l=>l.id===p.id)&&G.prices[p.id]<=maxPrecio(G.c));
+  if(t==='G')return G.list.length>0;
+  return false}
+function sustitutos(id){const p=BYID[id];return CAT.filter(x=>x.id!==id&&x.tipo===p.tipo&&!G.list.some(l=>l.id===x.id)&&G.prices[x.id]<=maxPrecio(G.c)*1.2)}
+
+/* ======================= DIBUJO ======================= */
+function vista(h){$('#app').innerHTML=h}
+function cabecera(extra){const c=G?G.c:CFG();
+  return `<header class="top"><button class="ib" id="bHome" aria-label="Salir">⬅</button>
+   <h1>🛒 ¡Vamos al súper! ${G?`<span class="lv">${SET.custom?'Personalizado':'Nivel '+SET.lv}</span>`:''}</h1>${extra||''}
+   <button class="ib" id="bVoz" aria-label="Voz">${VOZ?'🔊':'🔇'}</button>${G&&G.c.calc?'<button class="ib" id="bCalc" aria-label="Calculadora">🧮</button>':''}</header>`}
+function bindTop(){const h=$('#bHome');if(h)h.onclick=()=>{if(G&&G.phase!=='fin'&&!confirm('¿Salir de la compra? Se perderá esta partida.'))return;stopTimer();G=null;portada()};
+  const v=$('#bVoz');if(v)v.onclick=()=>{VOZ=!VOZ;SET.voz=VOZ;saveSet();v.textContent=VOZ?'🔊':'🔇'};
+  const c=$('#bCalc');if(c)c.onclick=calculadora}
+
+/* ---------------- portada ---------------- */
+function portada(){G=null;
+  const best=l=>(PR.best||{})['l'+l]||0;
+  vista(`<div class="view">${cabecera()}
+   <div class="home"><div class="homecard">
+    <div class="hero"><div><h1>¡Vamos al súper!</h1><p>Recorre los pasillos, encuentra lo de tu lista, resuelve los imprevistos y paga en la caja.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">🧠 Planificar</span><span class="chip">💶 Dinero</span><span class="chip">🧮 Cálculo</span><span class="chip">⚡ Imprevistos</span></div></div>
+     <div class="art">🛒🍎<br>🧀🥖</div></div>
+    <div class="levels">${LEVELS.map(l=>`<button class="lvc" data-l="${l.n}" style="--c:${l.c}"><span class="n">Nivel ${l.n}</span><b>${l.nm}</b><small>${l.d}</small><span class="st">${'★'.repeat(best(l.n))}${'☆'.repeat(3-best(l.n))}</span></button>`).join('')}</div>
+    <div class="homebar"><button class="ghost" id="bCfg">⚙️ Configuración del docente${SET.custom?' · <b>activa</b>':''}</button><button class="ghost" id="bProg">📊 Mi progreso</button>${SET.custom?'<button class="go" id="bCustom">▶ Jugar con mi configuración</button>':''}</div>
+   </div></div></div>`);
+  bindTop();
+  $$('.lvc').forEach(b=>b.onclick=()=>{SET.lv=+b.dataset.l;SET.custom=false;saveSet();empezar()});
+  $('#bCfg').onclick=panelDocente;$('#bProg').onclick=progreso;
+  if($('#bCustom'))$('#bCustom').onclick=()=>empezar();
+}
+function empezar(){nuevaPartida();G.phase='tienda';
+  const lst=G.list.map(l=>unidad(BYID[l.id],l.q)).join(', ');
+  modal(`<div class="big">📝</div><h2>Tu lista de la compra</h2>${listaHTML(true)}
+   ${G.budget?`<p class="hint">💶 Presupuesto: tienes <b>${eur(G.budget)}</b> para toda la compra.</p>`:''}
+   <p class="hint">Recorre los pasillos y mete en la cesta <b>solo</b> lo que pone en tu lista, con su cantidad. ${G.c.ayudas?'':'Mira bien la lista: ¡luego tendrás que recordarla!'}</p>
+   <button class="go" id="mOk" style="width:100%;margin-top:10px">¡A comprar!</button>`,{noClose:true,onOpen:d=>{d.querySelector('#mOk').onclick=()=>{cerrar();tienda()}}});
+  say('Tu lista de la compra: '+lst);
+  if(G.budget)G.evQueue=G.evQueue.filter(x=>x!=='B');
+}
+function listaHTML(sinMarcas){return `<ul class="list">${G.list.map(l=>{const p=BYID[l.id];
+  const done=!sinMarcas&&G.c.ayudas&&qtyOf(l)===l.q;const ag=G.agot.has(l.id);
+  return `<li class="${done?'done':''} ${G.news.has(l.id)?'new':''} ${G.chgs.has(l.id)?'chg':''}"><span class="e">${p.e}</span>${esc(p.nm)}${ag?' <small>(agotado)</small>':''}<span class="q">${l.q}${done?' ✔':''}</span></li>`}).join('')}</ul>`}
+function cestaHTML(){if(!G.cart.length)return '<p class="small" style="color:var(--muted);font-weight:700;margin:4px 0">La cesta está vacía.</p>';
+  return `<ul class="list cart">${G.cart.map(x=>{const p=BYID[x.id];return `<li><span class="e">${p.e}</span><span>${esc(p.nm)}${p.mb?' <small>(marca blanca)</small>':''}<span class="sub">${x.q} × ${eur(G.prices[x.id])}</span></span>
+   <span class="step"><button data-dec="${x.id}" aria-label="Quitar uno">−</button><b>${x.q}</b><button data-inc="${x.id}" aria-label="Añadir uno">+</button></span></li>`}).join('')}</ul>
+   ${G.c.ayudas?`<div class="tot"><span>Subtotal</span><span>${eur(total())}</span></div>`:''}`}
+let TT=null;function stopTimer(){clearInterval(TT);TT=null}
+function tiempoChip(){if(!G.deadline)return '';const s=Math.max(0,Math.round((G.deadline-Date.now())/1000));return `<span class="chip ${s<60?'warn':''}" id="tchip">⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`}
+function tienda(){G.phase='tienda';draw();
+  if(G.deadline&&!TT)TT=setInterval(()=>{const c=$('#tchip');const s=Math.round((G.deadline-Date.now())/1000);
+    if(c){c.outerHTML=tiempoChip()}if(s<=0&&!G.timeUp){G.timeUp=true;stopTimer();say('¡Se acabó el tiempo! Ve a la caja.');modal(`<div class="big">⏰</div><h2>¡Se acabó el tiempo!</h2><p>Ve a la caja con lo que llevas en la cesta.</p><button class="go" id="mOk" style="width:100%">Ir a la caja</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();caja()}})}},1000)}
+function draw(){if(!G||G.phase!=='tienda')return;
+  const s=SECC.find(x=>x.id===G.sec),ids=G.shelf[s.id]||[];
+  const extra=`${G.budget?`<span class="chip">💶 Presupuesto ${eur(G.budget)}</span>`:''}${G.wallet?`<span class="chip">👛 Llevas ${eur(G.walletTotal)}</span>`:''}${tiempoChip()}`;
+  const nlist=G.list.length,nok=G.list.filter(l=>qtyOf(l)===l.q).length;
+  vista(`<div class="view">${cabecera(extra)}
+   <div class="shop">
+    <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><span>${x.e}</span>${x.nm}</button>`).join('')}</nav>
+    <main class="shelf" style="background:linear-gradient(${s.c},var(--floor))"><div class="banner"><span class="sig">${s.e}</span><h2>${s.nm}</h2></div>
+     <div class="grid">${ids.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
+      return `<button class="prod ${G.agot.has(id)?'out':''} ${p.mb?'mbp':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''}>${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="em">${p.e}</span><span class="nm">${esc(p.nm)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}${p.suelto?'':''}</span></button>`}).join('')}</div>
+     <p style="color:var(--muted);font-weight:700;font-size:.9rem;margin-top:16px">${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
+    <aside class="side"><div class="pane"><h3>📝 Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
+     <div class="pane" style="flex:1"><h3>🧺 Mi cesta</h3>${cestaHTML()}</div>
+     <div class="sidego"><button class="go green" id="bCaja">🧾 Ir a la caja</button></div></aside>
+   </div>
+   <div class="mbar"><button class="ghost" id="mLista">📝 Lista${G.c.ayudas?` ${nok}/${nlist}`:''}</button><button class="ghost" id="mCesta">🧺 Cesta (${G.cart.reduce((a,x)=>a+x.q,0)})</button><button class="go green" id="mCaja">🧾 Caja</button></div></div>`);
+  bindTop();
+  $$('.ai').forEach(b=>b.onclick=()=>{G.sec=b.dataset.s;draw()});
+  $$('.prod').forEach(b=>b.onclick=()=>elegir(b.dataset.p));
+  bindCesta(document);
+  $('#bSay').onclick=()=>say('Tu lista: '+G.list.map(l=>unidad(BYID[l.id],l.q)).join(', '));
+  $('#bCaja').onclick=caja;$('#mCaja').onclick=caja;
+  $('#mLista').onclick=()=>modal(`<h2>📝 Mi lista</h2>${listaHTML()}<button class="ghost" style="margin-top:10px;width:100%" id="mS">🔊 Escuchar</button>`,{onOpen:d=>d.querySelector('#mS').onclick=()=>say('Tu lista: '+G.list.map(l=>unidad(BYID[l.id],l.q)).join(', '))});
+  $('#mCesta').onclick=()=>modal(`<h2>🧺 Mi cesta</h2><div id="mc">${cestaHTML()}</div>`,{onOpen:d=>bindCesta(d,true)});
+}
+function bindCesta(root,inModal){root.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{quitar(b.dataset.dec,1);if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}});
+  root.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const it=enCesta(b.dataset.inc);if(it){it.q++;G.acts++;draw();if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}}})}
+function elegir(id){const p=BYID[id];let q=1;
+  modal(`<div class="big">${p.e}</div><h2 style="text-align:center;padding:0">${esc(p.nm)}${p.mb?' <small style="font-size:1rem;color:var(--blue)">(marca blanca)</small>':''}</h2>
+   <p style="text-align:center"><span class="tag">${eur(G.prices[id])}</span> ${p.suelto?'cada '+p.sg:'cada '+p.sg}</p>
+   <div class="qty"><button id="qm" aria-label="Menos">−</button><b id="qv">1</b><button id="qp" aria-label="Más">+</button></div>
+   <p style="text-align:center;font-weight:800;color:var(--muted)" id="qt">${unidad(p,1)}</p>
+   <button class="go" id="qOk" style="width:100%">🧺 Meter en la cesta</button>`,{onOpen:d=>{
+    const upd=()=>{d.querySelector('#qv').textContent=q;d.querySelector('#qt').textContent=unidad(p,q)};
+    d.querySelector('#qm').onclick=()=>{q=Math.max(1,q-1);upd()};d.querySelector('#qp').onclick=()=>{q=Math.min(20,q+1);upd()};
+    d.querySelector('#qOk').onclick=()=>{cerrar();meter(id,q)}}});
+  say(p.nm+'. '+eurTxt(G.prices[id]))}
+
+/* ---------------- ventanas ---------------- */
+function modal(html,o={}){cerrar();const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="md ${o.cls||''}" role="dialog" aria-modal="true">${o.noClose?'':'<button class="x" aria-label="Cerrar">✕</button>'}${html}</div>`;document.body.append(d);
+  const x=d.querySelector('.x');if(x)x.onclick=()=>{cerrar();if(o.onClose)o.onClose()};
+  if(!o.noClose)d.onclick=e=>{if(e.target===d){cerrar();if(o.onClose)o.onClose()}};
+  if(o.onOpen)o.onOpen(d);const f=d.querySelector('input,button.go,button.opt');if(f)setTimeout(()=>f.focus(),50);return d}
+function cerrar(){const d=$('#ov');if(d)d.remove();if(G&&G.pendEv)setTimeout(lanzaPendiente,300)}
+
+/* teclado numérico para escribir importes o números */
+function teclado(id,{dinero=true}={}){return `<div class="kp" id="${id}"><div class="kpd" aria-live="polite"><span class="v"></span>${dinero?' €':''}</div>
+  <div class="kpk">${['7','8','9','⌫','4','5','6',dinero?',':'_','1','2','3','✔','0'].map(k=>k==='_'?'<span></span>':k==='✔'?'<button class="ck" data-k="ok" aria-label="Comprobar"><span class="ckt">Comprobar </span>✔</button>':k==='0'?'<button data-k="0" style="grid-column:span 3">0</button>':`<button data-k="${k}" ${k===','?'aria-label="coma"':''}>${k}</button>`).join('')}</div></div>`}
+function bindTeclado(root,id,onOk){const kp=root.querySelector('#'+id),v=kp.querySelector('.v');let s='';
+  const set=x=>{s=x;v.textContent=s;kp.querySelector('.kpd').classList.remove('ok','no')};
+  kp.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+    if(k==='ok'){if(s!=='')onOk(s,kp.querySelector('.kpd'),()=>set(''));return}
+    if(k==='⌫')return set(s.slice(0,-1));
+    if(k===','&&s.includes(','))return;if(s.length>=7)return;
+    if(s.includes(',')&&s.split(',')[1].length>=2)return;set(s+(k===','&&s===''?'0,':k))});
+  const kd=e=>{if(!document.body.contains(kp)){document.removeEventListener('keydown',kd);return}
+    if(/^[0-9]$/.test(e.key))kp.querySelector(`[data-k="${e.key}"]`).click();else if(e.key===','||e.key==='.'){const c=kp.querySelector('[data-k=","]');if(c)c.click()}
+    else if(e.key==='Backspace')kp.querySelector('[data-k="⌫"]').click();else if(e.key==='Enter'){e.preventDefault();kp.querySelector('[data-k="ok"]').click()}};
+  document.addEventListener('keydown',kd)}
+
+/* pregunta con teclado, pistas progresivas y registro de la operación */
+function preguntar({root,id,op,correcto,dinero=true,pistas=[],onBien,onFin}){let fallos=0;G.ans=correcto;
+  const hint=root.querySelector('.hintbox');
+  bindTeclado(root,id,(s,box,clear)=>{const v=dinero?parseEur(s):(/^\d+$/.test(s)?+s:null);
+    if(v===correcto){box.classList.add('ok');ding();regOp(op,true,fallos);G.marks.ok=(G.marks.ok||0)+1;setTimeout(()=>onBien(fallos),650);return}
+    fallos++;G.errors++;box.classList.add('no');buzz();
+    if(hint){const h=pistas[Math.min(fallos-1,pistas.length-1)];
+      if(fallos>pistas.length){hint.innerHTML=`💡 La respuesta es <b>${dinero?eur(correcto):correcto}</b>. ${pistas.length?'':''}<br><button class="ghost" style="margin-top:6px" id="hSig">Entendido, seguir</button>`;G.helps++;regOp(op,false,fallos);
+        hint.querySelector('#hSig').onclick=()=>onBien(fallos,true)}
+      else{hint.innerHTML='💡 '+h;G.helps++}hint.classList.remove('hidden')}
+    setTimeout(clear,700)})}
+function regOp(op,ok,f){G.ops[op]=G.ops[op]||{ok:0,err:0};if(ok&&!f)G.ops[op].ok++;else G.ops[op].err++}
+
+/* ======================= IMPREVISTOS ======================= */
+function evento(t,arg){if(!G||G.phase!=='tienda')return;G.evDone.push(t);const c=G.c;let ok=false;
+  const head=(e,tit)=>`<span class="badge">⚡ ¡Imprevisto!</span><div class="big">${e}</div><h2>${tit}</h2>`;
+  const fin=(msg)=>{if(G.budget){const m=presupuestoMin();if(m>G.budget){const nb=Math.ceil((m+(G.c.precios==='enteros'?0:30))/100)*100;msg+=` Como tu compra ha cambiado, en casa te dan ${eur(nb-G.budget)} más: ahora tu presupuesto es ${eur(nb)}.`;G.budget=nb}}
+    G.evSolved=(G.evSolved||0)+1;G.evLog=G.evLog||{};G.evLog[t]=(G.evLog[t]||0)+1;
+    const d=$('#ov .md');d.insertAdjacentHTML('beforeend',`<div class="fb ok">✅ ${msg}</div><button class="go green" id="evOk" style="width:100%;margin-top:8px">Seguir comprando</button>`);
+    d.querySelectorAll('.opt,.kp button').forEach(b=>b.disabled=true);d.querySelector('#evOk').onclick=()=>{cerrar();draw()};say(msg)};
+  const opciones=(opts,correctas,onOk,fbMal)=>{const d=$('#ov .md');let f=0;G.evAns=correctas;d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;if(correctas.includes(v)){b.classList.add('okk');ding();onOk(v,f)}else{b.classList.add('no');b.disabled=true;f++;G.errors++;buzz();
+      const fb=d.querySelector('.fb.no')||d.appendChild(Object.assign(document.createElement('div'),{className:'fb no'}));fb.textContent=fbMal}})};
+  if(t==='A'){ // producto agotado → elegir un sustituto del mismo tipo
+    const l=shuffle(G.list.filter(l=>!enCesta(l.id)&&!G.agot.has(l.id)&&sustitutos(l.id).length))[0];if(!l)return draw();
+    const p=BYID[l.id],good=shuffle(sustitutos(l.id)).slice(0,1),bad=shuffle(CAT.filter(x=>x.tipo!==p.tipo&&x.id!==l.id)).slice(0,2);
+    G.agot.add(l.id);
+    modal(head('😮',`¡Se han acabado ${p.nm.toLowerCase()}!`)+`<p>No quedan <b>${esc(p.pl)}</b>. ¿Qué producto puede <b>sustituirlo</b>? Piensa en algo que sirva para lo mismo.</p>
+     <div class="opts">${shuffle([...good,...bad]).map(x=>`<button class="opt" data-v="${x.id}"><span class="e">${x.e}</span>${esc(x.nm)}</button>`).join('')}</div>`,{noClose:true,cls:'ev'});
+    say(`¡Vaya! Se han acabado ${p.nm}. Elige otro producto que pueda sustituirlo.`);
+    opciones([],good.map(x=>x.id),(v)=>{const np=BYID[v];l.id=v;G.chgs.add(v);if(!G.shelf[np.sec].includes(v))G.shelf[np.sec].unshift(v);
+      fin(`Buena idea: ${np.nm.toLowerCase()}. Está en ${SECC.find(s=>s.id===np.sec).nm}. Tu lista ya lo tiene apuntado.`)},`Eso no sirve para lo mismo que ${p.nm.toLowerCase()}. Prueba otra vez.`);
+    return}
+  if(t==='C'){ // cambio de precio → calcular el precio nuevo
+    const l=pick(G.list),id=l.id,p=BYID[id],old=G.prices[id],mbid=BYID[id+'_mb']&&G.prices[id+'_mb']?id+'_mb':null;
+    const paso=c.precios==='enteros'?100:c.precios==='medios'?50:pick([10,20,30,50]);const sube=rnd(3)>0||old-paso<=0;const nu=sube?old+paso:old-paso;
+    modal(head(sube?'📈':'📉',`¡El precio ${sube?'ha subido':'ha bajado'}!`)+`<p><b>${esc(p.nm)}</b>${G.prices[id+'_mb']?' (la marca normal)':''}: antes costaba <b>${eur(old)}</b> y ${sube?'ha subido':'ha bajado'} <b>${paso>=100?eur(paso):paso+' céntimos'}</b>. ¿Cuánto cuesta ahora?</p>
+     ${teclado('kpC')}<div class="hint hintbox hidden"></div>`,{noClose:true,cls:'ev'});
+    say(`¡Atención! El precio de ${p.nm} ${sube?'ha subido':'ha bajado'} ${paso>=100?eurTxt(paso):paso+' céntimos'}. ¿Cuánto cuesta ahora?`);
+    preguntar({root:$('#ov'),id:'kpC',op:sube?'suma':'resta',correcto:nu,pistas:[`${sube?'Suma':'Resta'}: ${eur(old)} ${sube?'+':'−'} ${eur(paso)}.`,`Piensa en céntimos: ${old} ${sube?'+':'−'} ${paso} = ?`],
+      onBien:()=>{G.prices[id]=nu;if(mbid)G.prices[mbid]=Math.max(5,G.prices[mbid]+(nu-old));fin(`Ahora ${p.nm.toLowerCase()} cuesta ${eur(nu)}. ${G.c.ayudas?'Ya lo ves en la etiqueta.':''}`)}});
+    return}
+  if(t==='D'){ // producto equivocado → identificarlo y decidir
+    const p=BYID[arg];
+    modal(head('🤔','¡Has metido algo que no estaba en tu lista!')+`<p>Mira tu cesta. ¿Qué producto <b>no estaba</b> en la lista?</p>
+     <div class="opts">${G.cart.map(x=>`<button class="opt" data-v="${x.id}"><span class="e">${BYID[x.id].e}</span>${esc(BYID[x.id].nm)}</button>`).join('')}</div>
+     <div id="dDec"></div>`,{noClose:true,cls:'ev'});
+    say('¡Has metido un producto que no estaba en tu lista! ¿Cuál es?');
+    const malos=G.cart.filter(x=>!listaDe(x.id)).map(x=>x.id);
+    opciones([],malos,(v)=>{const q=BYID[v];$('#dDec').innerHTML=`<p style="margin-top:10px"><b>${esc(q.nm)}</b> no estaba en la lista. ¿Qué haces?</p>
+      <div class="opts"><button class="opt d2" data-v="dev">↩️ Lo devuelvo a la estantería</button><button class="opt d2" data-v="qd">🧺 Me lo quedo igualmente</button></div>`;
+      G.evAns=['dev'];$$('#dDec .opt').forEach(b=>b.onclick=()=>{if(b.dataset.v==='dev'){b.classList.add('okk');ding();G.cart=G.cart.filter(x=>x.id!==v);fin('Bien pensado: solo compramos lo que pone en la lista.')}
+        else{b.classList.add('no');b.disabled=true;G.errors++;buzz();const fb=$('#ov .md .fb.no')||$('#ov .md').appendChild(Object.assign(document.createElement('div'),{className:'fb no'}));fb.textContent='Si no está en la lista, no lo necesitamos y gastaríamos dinero de más.'}})},
+      'Ese sí está en tu lista. Busca el que no está.');
+    return}
+  if(t==='E'){ // nuevo encargo → ¿en qué sección se busca?
+    const cand=CAT.filter(p=>!G.list.some(l=>l.id===p.id)&&!G.list.some(l=>BYID[l.id].tipo===p.tipo)&&G.prices[p.id]<=maxPrecio(c));if(!cand.length)return draw();const p=pick(cand);const q=c.cant==='uno'?1:(p.suelto?2+rnd(3):1+rnd(2));
+    const quien=pick(['Tu madre','Tu padre','Tu abuela','Tu abuelo','Tu tía','Tu hermana']);
+    const secOk=SECC.find(s=>s.id===p.sec),otras=shuffle(SECC.filter(s=>s.id!==p.sec)).slice(0,2);
+    modal(head('📱',`¡Un encargo nuevo!`)+`<p>${quien} te escribe: «¿Puedes comprar también <b>${unidad(p,q)}</b>? ${p.e}»</p><p>¿En qué sección lo buscarás?</p>
+     <div class="opts">${shuffle([secOk,...otras]).map(s=>`<button class="opt" data-v="${s.id}"><span class="e">${s.e}</span>${s.nm}</button>`).join('')}</div>`,{noClose:true,cls:'ev'});
+    say(`${quien} te pide que compres también ${unidad(p,q)}. ¿En qué sección lo buscarás?`);
+    opciones([],[p.sec],()=>{G.list.push({id:p.id,q});G.news.add(p.id);if(!G.shelf[p.sec].includes(p.id))G.shelf[p.sec].unshift(p.id);fin(`¡Eso es! Lo he apuntado en tu lista: ${unidad(p,q)}.`)},'Ahí no está. Piensa dónde se vende.');
+    return}
+  if(t==='G'){ // cambio de instrucciones → ¿cuántos hay que añadir o quitar?
+    const l=pick(G.list),p=BYID[l.id],tengo=qtyOf(l);
+    let nq=Math.max(l.q+1+rnd(c.cant==='uno'?1:2),tengo+1);
+    modal(head('🔄','¡Cambio de planes!')+`<p>Ahora necesitas <b>${unidad(p,nq)}</b> en lugar de ${unidad(p,l.q)}.</p>
+     <p>En tu cesta ${tengo?`tienes <b>${unidad(p,tengo)}</b>`:'todavía <b>no tienes ninguno</b>'}. ¿Cuántos tienes que <b>añadir</b> a la cesta?</p>${teclado('kpG',{dinero:false})}<div class="hint hintbox hidden"></div>`,{noClose:true,cls:'ev'});
+    say(`¡Cambio de planes! Ahora necesitas ${unidad(p,nq)} en lugar de ${l.q}. ¿Cuántos tienes que añadir a la cesta?`);
+    preguntar({root:$('#ov'),id:'kpG',op:'resta',dinero:false,correcto:nq-tengo,pistas:[`Necesitas ${nq} y tienes ${tengo}. ¿Cuántos faltan?`,`Cuenta desde ${tengo} hasta ${nq}.`],
+      onBien:()=>{l.q=nq;G.chgs.add(l.id);fin(`¡Correcto! Tu lista ya dice ${unidad(p,nq)}. Ve a por ${nq-tengo===1?'él':'ellos'}.`)}});
+    return}
+  draw()}
+
+/* ======================= CAJA ======================= */
+function caja(){if(G.pendEv){cerrar();const t=G.pendEv;G.pendEv=null;return evento(t)}
+  stopTimer();
+  // 1) revisión: ¿lo que hay en la cesta coincide con la lista?
+  const falta=[],sobra=[],malq=[];
+  G.list.forEach(l=>{const q=qtyOf(l);if(!q)falta.push(l);else if(q!==l.q)malq.push({l,q})});
+  G.cart.forEach(x=>{if(!listaDe(x.id))sobra.push(x)});
+  if(!G.timeUp&&(falta.length||sobra.length||malq.length)){if(G.firstReview){G.firstReview=false}G.errors++;
+    const pistas=G.reviewTries=(G.reviewTries||0)+1;
+    const det=pistas===1&&!G.c.ayudas?`<p>Revisa tu lista y tu cesta: ${falta.length?`te <b>falta</b> algo`:''}${falta.length&&(sobra.length||malq.length)?' y ':''}${sobra.length?`<b>sobra</b> algo`:''}${malq.length&&!falta.length&&!sobra.length?`alguna <b>cantidad</b> no coincide`:''}.</p>`
+      :`<ul class="list">${falta.map(l=>`<li><span class="e">${BYID[l.id].e}</span>Te falta: ${unidad(BYID[l.id],l.q)}</li>`).join('')}${sobra.map(x=>`<li><span class="e">${BYID[x.id].e}</span>Sobra: ${esc(BYID[x.id].nm)} (no está en la lista)</li>`).join('')}${malq.map(o=>`<li><span class="e">${BYID[o.l.id].e}</span>${esc(BYID[o.l.id].nm)}: llevas ${o.q} y la lista dice ${o.l.q}</li>`).join('')}</ul>`;
+    if(pistas>1)G.helps++;
+    modal(`<div class="big">🔎</div><h2>Antes de pagar, revisa</h2>${det}<button class="go" id="mOk" style="width:100%;margin-top:10px">Volver a los pasillos</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();tienda()},onClose:()=>tienda()});
+    say('Antes de pagar, revisa tu compra. Algo no coincide con la lista.');return}
+  // 2) presupuesto
+  const tot=total();
+  if(G.budget&&tot>G.budget){G.overBudgetOnce=true;G.errors++;
+    modal(`<div class="big">💶</div><h2>¡Te pasas del presupuesto!</h2><p>Tienes <b>${eur(G.budget)}</b> y tu compra cuesta más. Busca productos <b>más baratos del mismo tipo</b> (por ejemplo, de <b>marca blanca</b>) y cambia los caros.</p>
+      ${G.c.ayudas?`<p class="hint">Te pasas en <b>${eur(tot-G.budget)}</b>.</p>`:''}<button class="go" id="mOk" style="width:100%">Volver a los pasillos</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();tienda()},onClose:()=>tienda()});
+    say('¡Atención! Te pasas del presupuesto. Busca productos más baratos.');return}
+  // 3) imprevisto F: no llevas suficiente dinero
+  if(G.c.imp&&G.c.tipos.includes('F')&&!G.evDone.includes('F')){const min=presupuestoMin();
+    const g=Math.min(...G.c.den);let ll=Math.floor(Math.ceil((min+tot)/2)/g)*g;if(ll>=tot)ll=Math.floor((tot-1)/g)*g;if(ll<min)ll=Math.ceil(min/g)*g;
+    if(tot>min&&ll<tot&&ll>=min){G.evDone.push('F');
+      G.wallet=monedero(ll);G.walletTotal=Object.entries(G.wallet).reduce((a,[d,n])=>a+d*n,0);G.evSolved=(G.evSolved||0)+1;G.evLog=G.evLog||{};G.evLog.F=1;ll=G.walletTotal;
+      modal(`<span class="badge" style="display:inline-block;background:var(--sun);border-radius:999px;padding:2px 12px;font-weight:900">⚡ ¡Imprevisto!</span><div class="big">👛</div><h2>¡No llevas suficiente dinero!</h2>
+        <p>Abres el monedero y solo llevas <b>${eur(ll)}</b>, pero tu compra cuesta <b>${eur(tot)}</b>.</p><p>¿Qué puedes hacer?</p>
+        <div class="opts"><button class="opt" data-v="b">🔁 Cambiar productos por otros más baratos (marca blanca)</button><button class="opt" data-v="m">🙈 Pagar igual y que no se note</button><button class="opt" data-v="d">🗑️ Dejar la compra y marcharme</button></div>`,{noClose:true,cls:'ev'});
+      G.evAns=['b'];say(`¡No tienes suficiente dinero! Solo llevas ${eurTxt(ll)}. ¿Qué puedes hacer?`);
+      $$('#ov .opt').forEach(b=>b.onclick=()=>{if(b.dataset.v==='b'){b.classList.add('okk');ding();
+        $('#ov .md').insertAdjacentHTML('beforeend',`<div class="fb ok">✅ Buena solución. Busca la marca blanca de algunos productos para gastar menos de ${eur(ll)}.</div><button class="go green" id="evOk" style="width:100%">Volver a los pasillos</button>`);$('#evOk').onclick=()=>{cerrar();tienda()}}
+        else{b.classList.add('no');b.disabled=true;G.errors++;buzz()}});
+      return}}
+  if(G.wallet&&tot>G.walletTotal){G.errors++;modal(`<div class="big">👛</div><h2>Aún no te llega</h2><p>Llevas <b>${eur(G.walletTotal)}</b> y tu compra cuesta más. Cambia algún producto por su marca blanca.</p><button class="go" id="mOk" style="width:100%">Volver a los pasillos</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();tienda()},onClose:()=>tienda()});return}
+  if(!G.cart.length){G.phase='caja';return final()}
+  G.phase='caja';G.total=tot;ticketPaso(0)}
+/* monedero limitado con un total concreto */
+function monedero(c){const den=G.c.den.slice().sort((a,b)=>b-a),w={};let r=c;
+  for(const d of den){const n=Math.floor(r/d);if(n){w[d]=n;r-=n*d}}if(r>0){const d=Math.min(...den);w[d]=(w[d]||0)+Math.ceil(r/d)}return w}
+
+/* pasos de la caja: [multiplicaciones] → total → pago → [cambio] → [reparto] */
+function tieneOp(o){return G.c.ops.includes(o)}
+function ticketHTML(revela){const lines=G.cart.map(x=>({p:BYID[x.id],q:x.q,u:G.prices[x.id],s:G.prices[x.id]*x.q,id:x.id}));
+  return `<div class="ticket"><h3>🛒 SÚPER PT</h3><div style="text-align:center;font-size:.8rem;margin-bottom:8px">Tique de compra</div>
+   ${lines.map(l=>`<div class="row ${G.askLine===l.id?'ask':''}"><span>${l.p.e} ${esc(l.p.nm)}<br><span class="q">${l.q} × ${eur(l.u)}</span></span><span>${revela.lines.has(l.id)?eur(l.s):'¿?'}</span></div>`).join('')}
+   <div class="sum"><span>TOTAL</span><span>${revela.total?eur(G.total):'¿?'}</span></div>
+   ${G.pagado!=null?`<div class="row"><span>Entregado</span><span>${eur(G.pagado)}</span></div><div class="row"><span>Cambio</span><span>${revela.cambio?eur(G.pagado-G.total):'¿?'}</span></div>`:''}</div>`}
+function ticketPaso(){const comb=tieneOp('comb');G.rev=G.rev||{lines:new Set(),total:false,cambio:false};
+  // multiplicaciones de cada línea con varias unidades
+  if((tieneOp('mult'))&&!comb){const l=G.cart.find(x=>x.q>1&&!G.rev.lines.has(x.id));
+    if(l){G.askLine=l.id;const p=BYID[l.id],u=G.prices[l.id];
+      cajaVista(`<h2>✖️ ¿Cuánto cuestan ${unidad(p,l.q)}?</h2><p>Cada ${esc(p.sg)} cuesta <b>${eur(u)}</b>. Llevas <b>${l.q}</b>.</p>${teclado('kp1')}<div class="hint hintbox hidden"></div>`);
+      say(`¿Cuánto cuestan ${unidad(p,l.q)}, si cada uno cuesta ${eurTxt(u)}?`);
+      preguntar({root:document,id:'kp1',op:'mult',correcto:u*l.q,pistas:[`Multiplica: ${l.q} × ${eur(u)}.`,`Suma ${l.q} veces ${eur(u)}: ${Array(l.q).fill(eur(u)).join(' + ')}.`],onBien:()=>{G.rev.lines.add(l.id);G.askLine=null;ticketPaso()}});
+      return}}
+  G.askLine=null;
+  // total
+  if(!G.rev.total&&(tieneOp('suma')||comb)){
+    if(!comb)G.cart.forEach(x=>{if(x.q===1||!tieneOp('mult'))G.rev.lines.add(x.id)});
+    cajaVista(`<h2>➕ ¿Cuánto cuesta toda la compra?</h2><p>${comb?'Calcula el total: multiplica cuando lleves varias unidades y suma todo.':'Suma los importes del tique.'}</p>${teclado('kp2')}<div class="hint hintbox hidden"></div>`);
+    say('¿Cuánto cuesta toda la compra?');
+    const lines=G.cart.map(x=>G.prices[x.id]*x.q);
+    preguntar({root:document,id:'kp2',op:comb?'comb':'suma',correcto:G.total,
+      pistas:[comb?`Primero calcula cada línea (cantidad × precio) y después súmalas.`:`Suma: ${lines.map(eur).join(' + ')}.`,`Ve sumando de dos en dos: ${lines.reduce((a,v,i)=>(a.push((a[i-1]||0)+v),a),[]).slice(0,-1).map(eur).join(' → ')} → …`],
+      onBien:()=>{G.cart.forEach(x=>G.rev.lines.add(x.id));G.rev.total=true;ticketPaso()}});
+    return}
+  G.cart.forEach(x=>G.rev.lines.add(x.id));G.rev.total=true;
+  if(G.pagado==null)return pago();
+  // cambio
+  if(G.pagado>G.total&&!G.rev.cambio&&(G.c.pago==='cambio'||tieneOp('resta')||comb)&&G.c.pago!=='exacto'){
+    cajaVista(`<h2>➖ ¿Cuánto te tienen que devolver?</h2><p>Has entregado <b>${eur(G.pagado)}</b> y la compra cuesta ${comb?'lo que has calculado':`<b>${eur(G.total)}</b>`}.</p>${teclado('kp3')}<div class="hint hintbox hidden"></div>`);
+    say(`Has pagado ${eurTxt(G.pagado)}. ¿Cuánto te tienen que devolver?`);
+    preguntar({root:document,id:'kp3',op:comb?'comb':'resta',correcto:G.pagado-G.total,pistas:[`Resta: ${eur(G.pagado)} − ${eur(G.total)}.`,`Cuenta desde ${eur(G.total)} hasta ${eur(G.pagado)}.`],onBien:()=>{G.rev.cambio=true;devolver()}});
+    return}
+  if(G.pagado>G.total&&!G.rev.cambio){G.rev.cambio=true;return devolver()}
+  G.rev.cambio=true;
+  // reparto (división)
+  if(tieneOp('div')&&!G.divDone){G.divDone=true;
+    const can=G.cart.filter(x=>x.q>=4&&[2,3,4,5,6].some(n=>x.q%n===0&&n<x.q));
+    if(can.length){const x=pick(can),p=BYID[x.id],n=pick([2,3,4,5,6].filter(n=>x.q%n===0&&n<x.q));
+      cajaVista(`<h2>➗ Repartimos</h2><p>En casa repartís <b>${unidad(p,x.q)}</b> entre <b>${n} personas</b> a partes iguales. ¿Cuántos le tocan a cada una?</p><div class="big">${p.e.repeat(Math.min(x.q,12))}</div>${teclado('kp4',{dinero:false})}<div class="hint hintbox hidden"></div>`);
+      say(`Repartís ${unidad(p,x.q)} entre ${n} personas. ¿Cuántos le tocan a cada una?`);
+      preguntar({root:document,id:'kp4',op:'div',dinero:false,correcto:x.q/n,pistas:[`Divide: ${x.q} ÷ ${n}.`,`Haz ${n} montones iguales con ${x.q}. ¿Cuántos hay en cada montón?`],onBien:()=>final()});
+      return}
+    if(G.total%2===0){cajaVista(`<h2>➗ Pagamos a medias</h2><p>Tu hermano y tú pagáis la compra <b>a medias</b>. Cuesta <b>${eur(G.total)}</b>. ¿Cuánto pone cada uno?</p>${teclado('kp4')}<div class="hint hintbox hidden"></div>`);
+      say('Pagáis la compra a medias. ¿Cuánto pone cada uno?');
+      preguntar({root:document,id:'kp4',op:'div',correcto:G.total/2,pistas:[`Divide entre 2: ${eur(G.total)} ÷ 2.`,`¿Qué cantidad sumada dos veces da ${eur(G.total)}?`],onBien:()=>final()});return}}
+  final()}
+function cajaVista(panel){G.phase='caja';
+  vista(`<div class="view">${cabecera(`${G.budget?`<span class="chip">💶 Presupuesto ${eur(G.budget)}</span>`:''}`)}<div class="till"><div>${ticketHTML(G.rev)}</div>
+   <div class="stage"><div class="cashier"><span class="f">🧑‍💼</span><span>Cajera: «${G.pagado==null?'Vamos a ver cuánto es…':'Gracias por su compra.'}»</span></div>${panel}</div></div></div>`);bindTop()}
+function pago(){const T=G.total,den=G.c.den.slice().sort((a,b)=>a-b);
+  // modalidad: exacto si se puede formar el importe; si no, con una cantidad superior
+  const g=den.reduce((a,b)=>{while(b){[a,b]=[b,a%b]}return a});let modo=G.c.pago;if(modo==='exacto'&&T%g!==0)modo='superior';
+  const lim=G.wallet?{...G.wallet}:null;const tray=[];let pagos=0;G.payMode=modo;
+  const dibuja=()=>{const paid=tray.reduce((a,b)=>a+b,0);
+    cajaVista(`<h2>💶 Paga la compra</h2><p>${modo==='exacto'?`Paga <b>justo</b> el importe: <b>${eur(T)}</b>.`:`La compra cuesta <b>${eur(T)}</b>. Paga con billetes y monedas: puedes dar ${modo==='cambio'?'más y te devolverán el cambio':'más dinero del que cuesta'}.`}</p>
+     <div class="wallet" aria-label="Monedero">${den.slice().reverse().map(d=>{const n=lim?(lim[d]||0)-tray.filter(x=>x===d).length:null;if(lim&&!(lim[d]>0))return '';return `<button class="money ${cls(d)}" data-d="${d}" ${n===0?'disabled':''} aria-label="${eurTxt(d)}">${lbl(d)}${lim?`<span class="cnt">${n}</span>`:''}</button>`}).join('')}</div>
+     <div class="tray" aria-label="Dinero que entregas">${tray.map((d,i)=>`<button class="money ${cls(d)}" data-i="${i}" aria-label="Quitar ${eurTxt(d)}">${lbl(d)}</button>`).join('')}</div>
+     <div class="paid"><span>Entregas:</span><span>${G.c.ayudas?eur(paid):'—'}</span></div>
+     <div class="hint hintbox hidden"></div><div class="fb" id="pfb"></div>
+     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="ghost" id="pClr">Vaciar</button><button class="go green" id="pOk" style="flex:1">Pagar</button></div>`);
+    $$('.wallet .money').forEach(b=>b.onclick=()=>{tray.push(+b.dataset.d);tray.sort((a,b)=>b-a);coin();dibuja()});
+    $$('.tray .money').forEach(b=>b.onclick=()=>{tray.splice(+b.dataset.i,1);dibuja()});
+    $('#pClr').onclick=()=>{tray.length=0;dibuja()};
+    $('#pOk').onclick=()=>{const paid=tray.reduce((a,b)=>a+b,0),fb=$('#pfb'),hb=$('.hintbox');pagos++;
+      const mal=t=>{fb.className='fb no';fb.textContent=t;buzz();G.errors++;regOp('dinero',false,1);if(pagos>=2){hb.classList.remove('hidden');G.helps++;hb.innerHTML='💡 '+pistaPago(T,modo,den)}};
+      if(modo==='exacto'){if(paid===T){regOp('dinero',true,pagos-1);G.marks.exacto=true;ding();G.pagado=paid;return ticketPaso()}return mal(paid<T?`Te falta dinero: aún no llegas a ${eur(T)}.`:`Te has pasado: tienes que dar justo ${eur(T)}.`)}
+      if(paid<T)return mal(`No llega: la compra cuesta ${eur(T)}.`);
+      // ¿se podía quitar algo y seguir llegando? (no es error, solo consejo)
+      const sobra=tray.some(d=>paid-d>=T);regOp('dinero',true,pagos-1);if(paid===T)G.marks.exacto=true;ding();G.pagado=paid;
+      if(sobra)toast('💡 Truco: podías haber dado menos monedas y seguir llegando.');ticketPaso()};
+  };
+  dibuja();say(modo==='exacto'?`Paga justo ${eurTxt(T)}.`:`La compra cuesta ${eurTxt(T)}. Paga con billetes y monedas.`)}
+const cls=d=>d>=500?`bill b${d}`:d>=100?(d===200?'coin bi2':'coin bi'):d>=10?'coin au':'coin cu';
+const lbl=d=>d>=100?`${d/100}${d>=500?' €':'€'}`:`${d}<small>c</small>`;
+function pistaPago(T,modo,den){if(modo==='exacto'){const parts=[];let r=T;den.slice().reverse().forEach(d=>{while(r>=d){parts.push(d);r-=d}});return `Puedes pagar así: ${parts.map(d=>eur(d)).join(' + ')}.`}
+  const d=den.slice().reverse().find(x=>x>=T);return d?`Un ${d>=500?'billete':'moneda'} de ${eur(d)} ya es suficiente.`:`Junta billetes hasta pasar de ${eur(T)}.`}
+function devolver(){const c=G.pagado-G.total,den=[1,2,5,10,20,50,100,200,500,1000,2000];const parts=[];let r=c;den.slice().reverse().forEach(d=>{while(r>=d){parts.push(d);r-=d}});
+  cajaVista(`<h2>🪙 Tu cambio</h2><p>La cajera te devuelve <b>${eur(c)}</b>:</p><div class="wallet">${parts.map(d=>`<span class="money ${cls(d)}">${lbl(d)}</span>`).join('')}</div><button class="go green" id="cOk" style="width:100%;margin-top:12px">Guardar el cambio</button>`);
+  say(`Tu cambio: ${eurTxt(c)}.`);$('#cOk').onclick=()=>ticketPaso()}
+
+/* ======================= VALORACIÓN ======================= */
+function final(){G.phase='fin';stopTimer();const secs=Math.round((Date.now()-G.t0)/1000);
+  let st=3;if(G.errors>2)st--;if(G.errors>5)st--;if(G.helps>3)st--;if(G.timeUp)st--;st=Math.max(1,st);
+  const ins=[];
+  if(G.marks.exacto)ins.push(['💯','¡Has pagado exactamente!']);
+  if((G.evSolved||0)>0)ins.push(['⚡',G.evSolved>1?'¡Has resuelto varios imprevistos!':'¡Has resuelto un imprevisto!']);
+  if(G.budget&&!G.overBudgetOnce)ins.push(['💶','¡Has respetado tu presupuesto!']);
+  if(G.firstReview)ins.push(['🔎','¡Has encontrado todos los productos a la primera!']);
+  if(!G.helps)ins.push(['🦉','¡Sin ayudas!']);
+  if(G.deadline&&!G.timeUp)ins.push(['⏱','¡A tiempo!']);
+  const monedas=st*10+ins.length*5,xp=20+st*10+(G.evSolved||0)*10+Object.values(G.ops).reduce((a,o)=>a+o.ok*2,0);
+  // guardar progreso
+  const lvk=SET.custom?'lc':'l'+SET.lv;
+  PR.compras=(PR.compras||0)+1;PR.xp=(PR.xp||0)+xp;PR.monedas=(PR.monedas||0)+monedas;PR.ayudas=(PR.ayudas||0)+G.helps;PR.errores=(PR.errores||0)+G.errors;PR.tiempo=(PR.tiempo||0)+secs;
+  PR.best=PR.best||{};PR.best[lvk]=Math.max(PR.best[lvk]||0,st);
+  PR.ops=PR.ops||{};for(const k in G.ops){PR.ops[k+'_ok']=(PR.ops[k+'_ok']||0)+G.ops[k].ok;PR.ops[k+'_err']=(PR.ops[k+'_err']||0)+G.ops[k].err}
+  PR.imp=PR.imp||{};for(const k in (G.evLog||{}))PR.imp[k]=(PR.imp[k]||0)+G.evLog[k];
+  PR.ins=PR.ins||{};ins.forEach(([e,t])=>{PR.ins[t]=(PR.ins[t]||0)+1});
+  PR.hist=PR.hist||{};PR.hist['t'+Date.now()]={l:SET.custom?0:SET.lv,s:st,e:G.errors,a:G.helps,tm:secs,imp:G.evSolved||0,n:G.list.length};
+  const ks=Object.keys(PR.hist).sort();if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete PR.hist[k]);
+  saveProg();
+  vista(`<div class="view">${cabecera()}<div class="res"><div class="rescard">
+   <div class="big" style="font-size:4rem">🛍️</div><h1 style="font-size:2.3rem;color:var(--red)">${st===3?'¡Compra perfecta!':st===2?'¡Muy buena compra!':'¡Compra terminada!'}</h1>
+   <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+   <div class="rew"><span class="chip">🪙 +${monedas} monedas</span><span class="chip">⭐ +${xp} XP</span><span class="chip">⏱ ${Math.floor(secs/60)} min ${secs%60} s</span><span class="chip">❌ ${G.errors} fallos</span><span class="chip">💡 ${G.helps} ayudas</span></div>
+   ${ins.length?`<div class="badges">${ins.map(([e,t])=>`<span class="bdg">${e} ${t}</span>`).join('')}</div>`:''}
+   ${G.errors?`<p style="color:var(--muted);font-weight:700;margin:0">Los fallos también enseñan: la próxima vez, comprueba antes de pagar.</p>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="rOtra">🛒 Otra compra</button><button class="ghost" id="rProg">📊 Mi progreso</button><button class="ghost" id="rHome">Elegir nivel</button></div>
+  </div></div></div>`);
+  bindTop();say(`${st===3?'¡Compra perfecta!':'¡Compra terminada!'} Has ganado ${st} estrellas.`);ding();setTimeout(ding,200);
+  $('#rOtra').onclick=()=>empezar();$('#rProg').onclick=progreso;$('#rHome').onclick=portada}
+
+/* ======================= PROGRESO ======================= */
+function progreso(){G=null;const h=PR.hist||{},ks=Object.keys(h).sort().reverse();
+  const op=k=>{const o=(PR.ops||{})[k+'_ok']||0,e=(PR.ops||{})[k+'_err']||0;return {o,e,p:o+e?Math.round(o*100/(o+e)):null}};
+  const opsRows=[['suma','Suma'],['resta','Resta'],['mult','Multiplicación'],['div','División'],['comb','Combinadas'],['dinero','Pagar con dinero']].map(([k,n])=>{const r=op(k);return r.p==null?'':`<div class="bar"><span>${n}</span><span class="t"><i style="width:${r.p}%"></i></span><span>${r.p}%</span></div>`}).join('');
+  const dif=[];const pr=k=>op(k);['suma','resta','mult','div','comb','dinero'].forEach(k=>{const r=pr(k);if(r.p!=null&&r.o+r.e>=3&&r.p<60)dif.push(OPS[k]||'Pagar con dinero')});
+  vista(`<div class="view">${cabecera()}<div class="prog">
+   <h2 style="font-size:2rem">📊 Mi progreso en el súper</h2>
+   <div class="rew" style="justify-content:flex-start"><span class="chip">🛒 ${PR.compras||0} compras</span><span class="chip">⭐ ${PR.xp||0} XP</span><span class="chip">🪙 ${PR.monedas||0} monedas</span><span class="chip">💡 ${PR.ayudas||0} ayudas</span><span class="chip">⏱ ${Math.round((PR.tiempo||0)/60)} min en total</span></div>
+   <div class="stage"><h3 style="font-size:1.3rem;margin-bottom:8px">Aciertos a la primera por operación</h3>${opsRows?`<div class="bars">${opsRows}</div>`:'<p>Todavía no hay datos.</p>'}
+    ${dif.length?`<p class="hint">🔍 Le cuesta más: <b>${dif.join(', ')}</b>.</p>`:''}</div>
+   <div class="stage"><h3 style="font-size:1.3rem;margin-bottom:8px">Imprevistos resueltos</h3>${Object.keys(PR.imp||{}).length?`<div class="badges" style="justify-content:flex-start">${Object.entries(PR.imp).map(([k,v])=>`<span class="bdg">${IMP[k]||k}: ${v}</span>`).join('')}</div>`:'<p>Todavía ninguno.</p>'}</div>
+   ${Object.keys(PR.ins||{}).length?`<div class="stage"><h3 style="font-size:1.3rem;margin-bottom:8px">Insignias</h3><div class="badges" style="justify-content:flex-start">${Object.entries(PR.ins).map(([t,v])=>`<span class="bdg">${esc(t)} ×${v}</span>`).join('')}</div></div>`:''}
+   <div class="stage"><h3 style="font-size:1.3rem;margin-bottom:8px">Últimas compras</h3>${ks.length?`<div style="overflow-x:auto"><table><tr><th>Fecha</th><th>Nivel</th><th>Estrellas</th><th>Fallos</th><th>Ayudas</th><th>Imprevistos</th><th>Tiempo</th></tr>
+    ${ks.slice(0,15).map(k=>{const r=h[k],d=new Date(+k.slice(1));return `<tr><td>${d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})}</td><td>${r.l||'Pers.'}</td><td>${'★'.repeat(r.s||0)}</td><td>${r.e||0}</td><td>${r.a||0}</td><td>${r.imp||0}</td><td>${Math.floor((r.tm||0)/60)}:${String((r.tm||0)%60).padStart(2,'0')}</td></tr>`}).join('')}</table></div>`:'<p>Todavía no hay compras.</p>'}</div>
+   <div><button class="go" id="pBack">Volver</button></div></div></div>`);
+  bindTop();$('#pBack').onclick=portada}
+
+/* ======================= PANEL DEL DOCENTE ======================= */
+function panelDocente(){const c=JSON.parse(JSON.stringify(SET.custom&&SET.cfg?SET.cfg:LEVELS[SET.lv-1].cfg));
+  const ck=(name,val,lab,on)=>`<label><input type="checkbox" name="${name}" value="${val}" ${on?'checked':''}> ${lab}</label>`;
+  const rd=(name,val,lab,on)=>`<label><input type="radio" name="${name}" value="${val}" ${on?'checked':''}> ${lab}</label>`;
+  modal(`<h2>⚙️ Configuración del docente</h2><p style="color:var(--muted);font-weight:700">Parte de un nivel y ajusta lo que necesites. Se guarda en este dispositivo.</p>
+   <div class="seg" style="margin:6px 0 10px">${LEVELS.map(l=>`<button class="ghost" data-pre="${l.n}" style="min-height:38px">Nivel ${l.n}</button>`).join('')}</div>
+   <form class="cfg" id="cf" onsubmit="return false">
+    <fieldset><legend>Operaciones</legend><div class="seg">${Object.entries(OPS).map(([k,v])=>ck('ops',k,v,c.ops.includes(k))).join('')}</div></fieldset>
+    <fieldset><legend>Lista de la compra</legend><div class="seg"><label>Productos <input type="number" name="items" min="2" max="8" value="${c.items}" style="width:64px"></label>
+     ${[['uno','1 unidad'],['pocos','1 a 3 unidades'],['muchos','hasta 6 unidades']].map(([k,v])=>rd('cant',k,v,c.cant===k)).join('')}</div></fieldset>
+    <fieldset><legend>Productos que despistan en cada pasillo</legend><div class="seg">${[['pocos','Pocos'],['medio','Algunos'],['muchos','Todos']].map(([k,v])=>rd('distract',k,v,c.distract===k)).join('')}</div></fieldset>
+    <fieldset><legend>Precios</legend><div class="seg">${[['enteros','Euros enteros (sin decimales)'],['medios','De 50 en 50 céntimos'],['decimales','Con céntimos']].map(([k,v])=>rd('precios',k,v,c.precios===k)).join('')}</div>
+     <div class="seg" style="margin-top:6px">${[['bajo','Baratos'],['medio','Normales'],['alto','Más caros']].map(([k,v])=>rd('rango',k,v,c.rango===k)).join('')}</div></fieldset>
+    <fieldset><legend>Billetes y monedas disponibles</legend><div class="seg">${DEN.map(d=>ck('den',d,eur(d),c.den.includes(d))).join('')}</div></fieldset>
+    <fieldset><legend>Pago</legend><div class="seg">${[['exacto','Importe exacto'],['superior','Con más dinero (la caja da el cambio)'],['cambio','Con más dinero y calcula el cambio']].map(([k,v])=>rd('pago',k,v,c.pago===k)).join('')}</div></fieldset>
+    <fieldset><legend>Imprevistos</legend><div class="seg"><label><input type="checkbox" name="imp" ${c.imp?'checked':''}> Activar imprevistos</label>
+     ${[['baja','Pocos'],['media','Algunos'],['alta','Muchos']].map(([k,v])=>rd('freq',k,v,c.freq===k)).join('')}</div>
+     <div class="seg" style="margin-top:6px">${Object.entries(IMP).map(([k,v])=>ck('tipos',k,v,c.tipos.includes(k))).join('')}</div></fieldset>
+    <fieldset><legend>Ayudas</legend><div class="seg"><label><input type="checkbox" name="ayudas" ${c.ayudas?'checked':''}> Ayudas visuales (marcas en la lista, subtotal, importe entregado)</label><label><input type="checkbox" name="calc" ${c.calc?'checked':''}> Permitir calculadora</label>
+     <label>Tiempo <select name="tiempo">${[[0,'Sin límite'],[3,'3 min'],[5,'5 min'],[8,'8 min'],[12,'12 min']].map(([v,l])=>`<option value="${v}" ${c.tiempo==v?'selected':''}>${l}</option>`).join('')}</select></label></div></fieldset>
+   </form><p class="fb no" id="cfErr"></p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="cfPlay" style="flex:1">▶ Guardar y jugar</button><button class="ghost" id="cfSave">Guardar</button>${SET.custom?'<button class="ghost" id="cfOff">Volver a los niveles</button>':''}</div>`,{onOpen:d=>{
+    d.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{SET.custom=true;SET.cfg=JSON.parse(JSON.stringify(LEVELS[+b.dataset.pre-1].cfg));saveSet();panelDocente()});
+    const leer=()=>{const f=d.querySelector('#cf'),fd=new FormData(f);const all=n=>fd.getAll(n);
+      const n={ops:all('ops'),items:Math.max(2,Math.min(8,+fd.get('items')||4)),cant:fd.get('cant'),distract:fd.get('distract'),precios:fd.get('precios'),rango:fd.get('rango'),
+        den:all('den').map(Number),pago:fd.get('pago'),imp:!!fd.get('imp'),freq:fd.get('freq'),tipos:all('tipos'),ayudas:!!fd.get('ayudas'),calc:!!fd.get('calc'),tiempo:+fd.get('tiempo')||0};
+      if(!n.ops.length)return 'Elige al menos una operación.';if(!n.den.length)return 'Elige al menos un billete o moneda.';
+      if(n.imp&&!n.tipos.length)return 'Elige al menos un tipo de imprevisto o desactívalos.';
+      if(n.precios!=='enteros'&&!n.den.some(x=>x<100)&&n.pago==='exacto')return 'Con precios con céntimos y pago exacto hacen falta monedas de céntimos.';
+      SET.custom=true;SET.cfg=n;saveSet();return ''};
+    d.querySelector('#cfSave').onclick=()=>{const e=leer();d.querySelector('#cfErr').textContent=e;if(!e){cerrar();portada();toast('Configuración guardada')}};
+    d.querySelector('#cfPlay').onclick=()=>{const e=leer();d.querySelector('#cfErr').textContent=e;if(!e){cerrar();empezar()}};
+    const off=d.querySelector('#cfOff');if(off)off.onclick=()=>{SET.custom=false;saveSet();cerrar();portada()}}})}
+
+/* calculadora sencilla (si el docente la permite) */
+function calculadora(){let c=$('.calc');if(c){c.remove();return}
+  c=document.createElement('div');c.className='calc';let s='';
+  c.innerHTML=`<div class="kpd"><span class="v">0</span></div><div class="kpk" style="margin-top:6px">${['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+','C'].map(k=>`<button data-c="${k}">${k}</button>`).join('')}</div>`;document.body.append(c);
+  const v=c.querySelector('.v');c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;
+    if(k==='C')s='';else if(k==='='){try{const r=Function('"use strict";return ('+s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.')+')')();s=String(Math.round(r*100)/100).replace('.',',')}catch(e){s=''}}else s+=k;v.textContent=s||'0'});
+  if(G)G.helps++}
+
+/* pruebas automáticas */
+window.__SUP={get G(){return G},pago,progreso,panelDocente,CAT,BYID,LEVELS,SET,eur,parseEur,empezar,caja,meter,evento,total,presupuestoMin,tienda};
+portada();
+</script>
+</body>
+</html>
