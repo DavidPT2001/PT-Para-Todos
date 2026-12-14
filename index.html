@@ -936,6 +936,8 @@
   .hb-plaque{font-size:calc(var(--u)*40)}
   /* ================= RUTA NUEVA ================= */
   .lx-cards{grid-template-columns:repeat(var(--np,5),1fr)} .lx-path{grid-template-columns:repeat(var(--np,5),1fr)}
+  @media (max-width:430px){.brand>span{display:none}}
+  @media (min-width:761px) and (max-width:940px){.lx-grid{grid-template-columns:1fr} .lx-tiles{grid-template-columns:repeat(auto-fill,52px); justify-content:center} .lx-etapa{flex-direction:row; flex-wrap:wrap; justify-content:center; padding:34px 10px 12px; margin-top:28px} .lx-cards,.lx-path{grid-template-columns:repeat(var(--np,5),minmax(0,1fr))} .lx-card{min-width:0} .lx-nm{overflow-wrap:anywhere} .lx-chips{max-width:none; gap:2px} .lx-chips i{font-size:.8rem; padding:0 4px}}
   @media (min-width:761px){.lx-cards[style*="--np:2"],.lx-cards[style*="--np:3"]{max-width:76%; margin:0 auto}}
   .lx-ltile.long{font-size:.62em !important; padding:0 .25em; letter-spacing:-.01em}
   .lx-t,.lx-c,.hb-t{overflow:hidden; white-space:nowrap}
