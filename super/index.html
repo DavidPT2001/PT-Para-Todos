@@ -292,7 +292,7 @@ body:has(.view.menu) #ptBadge{top:10px!important;bottom:auto!important;left:12px
 @media(max-width:560px){.m-chips{grid-template-columns:1fr 1fr}.m-chip{font-size:.85rem}.m-chip img{height:32px;width:32px}.m-toldo{height:52px;background-size:auto 52px}.m-lvb small{font-size:.8rem}.m-lvb{padding:6px 8px 12px}.m-prog,.m-volver{font-size:1.2rem;padding:8px 10px}}
 
 /* ---------- dinero en SVG ---------- */
-.money.svgw{background:none!important;box-shadow:none!important;border:0!important;width:auto!important;height:auto!important;padding:0;touch-action:none;cursor:grab;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.money.svgw{background:none!important;box-shadow:none!important;border:0!important;width:auto!important;height:auto!important;padding:0;touch-action:none;cursor:grab;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .money.svgw .svgm{width:calc(var(--w)*1px*var(--ms,1));height:auto;display:block}
 .money.svgw:disabled{filter:grayscale(.7);opacity:.35}
 .money.cogido{opacity:.35}
@@ -923,44 +923,28 @@ function cajaVista(panel){G.phase='caja';
   vista(`<div class="view">${cabecera(`${G.budget?`<span class="chip">💶 Presupuesto ${eur(G.budget)}</span>`:''}`)}<div class="till"><div>${ticketHTML(G.rev)}</div>
    <div class="stage"><div class="cashier"><span class="f">🧑‍💼</span><span>Cajera: «${G.pagado==null?'Vamos a ver cuánto es…':'Gracias por su compra.'}»</span></div>${panel}</div></div></div>`);bindTop()}
 /* ---------------- billetes y monedas en SVG (inspirados en los euros, sin copiarlos) ---------------- */
-const MON_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <radialGradient id="gCu" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#e08a4e"/><stop offset="1" stop-color="#9a4a1c"/></radialGradient>
- <radialGradient id="gAu" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#f2c94a"/><stop offset="1" stop-color="#a87b10"/></radialGradient>
- <radialGradient id="gAg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd5dc"/><stop offset="1" stop-color="#7d8792"/></radialGradient>
- <linearGradient id="gHolo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef3"/><stop offset=".25" stop-color="#c9f0ff"/><stop offset=".5" stop-color="#f6e7ff"/><stop offset=".75" stop-color="#dff7d8"/><stop offset="1" stop-color="#c5ccd4"/></linearGradient>
- ${[['b500','#b9c1b2','#8a957f'],['b1000','#f4a596','#d0584c'],['b2000','#9fc3ef','#3c74bd'],['b5000','#f9c98a','#e07f22']].map(([i,a,b])=>`<linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>`).join('')}
- <symbol id="estrella" viewBox="-1 -1 2 2"><path d="M0,-1 .24,-.31 .95,-.31 .38,.12 .59,.81 0,.38 -.59,.81 -.38,.12 -.95,-.31 -.24,-.31Z"/></symbol>
-</defs></svg>`;
-document.body.insertAdjacentHTML('beforeend',MON_DEFS);
 const COIN_MM={1:16.25,2:18.75,5:21.25,10:19.75,20:22.25,50:24.25,100:23.25,200:25.75},BILL_W={500:120,1000:127,2000:133,5000:140};
 const estrellas=(cx,cy,r,s,fill,n=12)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2-Math.PI/2;return `<use href="#estrella" x="${(cx+r*Math.cos(a)-s).toFixed(2)}" y="${(cy+r*Math.sin(a)-s).toFixed(2)}" width="${2*s}" height="${2*s}" fill="${fill}"/>`}).join('');
 function svgDinero(d){
-  if(d>=500){const w=BILL_W[d],h=Math.round(w*.54),v=d/100,g='b'+d;
-    return `<svg class="svgm" viewBox="0 0 140 76" style="--w:${w}" role="img" aria-label="Billete de ${v} euros">
-     <rect x="1" y="1" width="138" height="74" rx="5" fill="url(#${g})" stroke="rgba(0,0,0,.25)"/>
-     <g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".6">${[10,16,22,28,34].map(r=>`<ellipse cx="56" cy="40" rx="${r*1.6}" ry="${r}"/>`).join('')}</g>
-     <path d="M34 66V40a10 10 0 0 1 20 0v26M56 66V40a10 10 0 0 1 20 0v26M78 66V44a8 8 0 0 1 16 0v22" fill="rgba(0,0,0,.12)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
-     <path d="M30 66h68" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
-     <ellipse cx="117" cy="38" rx="11" ry="15" fill="#fff" fill-opacity=".22"/>
-     <rect x="100" y="0" width="7" height="76" fill="url(#gHolo)" opacity=".9"/>
-     <g>${estrellas(20,16,8,1.6,'#ffd84a')}</g>
-     <text x="6" y="70" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="9" fill="#fff" fill-opacity=".9" letter-spacing="1">EURO</text>
-     <text x="56" y="28" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="30" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.2" paint-order="stroke">${v}</text>
-     <text x="132" y="16" text-anchor="end" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff" stroke="rgba(0,0,0,.3)" stroke-width=".8" paint-order="stroke">${v}</text>
-     <text x="132" y="70" text-anchor="end" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff" fill-opacity=".85">${v} €</text>
-     <rect x="3.5" y="3.5" width="133" height="69" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/></svg>`}
-  const mm=COIN_MM[d],px=Math.round(mm*2.55),euro=d>=100,v=euro?d/100:d;
-  const ext=d===200?'url(#gAg)':d===100?'url(#gAu)':d>=10?'url(#gAu)':'url(#gCu)',int=d===200?'url(#gAu)':d===100?'url(#gAg)':ext;
-  const tinta=d<10?'#6b2f0c':'#6b4a05',dent=d===20?`<g fill="rgba(0,0,0,.18)">${Array.from({length:7},(_,i)=>{const a=i/7*Math.PI*2;return `<circle cx="${50+48*Math.cos(a)}" cy="${50+48*Math.sin(a)}" r="3.2"/>`}).join('')}</g>`:'';
-  return `<svg class="svgm" viewBox="0 0 100 100" style="--w:${px}" role="img" aria-label="Moneda de ${euro?v+(v===1?' euro':' euros'):v+' céntimos'}">
-    <circle cx="50" cy="50" r="48" fill="${ext}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
-    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2.5" stroke-dasharray="1.2 1.6"/>${dent}
-    <circle cx="50" cy="50" r="${euro?31:40}" fill="${int}" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>
-    ${euro?'':`<g>${estrellas(50,50,34,2.6,tinta,12)}</g>`}
-    <text x="50" y="${euro?57:56}" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="${euro?30:32}" fill="${euro?'#3d3f45':tinta}" fill-opacity=".85">${v}</text>
-    <text x="50" y="${euro?72:73}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${euro?9:8.5}" letter-spacing="1" fill="${euro?'#3d3f45':tinta}" fill-opacity=".8">${euro?'EURO':'CENT'}</text>
-    ${euro?estrellas(50,50,40,2.4,'#5b5d63',12):''}
-    <ellipse cx="36" cy="30" rx="18" ry="9" fill="#fff" fill-opacity=".25" transform="rotate(-30 36 30)"/></svg>`}
+  const F='font-family="Baloo 2,Nunito,sans-serif" font-weight="800"';
+  if(d>=500){const [a,b]={500:['#d9dcd3','#a9b2a0'],1000:['#f6b3a8','#d8635a'],2000:['#a9c9f2','#4f86c6'],5000:['#ffc98e','#e08a2c']}[d],id='gb'+d;
+    return `<svg class="svgm" viewBox="0 0 100 56" style="--w:100" role="img" aria-label="Billete de ${d/100} euros">
+     <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+     <rect x="1" y="1" width="98" height="54" rx="8" fill="url(#${id})" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
+     <text x="50" y="35" text-anchor="middle" ${F} font-size="19" fill="#3a2a00">${d/100} €</text></svg>`}
+  const big=d===200,size=d===200?62:d>=100?56:d>=10?56:46,id='gc'+d;
+  let fill;
+  if(d===200)fill=`<radialGradient id="${id}"><stop offset=".52" stop-color="#c9ced6"/><stop offset=".53" stop-color="#ffe58a"/></radialGradient>`;
+  else if(d===100)fill=`<radialGradient id="${id}"><stop offset=".52" stop-color="#ffe58a"/><stop offset=".53" stop-color="#c9ced6"/></radialGradient>`;
+  else if(d>=10)fill=`<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#d4a017"/></radialGradient>`;
+  else fill=`<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f6b37a"/><stop offset="1" stop-color="#c06a2b"/></radialGradient>`;
+  const tinta=d<10?'#4a2306':'#3a2a00',euro=d>=100;
+  return `<svg class="svgm" viewBox="0 0 100 100" style="--w:${size}" role="img" aria-label="Moneda de ${euro?d/100+(d===100?' euro':' euros'):d+' céntimos'}">
+    <defs>${fill}<clipPath id="k${d}"><circle cx="50" cy="50" r="48"/></clipPath></defs>
+    <circle cx="50" cy="50" r="48" fill="url(#${id})"/>
+    <rect x="0" y="86" width="100" height="14" fill="rgba(0,0,0,.18)" clip-path="url(#k${d})"/>
+    ${euro?`<text x="50" y="${big?60:61}" text-anchor="middle" ${F} font-size="${big?30:32}" fill="${tinta}">${d/100}€</text>`
+      :`<text x="50" y="52" text-anchor="middle" ${F} font-size="34" fill="${tinta}">${d}</text><text x="50" y="80" text-anchor="middle" ${F} font-size="20" fill="${tinta}">c</text>`}</svg>`}
 /* arrastrar o tocar: un toque hace la acción; arrastrar hasta la zona también */
 function arrastrable(el,zona,accion){let st=null,fantasma=null,arr=false;
   el.addEventListener('pointerdown',e=>{if(el.disabled)return;st={x:e.clientX,y:e.clientY};arr=false;try{el.setPointerCapture(e.pointerId)}catch(_){}});
