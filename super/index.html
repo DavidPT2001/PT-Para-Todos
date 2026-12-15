@@ -194,6 +194,34 @@ button:disabled{opacity:.5;cursor:default}
 
 .mbar button{display:flex;align-items:center;justify-content:center;gap:6px}.mbar img{height:26px}
 @media(max-width:440px){.rrow{--rh:160px}.rack{--post:20px}}
+
+/* ---------- muebles: nevera y panadería ---------- */
+.pk.crate .em{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;letter-spacing:0;padding:0;gap:0 2px}.prod .art .pk.crate .em img{position:static;height:.95em;width:.95em;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
+.mbf{filter:hue-rotate(150deg) saturate(.85) brightness(1.05) drop-shadow(0 5px 4px rgba(0,0,0,.45))!important}
+.sign .ic.circ{background:#fff}.sign .ic.bare{background:none;border:0;box-shadow:none;width:auto}.sign .ic.bare img{max-width:none;max-height:100%;height:62px}
+.m-nev{--post:56px;box-shadow:0 14px 24px rgba(20,50,90,.25)}
+.m-nev .rtop{height:82px;border-image:url(ui/nev_techo.webp) 0 90 fill / 0 var(--post) stretch;position:relative}
+.m-nev .rrow{--rh:220px;border-image:url(ui/nev_fila.webp) 0 90 fill / 0 var(--post) stretch}
+.m-nev .rbot{height:64px;border-image:url(ui/nev_base.webp) 0 90 fill / 0 var(--post) stretch;border-radius:0 0 14px 14px}
+.copo{position:absolute;top:8px;height:42px}.copo.a{left:22%}.copo.b{right:22%}
+.nsig{border:4px solid #e3cfae!important;border-image:none!important;background:linear-gradient(#fffaf0,#f7ead2)!important;border-radius:22px!important;padding:6px 34px 6px 20px!important;height:auto!important;top:-58px;box-shadow:0 5px 0 #d9c19b!important}
+.nsig img{height:64px}
+.m-pan{--post:44px;--cap:80px;box-shadow:0 14px 24px rgba(90,45,10,.3)}
+.m-pan .rtop{height:90px;border-width:0 var(--cap);border-image:url(ui/pan_techo.webp) 0 110 fill / 0 var(--cap) round}
+.m-pan .rrow{--rh:160px;border-image:url(ui/pan_fila.webp) 0 55 fill / 0 var(--post) stretch}
+.m-pan .rbot{height:28px;border-image:url(ui/pan_base.webp) 0 55 fill / 0 var(--post) stretch}
+.prod.nom .art{bottom:20%;height:72%}
+.m-pan .prod.nom .art{bottom:16%;height:80%;left:-7%;right:-7%}
+.m-pan .prod .mb{top:22%}.sign .ic.bare{width:auto!important;height:auto!important}.m-nev .prod .mb{top:14%}
+.m-pan .bay{gap:0 clamp(10px,2vw,26px);padding:0 10px}
+.prod .lbl{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;background:#fffaf0;border:2px solid #ead7b6;border-radius:14px;padding:3px 12px 5px;box-shadow:0 3px 0 rgba(0,0,0,.15);min-width:58%;z-index:2}
+.prod .lbl b{font-family:"Baloo 2";font-weight:800;font-size:clamp(.85rem,1.3vw,1.1rem);line-height:1.1;white-space:nowrap;color:#2b2118}
+.prod .lbl .tag{position:static;transform:none;padding:0 12px;font-size:clamp(.9rem,1.4vw,1.15rem)}
+.m-pan .prod .lbl{bottom:0;min-width:0;background:none;border:0;box-shadow:none;padding:0;gap:3px}.m-pan .prod .lbl b{background:#fffaf0;border-radius:999px;padding:1px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.m-nev .prod .lbl{bottom:1%}
+@media(max-width:980px){.m-nev{--post:30px}.m-nev .rtop{height:56px}.m-nev .rrow{--rh:190px}.m-nev .rbot{height:40px}.copo{height:30px;top:6px}
+ .m-pan{--post:26px;--cap:56px}.m-pan .rtop{height:62px}.m-pan .rrow{--rh:140px}.nsig img{height:48px}.sign .ic.bare img{height:46px}}
+@media(max-width:440px){.prod .lbl{min-width:80%;padding:2px 6px 4px}.prod .lbl b{font-size:.78rem}}
 /* ---------- ventanas ---------- */
 .ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -326,12 +354,12 @@ const CAT=[
  ['barra','Barra de pan','barra de pan','barras de pan','🥖','pan','pan',90,0],['molde','Pan de molde','pan de molde','panes de molde','🍞','pan','pan',160,0],
  ['cruasan','Cruasanes','cruasán','cruasanes','🥐','pan','bolleria',80,1],['magdalena','Magdalenas','paquete de magdalenas','paquetes de magdalenas','🧁','pan','bolleria',190,0],
  ['galletas','Galletas','paquete de galletas','paquetes de galletas','🍪','pan','galletas',160,0],['rosquilla','Rosquillas','paquete de rosquillas','paquetes de rosquillas','🍩','pan','bolleria',210,0],
- ['tarta','Tarta','tarta','tartas','🎂','pan','tarta',900,0],['galletasc','Galletas de chocolate','paquete de galletas de chocolate','paquetes de galletas de chocolate','🍪','pan','galletas',190,0],
+ ['tarta','Bizcocho','bizcocho','bizcochos','🎂','pan','tarta',600,0],['bollos','Bollos','bollo','bollos','🍞','pan','pan',35,1],['tostadas','Pan tostado','paquete de pan tostado','paquetes de pan tostado','🍞','pan','pan',150,0],
  ['leche','Leche','brik de leche','briks de leche','🥛','lac','leche',95,0],['yogur','Yogures','yogur','yogures','🍶','lac','postre',45,1],
  ['flan','Flanes','flan','flanes','🍮','lac','postre',60,1],['queso','Queso','queso','quesos','🧀','lac','queso',320,0],
  ['mantequilla','Mantequilla','mantequilla','mantequillas','🧈','lac','mantequilla',210,0],['huevos','Huevos','docena de huevos','docenas de huevos','🥚','lac','huevos',240,0],
  ['agua','Agua','botella de agua','botellas de agua','💧','beb','agua',50,0],['zumo','Zumo','brik de zumo','briks de zumo','🧃','beb','zumo',120,0],
- ['refresco','Refresco','lata de refresco','latas de refresco','🥤','beb','refresco',80,0],['batido','Batido','batido','batidos','🧋','beb','zumo',110,0],
+ ['refresco','Refresco','lata de refresco','latas de refresco','🥤','beb','refresco',80,0],['batido','Batido','batido','batidos','🧋','beb','zumo',110,0],['tehelado','Té helado','botella de té helado','botellas de té helado','🧋','beb','refresco',120,0],['limonada','Limonada','botella de limonada','botellas de limonada','🍋','beb','refresco',110,0],
  ['cafe','Café','paquete de café','paquetes de café','☕','beb','cafe',350,0],['te','Té','caja de té','cajas de té','🍵','beb','cafe',220,0],
  ['arroz','Arroz','paquete de arroz','paquetes de arroz','🍚','des','cereal',130,0],['pasta','Pasta','paquete de pasta','paquetes de pasta','🍝','des','cereal',110,0],
  ['aceite','Aceite','botella de aceite','botellas de aceite','🫒','des','aceite',650,0],['sal','Sal','paquete de sal','paquetes de sal','🧂','des','condimento',40,0],
@@ -495,19 +523,28 @@ let TT=null;function stopTimer(){clearInterval(TT);TT=null}
 function tiempoChip(){if(!G.deadline)return '';const s=Math.max(0,Math.round((G.deadline-Date.now())/1000));return `<span class="chip ${s<60?'warn':''}" id="tchip">⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`}
 
 /* ---------------- dibujo de productos ---------------- */
-const IMGS=new Set(['guisantes','gambas','fritas','fritas_mb','pizza','pescado','polos','helado','hielo']);
-const imgDe=p=>IMGS.has(p.id)?p.id:null;
+const IMGS=new Set(['guisantes','gambas','fritas','fritas_mb','pizza','pescado','polos','helado','hielo',
+ 'atun','palomitas','sal','lentejas','chocolate','chocolate_mb','arroz','pasta','miel','aceite','cereales',
+ 'zumo','agua','refresco','te','tehelado','limonada','huevos','mantequilla','yogur','flan','queso','leche',
+ 'cruasan','barra','bollos','tostadas','molde','magdalena','galletas','rosquilla','tarta']);
+/* mueble de cada sección: estantería de madera, nevera o panadería con toldo */
+const MUEBLE={fru:'rack',pan:'pan',lac:'nev',beb:'rack',des:'rack',con:'rack'};
+const SIG={fru:['fru','circ'],pan:['pan','bare'],lac:['lac','bare'],beb:['sig_beb','full'],des:['sig_des','full'],con:['con','full']};
+const imgDe=p=>IMGS.has(p.id)?p.id:(p.mb&&IMGS.has(p.id.replace('_mb',''))?p.id.replace('_mb',''):null);
+const mbFiltro=p=>p.mb&&!IMGS.has(p.id)&&MUEBLE[p.sec]==='rack';
 const hueDe=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
-function arte(p){const k=imgDe(p);if(k)return `<img src="img/${k}.webp" alt="" loading="lazy" draggable="false">`;
+function arte(p){const k=imgDe(p);if(k)return `<img src="img/${k}.webp" alt="" loading="lazy" draggable="false" ${mbFiltro(p)?'class="mbf"':''}>`;
   const h=p.mb?212:hueDe(p.tipo+p.id);
-  if(p.sec==='fru'&&!p.mb)return `<span class="pk crate"><span class="em">${p.e}${p.e}${p.e}</span><span class="lb">${esc(p.nm)}</span></span>`;
+  if(p.sec==='fru'&&!p.mb){const i=ICO[p.id]?`<img src="ui/${ICO[p.id]}.webp" alt="">`:p.e;return `<span class="pk crate"><span class="em">${i}${i}${i}</span><span class="lb">${esc(p.nm)}</span></span>`}
   return `<span class="pk" style="--h:${h}"><span class="lb">${esc(p.nm)}</span><span class="em">${p.e}</span></span>`}
-const ICO={fritas:'i_fritas',agua:'i_agua',lentejas:'i_lentejas',cruasan:'i_cruasan',limon:'i_limon',manzana:'fru',queso:'lac',atun:'des'};
+const ICO={fritas:'i_fritas',agua:'i_agua',lentejas:'i_lentejas',cruasan:'i_cruasan',limon:'i_limon',manzana:'fru',queso:'i_queso',
+ rosquilla:'i_rosquilla',patata:'i_patata',chocolate:'i_chocolate',guisantes:'i_guisantes',te:'i_te',leche:'i_leche',zumo:'i_zumo',refresco:'i_refresco',
+ barra:'i_barra',magdalena:'i_magdalena'};
 function icono(p){const k=imgDe(p),b=p.id.replace('_mb','');if(ICO[b])return `<img src="ui/${ICO[b]}.webp" alt="">`;if(k)return `<img src="img/${k}.webp" alt="">`;return p.e}
 function thumb(p){const k=imgDe(p);return `<span class="th">${k?`<img src="img/${k}.webp" alt="">`:p.e}</span>`}
-const nCol=()=>{const w=innerWidth;return w<440?2:w<760?3:4};
-const filas=ids=>{const n=nCol(),r=[];for(let i=0;i<ids.length;i+=n)r.push(ids.slice(i,i+n));return r.length?r:[[]]};
-let _nc=null;addEventListener('resize',()=>{const n=nCol();if(n!==_nc){_nc=n;if(G&&G.phase==='tienda'&&!$('#ov'))draw()}});
+const nCol=sec=>{const w=innerWidth;const n=w<440?2:w<760?3:4;return MUEBLE[sec]==='nev'?Math.min(3,n):n};
+const filas=(ids,sec)=>{const n=nCol(sec),r=[];for(let i=0;i<ids.length;i+=n)r.push(ids.slice(i,i+n));return r.length?r:[[]]};
+let _nc=null;addEventListener('resize',()=>{const n=nCol(G&&G.sec);if(n!==_nc){_nc=n;if(G&&G.phase==='tienda'&&!$('#ov'))draw()}});
 function tienda(){G.phase='tienda';draw();
   if(G.deadline&&!TT)TT=setInterval(()=>{const c=$('#tchip');const s=Math.round((G.deadline-Date.now())/1000);
     if(c){c.outerHTML=tiempoChip()}if(s<=0&&!G.timeUp){G.timeUp=true;stopTimer();say('¡Se acabó el tiempo! Ve a la caja.');modal(`<div class="big">⏰</div><h2>¡Se acabó el tiempo!</h2><p>Ve a la caja con lo que llevas en la cesta.</p><button class="go" id="mOk" style="width:100%">Ir a la caja</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();caja()}})}},1000)}
@@ -518,9 +555,9 @@ function draw(){if(!G||G.phase!=='tienda')return;
   vista(`<div class="view tv">${cabecera(extra)}
    <div class="shop">
     <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><img src="ui/${x.id==='con'?'con':x.id}.webp" alt="">${x.nm}</button>`).join('')}</nav>
-    <main class="shelf"><div class="rack"><div class="sign"><span class="ic ${s.id==='con'?'full':''}"><img src="ui/${s.id}.webp" alt=""></span><h2>${s.nm}</h2></div><div class="rtop"></div>
-     ${filas(ids).map(r=>`<div class="rrow"><div class="bay" style="--n:${nCol()}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
-      return `<button class="prod ${G.agot.has(id)?'out':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></button>`}).join('')}</div></div>`).join('')}<div class="rbot"></div></div>
+    <main class="shelf"><div class="rack m-${MUEBLE[s.id]}">${MUEBLE[s.id]==='nev'?`<div class="sign nsig"><img src="ui/lac.webp" alt=""><h2>${s.nm}</h2></div>`:`<div class="sign"><span class="ic ${SIG[s.id][1]}"><img src="ui/${SIG[s.id][0]}.webp" alt=""></span><h2>${s.nm}</h2></div>`}<div class="rtop">${MUEBLE[s.id]==='nev'?'<img class="copo a" src="ui/copo.webp" alt=""><img class="copo b" src="ui/copo.webp" alt="">':''}</div>
+     ${filas(ids,s.id).map(r=>`<div class="rrow"><div class="bay" style="--n:${nCol(s.id)}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];const conNom=MUEBLE[s.id]!=='rack'&&imgDe(p);
+      return `<button class="prod ${G.agot.has(id)?'out':''} ${conNom?'nom':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span>${conNom?`<span class="lbl"><b>${esc(p.nm)}</b><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></span>`:`<span class="tag ${up?'up':''}">${eur(G.prices[id])}</span>`}</button>`}).join('')}</div></div>`).join('')}<div class="rbot"></div></div>
      <p class="shint"><i>i</i>${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
     <aside class="side"><div class="pane"><h3><img src="ui/lista.webp" alt=""> Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
      <div class="pane" style="flex:1"><h3><img src="ui/cesta.webp" alt=""> Mi cesta</h3>${cestaHTML()}</div>
