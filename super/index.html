@@ -251,6 +251,45 @@ button:disabled{opacity:.5;cursor:default}
 .prod.ep.out{filter:grayscale(1);opacity:.55}
 @media(min-width:981px){.tv .shelf{display:flex;flex-direction:column;justify-content:center}}
 @media(max-width:980px){.tv .shelf{padding-top:62px}.scene{min-width:600px}}
+
+/* ---------- menú de inicio ---------- */
+.view.menu{position:relative;overflow:hidden;background:linear-gradient(#fde6b9 0,#fde9c2 58%,#fbf1d9 58%,#fcf4e2 100%);min-height:100dvh}
+.m-toldo{position:absolute;left:0;right:0;top:0;height:76px;background:url(ui/m_toldo.webp) 0 0/auto 76px repeat-x;z-index:1}
+.m-dec{position:absolute;top:80px;height:min(62vh,520px);z-index:0;pointer-events:none}
+.m-dec.l{left:0;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.m-dec.r{right:0;-webkit-mask-image:linear-gradient(270deg,#000 70%,transparent);mask-image:linear-gradient(270deg,#000 70%,transparent)}
+.m-voz.voz{position:absolute;top:10px;right:12px;z-index:5}
+body:has(.view.menu) #ptBadge{top:10px!important;bottom:auto!important;left:12px!important}
+.m-in{position:relative;z-index:2;max-width:1260px;margin:0 auto;padding:18px clamp(10px,2.5vw,30px) 24px;display:grid;gap:clamp(12px,2vh,22px)}
+.m-tit{margin:0;text-align:center;line-height:0}.m-tit img{width:min(100%,900px);height:auto;filter:drop-shadow(0 8px 10px rgba(120,70,20,.18))}
+.m-lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
+.m-lv{display:flex;flex-direction:column;padding:0;border:4px solid var(--c);border-radius:22px;background:#fffaf0;overflow:hidden;box-shadow:0 6px 0 var(--c2),0 10px 18px rgba(0,0,0,.12);transition:transform .15s;text-align:center;min-height:0}
+.m-lv:hover{transform:translateY(-4px)}
+.m-lvh{background:linear-gradient(var(--c),var(--c2));color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(1.3rem,2.2vw,1.9rem);padding:4px 0 2px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.m-lvb{display:grid;justify-items:center;gap:6px;padding:8px 12px 14px;flex:1;align-content:start}
+.m-lvb b{font-family:"Baloo 2";font-weight:800;font-size:clamp(1.05rem,1.6vw,1.4rem);color:#3a1d0e;line-height:1.1}
+.m-lvb img{height:clamp(70px,9vw,104px);width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.15))}
+.m-lvb small{font-weight:700;color:#2b2118;font-size:clamp(.82rem,1.05vw,.98rem);line-height:1.3}
+.m-st{font-size:1.6rem;letter-spacing:4px;line-height:1}.m-st i{font-style:normal;color:#e6dccb;-webkit-text-stroke:1px #cdbfa8}.m-st i.on{color:#ffcc24;-webkit-text-stroke:1px #e0a30e}
+.m-jugar{margin-top:4px;background:linear-gradient(var(--c),var(--c2));color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(1.3rem,2vw,1.7rem);border-radius:999px;padding:2px 0;width:82%;box-shadow:0 4px 0 rgba(0,0,0,.22);text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.m-custom{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#fffaf0;border:3px solid #f0d9a8;border-radius:18px;padding:8px 14px;font-weight:800}
+.m-bot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.m-cfg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#fff1d6;border:3px solid #f3d29a;border-radius:24px;padding:12px 16px;box-shadow:0 5px 0 #ecc785}
+.m-cfgt{display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:0 14px 0 0;border-right:2px solid #ecc785;border-radius:0}
+.m-cfgt img{width:clamp(62px,6vw,90px)}
+.m-cfgt b{display:block;font-family:"Baloo 2";font-weight:800;font-size:clamp(1.2rem,1.9vw,1.7rem);color:#5a2a10;line-height:1.05}
+.m-cfgt small{display:block;font-weight:700;color:#6b4a2e;font-size:.9rem;max-width:15em;margin-top:4px}
+.m-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m-chip{display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid #f0d6a8;border-radius:16px;padding:6px 10px;text-align:left;box-shadow:0 3px 0 #ecd0a0;font-size:.95rem;line-height:1.15}
+.m-chip img{height:40px;width:40px;object-fit:contain;flex:none}.m-chip b{font-weight:900}
+.m-side{display:grid;gap:12px}
+.m-prog{display:flex;align-items:center;gap:12px;justify-content:center;background:#fffaf0;border:3px solid #ecd0a0;border-radius:20px;padding:10px 22px;font-family:"Baloo 2";font-weight:800;font-size:1.45rem;color:#3a1d0e;box-shadow:0 4px 0 #e2c391}
+.m-prog img{height:44px}
+.m-volver{background:linear-gradient(#3a8ae6,#1f62b8);color:#fff;border:3px solid #1a4f95;border-radius:20px;padding:8px 22px;font-family:"Baloo 2";font-weight:800;font-size:1.6rem;box-shadow:0 5px 0 #143f78;display:flex;align-items:center;justify-content:center;gap:10px}
+.m-volver span{font-size:1.5rem;line-height:1}
+@media(max-width:1180px){.m-dec{display:none}}
+@media(max-width:900px){.m-lvls{grid-template-columns:repeat(2,minmax(0,1fr))}.m-bot{grid-template-columns:1fr}.m-side{grid-template-columns:1fr 1fr}.m-cfg{grid-template-columns:1fr}.m-cfgt{border-right:0;border-bottom:2px solid #ecc785;padding:0 0 10px}}
+@media(max-width:560px){.m-chips{grid-template-columns:1fr 1fr}.m-chip{font-size:.85rem}.m-chip img{height:32px;width:32px}.m-toldo{height:52px;background-size:auto 52px}.m-lvb small{font-size:.8rem}.m-lvb{padding:6px 8px 12px}.m-prog,.m-volver{font-size:1.2rem;padding:8px 10px}}
 /* ---------- ventanas ---------- */
 .ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -461,8 +500,11 @@ function nuevaPartida(){
   // estanterías: productos de la lista + distractores
   const nd={pocos:2,medio:4,muchos:99}[c.distract]||4;
   const shelf={};SECC.forEach(s=>{const mine=list.filter(l=>BYID[l.id].sec===s.id).map(l=>l.id);
-    const dis=shuffle(okP.filter(p=>p.sec===s.id&&!mine.includes(p.id))).slice(0,nd).map(p=>p.id);
     const ext=mine.map(id=>mb[id]&&BYID[id+'_mb']?id+'_mb':null).filter(Boolean);
+    // al menos 4 productos en cada sección, aunque haya pocos que despisten
+    const quiero=Math.max(nd,4-mine.length-ext.length);
+    let dis=shuffle(okP.filter(p=>p.sec===s.id&&!mine.includes(p.id))).slice(0,quiero).map(p=>p.id);
+    if(dis.length<quiero)dis=dis.concat(shuffle(CAT.filter(p=>p.sec===s.id&&!mine.includes(p.id)&&!dis.includes(p.id))).slice(0,quiero-dis.length).map(p=>p.id));
     shelf[s.id]=shuffle([...mine,...dis,...ext])});
   G={c,prices,orig:{...prices},list,cart:[],shelf,sec:list.length?BYID[list[0].id].sec:'fru',agot:new Set(),budget:null,wallet:null,
     acts:0,events:[],evDone:[],evQueue:[],errors:0,helps:0,t0:Date.now(),ops:{},marks:{},firstReview:true,overBudgetOnce:false,timeUp:false,
@@ -518,19 +560,28 @@ function bindTop(){const h=$('#bHome');if(h)h.onclick=()=>{if(G&&G.phase!=='fin'
   const c=$('#bCalc');if(c)c.onclick=calculadora}
 
 /* ---------------- portada ---------------- */
-function portada(){G=null;
+function portada(){G=null;stopTimer();
   const best=l=>(PR.best||{})['l'+l]||0;
-  vista(`<div class="view">${cabecera()}
-   <div class="home"><div class="homecard">
-    <div class="hero"><div><h1>¡Vamos al súper!</h1><p>Recorre los pasillos, encuentra lo de tu lista, resuelve los imprevistos y paga en la caja.</p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">🧠 Planificar</span><span class="chip">💶 Dinero</span><span class="chip">🧮 Cálculo</span><span class="chip">⚡ Imprevistos</span></div></div>
-     <div class="art">🛒🍎<br>🧀🥖</div></div>
-    <div class="levels">${LEVELS.map(l=>`<button class="lvc" data-l="${l.n}" style="--c:${l.c}"><span class="n">Nivel ${l.n}</span><b>${l.nm}</b><small>${l.d}</small><span class="st">${'★'.repeat(best(l.n))}${'☆'.repeat(3-best(l.n))}</span></button>`).join('')}</div>
-    <div class="homebar"><button class="ghost" id="bCfg">⚙️ Configuración del docente${SET.custom?' · <b>activa</b>':''}</button><button class="ghost" id="bProg">📊 Mi progreso</button>${SET.custom?'<button class="go" id="bCustom">▶ Jugar con mi configuración</button>':''}</div>
-   </div></div></div>`);
-  bindTop();
-  $$('.lvc').forEach(b=>b.onclick=()=>{SET.lv=+b.dataset.l;SET.custom=false;saveSet();empezar()});
-  $('#bCfg').onclick=panelDocente;$('#bProg').onclick=progreso;
+  const ILU=['m_carro','m_bolsa','m_calc','m_cesta'],COL=[['#62bd3c','#3f8f22'],['#2f80da','#1d5fae'],['#f8951f','#d0700a'],['#d93c72','#ab2453']];
+  const CH=[['m_ops','Operaciones','(+, −, ×, ÷, mixtas)'],['m_caja','Número de','productos'],['m_moneda','Precios y','dinero'],
+            ['m_rayo','Imprevistos','(tipos y frecuencia)'],['m_bombilla','Ayudas','disponibles'],['m_reloj','Tiempo','disponible']];
+  vista(`<div class="view menu"><div class="m-toldo"></div>
+   <img class="m-dec l" src="ui/m_estante.webp" alt=""><img class="m-dec r" src="ui/m_nevera.webp" alt="">
+   <button class="m-voz ib im voz ${VOZ?'':'off'}" id="bVoz" aria-label="Voz"><img src="ui/altavoz.webp" alt=""></button>
+   <div class="m-in">
+    <h1 class="m-tit"><img src="ui/menu_cartel.webp" alt="¡Vamos al súper! Recorre los pasillos, encuentra lo de tu lista, resuelve los imprevistos y paga en la caja."></h1>
+    <div class="m-lvls">${LEVELS.map((l,i)=>`<button class="m-lv" data-l="${l.n}" style="--c:${COL[i][0]};--c2:${COL[i][1]}">
+      <span class="m-lvh">Nivel ${l.n}</span><span class="m-lvb"><b>${l.nm}</b><img src="ui/${ILU[i]}.webp" alt=""><small>${l.d}</small>
+      <span class="m-st">${[0,1,2].map(k=>`<i class="${k<best(l.n)?'on':''}">★</i>`).join('')}</span><span class="m-jugar">Jugar</span></span></button>`).join('')}</div>
+    ${SET.custom?`<div class="m-custom"><span>⚙️ Tienes una <b>configuración del docente</b> guardada.</span><button class="go green" id="bCustom">▶ Jugar con mi configuración</button></div>`:''}
+    <div class="m-bot"><div class="m-cfg"><button class="m-cfgt" id="bCfg"><img src="ui/m_engr.webp" alt=""><span><b>Configuración<br>del docente</b><small>Personaliza el juego según las necesidades del alumnado.</small></span></button>
+      <div class="m-chips">${CH.map(([ic,a,b])=>`<button class="m-chip" data-cfg="1"><img src="ui/${ic}.webp" alt=""><span><b>${a}</b> ${b}</span></button>`).join('')}</div></div>
+     <div class="m-side"><button class="m-prog" id="bProg"><img src="ui/m_graf.webp" alt=""> Mi progreso</button><button class="m-volver" id="bVolver"><span>🡄</span> Volver</button></div></div>
+   </div></div>`);
+  const v=$('#bVoz');v.onclick=()=>{VOZ=!VOZ;SET.voz=VOZ;saveSet();v.classList.toggle('off',!VOZ)};
+  $$('.m-lv').forEach(b=>b.onclick=()=>{SET.lv=+b.dataset.l;SET.custom=false;saveSet();empezar()});
+  $('#bCfg').onclick=panelDocente;$$('.m-chip').forEach(b=>b.onclick=panelDocente);$('#bProg').onclick=progreso;
+  $('#bVolver').onclick=()=>{location.href='../'};
   if($('#bCustom'))$('#bCustom').onclick=()=>empezar();
 }
 function empezar(){nuevaPartida();G.phase='tienda';
@@ -602,9 +653,26 @@ function dibujoEsc(p){const k=imgDe(p),pk=p.sec==='pan'?(k&&IMGS_PAN.has(k)?k+'_
   const i=ICO[p.id.replace('_mb','')]?`<img src="ui/${ICO[p.id.replace('_mb','')]}.webp" alt="">`:p.e;
   return `<span class="mont ${p.sec==='fru'?'fruta':''}">${p.sec==='fru'?i.repeat(5):i}</span>`}
 const IMGS_PAN=new Set(['cruasan','barra','bollos','tostadas','molde','magdalena','galletas','rosquilla','tarta']);
+/* reparte k productos entre los huecos: por igual en cada balda y separados dentro de cada balda */
+function huecos(e,k){const n=e.slots.length;if(k>=n)return e.slots.map((_,i)=>i);
+  const filas=[];e.slots.forEach((sl,i)=>{let f=filas.find(f=>Math.abs(f.b-sl.b)<6);if(!f){f={b:sl.b,ix:[]};filas.push(f)}f.ix.push(i)});
+  filas.sort((a,b)=>a.b-b.b);
+  // se usan las baldas justas (unos 2 o más productos por balda) y se reparten por igual, sin pasar la capacidad
+  const cap=Math.max(...filas.map(f=>f.ix.length));
+  const eleg=filas.map((f,i)=>i).filter(i=>filas[i].ix.length>=cap/2||k>filas.filter(f=>f.ix.length>=cap/2).reduce((a,f)=>a+f.ix.length,0));
+  const nf=Math.min(eleg.length,Math.max(1,Math.ceil(k/Math.max(2,cap/2))));
+  const usa=new Set();for(let j=0;j<nf;j++){let x=Math.round((j+.5)*eleg.length/nf-.5);while(usa.has(eleg[x]))x++;usa.add(eleg[x])}
+  const cuant=filas.map(()=>0);let r=k;
+  const turno=()=>{let best=-1,bv=1e9;filas.forEach((f,i)=>{if((usa.has(i)||usa.size>=filas.length)&&cuant[i]<f.ix.length){const v=cuant[i]/f.ix.length;if(v<bv-1e-9){bv=v;best=i}}});return best};
+  while(r>0){let i=turno();if(i<0){filas.forEach((f,j)=>usa.add(j));i=turno()}cuant[i]++;r--}
+  const out=[];filas.forEach((f,i)=>{const c=f.ix.length,q=cuant[i];
+    const pos=new Set();for(let j=0;j<q;j++){let p=Math.round((j+.5)*c/q-.5);while(pos.has(p))p++;pos.add(p)}
+    [...pos].sort((a,b)=>a-b).forEach(p=>out.push(f.ix[p]))});
+  return out}
 function escena(s,ids){const e=ESC[s.id],n=e.slots.length,pags=Math.max(1,Math.ceil(ids.length/n));
   G.pg=G.pg||{};let pg=Math.min(G.pg[s.id]||0,pags-1);G.pg[s.id]=pg;const vis=ids.slice(pg*n,pg*n+n);
-  const prods=vis.map((id,i)=>{const p=BYID[id];if(!p)return '';const sl=e.slots[i],up=G.prices[id]!==G.orig[id],ag=G.agot.has(id);
+  const hx=huecos(e,vis.length);
+  const prods=vis.map((id,i)=>{const p=BYID[id];if(!p)return '';const sl=e.slots[hx[i]],up=G.prices[id]!==G.orig[id],ag=G.agot.has(id);
     const pos=`left:${pct(sl.x-sl.w/2,e.W)};width:${pct(sl.w,e.W)};bottom:${pct(e.H-sl.b,e.H)};height:${pct(sl.h,e.H)}`;
     const lab=`left:${pct(sl.x,e.W)};top:${pct(sl.t,e.H)}`;
     const nom=e.lbl==='nom'||!imgDe(p);
