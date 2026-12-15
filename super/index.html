@@ -222,6 +222,35 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:980px){.m-nev{--post:30px}.m-nev .rtop{height:56px}.m-nev .rrow{--rh:190px}.m-nev .rbot{height:40px}.copo{height:30px;top:6px}
  .m-pan{--post:26px;--cap:56px}.m-pan .rtop{height:62px}.m-pan .rrow{--rh:140px}.nsig img{height:48px}.sign .ic.bare img{height:46px}}
 @media(max-width:440px){.prod .lbl{min-width:80%;padding:2px 6px 4px}.prod .lbl b{font-size:.78rem}}
+
+/* ---------- escenas dibujadas ---------- */
+.tv .shelf{position:relative;padding-top:70px}
+.tv .shelf>.sign{top:4px}.tv .shelf.sinletrero{padding-top:10px}.sc-fru{background-color:transparent;box-shadow:none!important;max-width:980px}
+.scwrap{overflow-x:auto;overflow-y:visible;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.scene{position:relative;width:100%;min-width:640px;max-width:1180px;margin:0 auto;aspect-ratio:var(--ar);background:var(--bg) 0 0/100% 100% no-repeat;container-type:inline-size;border-radius:12px;box-shadow:0 14px 30px rgba(60,35,10,.22)}
+.trozo{position:absolute;pointer-events:none;background-image:var(--bg);background-repeat:no-repeat;z-index:3}
+.prod.ep{position:absolute;z-index:2;background:none;border:0;padding:0;margin:0;display:flex;align-items:flex-end;justify-content:center;min-height:0;border-radius:8px;transition:transform .12s}
+.prod.ep:hover,.prod.ep:focus-visible{transform:translateY(-3%) scale(1.04)}
+.prod.ep img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 .5cqw .45cqw rgba(0,0,0,.42))}
+.prod.ep .mb{top:-4%;left:50%;transform:translateX(-50%);z-index:5;font-size:clamp(9px,1.05cqw,12px);white-space:nowrap}
+.mont{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;font-size:clamp(28px,6.6cqw,74px);line-height:.9;filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.35))}
+.mont img{height:1em;width:1em;object-fit:contain}
+.mont.fruta{font-size:clamp(16px,3.4cqw,40px);max-width:100%;line-height:.85;gap:0}
+.mont.fruta>*:nth-child(n+4){margin-top:-.35em}
+.elab{position:absolute;z-index:4;transform:translateX(-50%);display:grid;justify-items:center;gap:.25cqw;background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.elab b{background:#fffaf0;border:.15cqw solid #e8d3ad;border-radius:999px;padding:.1cqw 1.2cqw;font-family:"Baloo 2",Nunito;font-weight:800;font-size:clamp(10px,1.45cqw,17px);line-height:1.25;white-space:nowrap;color:#2b2118;box-shadow:0 .25cqw 0 rgba(0,0,0,.15)}
+.elab .tag{position:static;transform:none;margin:0;font-family:"Baloo 2",Nunito;font-weight:800;font-size:clamp(11px,1.6cqw,19px);padding:.05cqw 1.3cqw;border-radius:999px;background:linear-gradient(#ffe35c,#ffc928);border:.18cqw solid #d9a514;box-shadow:0 .3cqw 0 #b88a0c;color:#2b2118;white-space:nowrap}
+.elab .tag.up{background:#ffd0c4;border-color:var(--red);box-shadow:0 .3cqw 0 var(--red2)}
+.mbl{font-style:normal;background:#e9f3ff;color:var(--blue);border-radius:999px;font-size:clamp(9px,1.05cqw,12px);font-weight:900;padding:0 .8cqw;white-space:nowrap;box-shadow:0 .2cqw 0 rgba(0,0,0,.15)}
+.elab.solo{transform:translate(-50%,0)}
+.sc-lac .elab b{border-radius:1cqw}
+.pgb{position:absolute;top:44%;z-index:6;width:4.4cqw;height:4.4cqw;min-height:34px;min-width:34px;border-radius:50%;background:#fffaf0;border:.2cqw solid #e3cfae;font-size:clamp(14px,1.8cqw,20px);box-shadow:0 .4cqw 0 rgba(0,0,0,.2)}
+.pgb.prev{left:-1.2cqw}.pgb.next{right:-1.2cqw}.pgb:disabled{opacity:.35}
+.pgn{position:absolute;right:2cqw;bottom:1cqw;z-index:6;background:#fffaf0;border-radius:999px;padding:0 1cqw;font-weight:900;font-size:clamp(10px,1.3cqw,15px)}
+.desliza{display:none}@media(max-width:640px){.desliza{display:inline}}
+.prod.ep.out{filter:grayscale(1);opacity:.55}
+@media(min-width:981px){.tv .shelf{display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:980px){.tv .shelf{padding-top:62px}.scene{min-width:600px}}
 /* ---------- ventanas ---------- */
 .ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -347,9 +376,10 @@ const SECC=[
 const CAT=[
  ['manzana','Manzanas','manzana','manzanas','🍎','fru','fruta',40,1],['platano','Plátanos','plátano','plátanos','🍌','fru','fruta',30,1],
  ['naranja','Naranjas','naranja','naranjas','🍊','fru','fruta',35,1],['pera','Peras','pera','peras','🍐','fru','fruta',45,1],
- ['limon','Limones','limón','limones','🍋','fru','fruta',25,1],['tomate','Tomates','tomate','tomates','🍅','fru','verdura',30,1],
- ['zanahoria','Zanahorias','zanahoria','zanahorias','🥕','fru','verdura',20,1],['lechuga','Lechuga','lechuga','lechugas','🥬','fru','verdura',90,1],
- ['patata','Patatas','bolsa de patatas','bolsas de patatas','🥔','fru','verdura',180,0],['uvas','Uvas','racimo de uvas','racimos de uvas','🍇','fru','fruta',220,0],
+ ['limon','Limones','limón','limones','🍋','fru','fruta',25,1],['mandarina','Mandarinas','mandarina','mandarinas','🍊','fru','fruta',30,1],
+ ['melocoton','Melocotones','melocotón','melocotones','🍑','fru','fruta',50,1],['kiwi','Kiwis','kiwi','kiwis','🥝','fru','fruta',40,1],
+ ['melon','Melón','melón','melones','🍈','fru','fruta',350,0],['cerezas','Cerezas','bolsa de cerezas','bolsas de cerezas','🍒','fru','fruta',300,0],
+ ['uvas','Uvas','racimo de uvas','racimos de uvas','🍇','fru','fruta',220,0],
  ['fresas','Fresas','bandeja de fresas','bandejas de fresas','🍓','fru','fruta',250,0],['sandia','Sandía','sandía','sandías','🍉','fru','fruta',400,0],
  ['barra','Barra de pan','barra de pan','barras de pan','🥖','pan','pan',90,0],['molde','Pan de molde','pan de molde','panes de molde','🍞','pan','pan',160,0],
  ['cruasan','Cruasanes','cruasán','cruasanes','🥐','pan','bolleria',80,1],['magdalena','Magdalenas','paquete de magdalenas','paquetes de magdalenas','🧁','pan','bolleria',190,0],
@@ -526,12 +556,13 @@ function tiempoChip(){if(!G.deadline)return '';const s=Math.max(0,Math.round((G.
 const IMGS=new Set(['guisantes','gambas','fritas','fritas_mb','pizza','pescado','polos','helado','hielo',
  'atun','palomitas','sal','lentejas','chocolate','chocolate_mb','arroz','pasta','miel','aceite','cereales',
  'zumo','agua','refresco','te','tehelado','limonada','huevos','mantequilla','yogur','flan','queso','leche',
- 'cruasan','barra','bollos','tostadas','molde','magdalena','galletas','rosquilla','tarta']);
+ 'cruasan','barra','bollos','tostadas','molde','magdalena','galletas','rosquilla','tarta',
+ 'cafe','batido','manzana','platano','naranja','pera','limon','mandarina','melocoton','kiwi','melon','cerezas','uvas','fresas','sandia']);
 /* mueble de cada sección: estantería de madera, nevera o panadería con toldo */
 const MUEBLE={fru:'rack',pan:'pan',lac:'nev',beb:'rack',des:'rack',con:'rack'};
 const SIG={fru:['fru','circ'],pan:['pan','bare'],lac:['lac','bare'],beb:['sig_beb','full'],des:['sig_des','full'],con:['con','full']};
 const imgDe=p=>IMGS.has(p.id)?p.id:(p.mb&&IMGS.has(p.id.replace('_mb',''))?p.id.replace('_mb',''):null);
-const mbFiltro=p=>p.mb&&!IMGS.has(p.id)&&MUEBLE[p.sec]==='rack';
+const mbFiltro=p=>p.mb&&!IMGS.has(p.id)&&['des','beb','con'].includes(p.sec);
 const hueDe=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
 function arte(p){const k=imgDe(p);if(k)return `<img src="img/${k}.webp" alt="" loading="lazy" draggable="false" ${mbFiltro(p)?'class="mbf"':''}>`;
   const h=p.mb?212:hueDe(p.tipo+p.id);
@@ -545,6 +576,42 @@ function thumb(p){const k=imgDe(p);return `<span class="th">${k?`<img src="img/$
 const nCol=sec=>{const w=innerWidth;const n=w<440?2:w<760?3:4;return MUEBLE[sec]==='nev'?Math.min(3,n):n};
 const filas=(ids,sec)=>{const n=nCol(sec),r=[];for(let i=0;i<ids.length;i+=n)r.push(ids.slice(i,i+n));return r.length?r:[[]]};
 let _nc=null;addEventListener('resize',()=>{const n=nCol(G&&G.sec);if(n!==_nc){_nc=n;if(G&&G.phase==='tienda'&&!$('#ov'))draw()}});
+
+/* ---------------- escenas: fondo dibujado + huecos donde se colocan los productos ----------------
+   Coordenadas en píxeles de la imagen de cada escena. x = centro, b = base del producto, w/h = tamaño máximo,
+   t = arriba de la etiqueta. «ov» son trozos del propio fondo que se pintan por encima de los productos
+   (frente de las cajas, cristal de las cúpulas, frontal del arcón) para que parezcan dentro. */
+const ESC=(()=>{const E={};
+  const grid=(cx,rows,w,h,lab)=>rows.flatMap(b=>cx.map(x=>({x,b,w,h,t:b+lab})));
+  E.fru={W:1581,H:818,propio:1,lbl:'nom',slots:[243,405,568,727].flatMap((f,r)=>(r<3?[241,607,972,1336]:[241]).map(x=>({x,b:f+18,w:326,h:124,t:f+10}))),
+    ov:[[66,243,1510,292],[66,405,1510,455],[66,568,1510,617],[66,727,420,780]]};
+  E.pan={W:832,H:308,k:1.2,lbl:'nom',slots:[...[197,417,632].map(x=>({x,b:150,w:200,h:62,t:164})),
+      ...[187,415,645].map(x=>({x,b:242,w:206,h:66,t:238}))],
+    ov:[[84,86,748,150,.22],[80,148,752,166],[70,232,762,272]]};
+  E.lac={W:833,H:306,k:1.25,lbl:'nom',slots:grid([180,339,497,656],[150,244],132,80,-8),ov:[[96,58,740,262,.14]]};
+  E.des={W:832,H:306,k:1.3,lbl:'tag',slots:grid([174,332,491,649],[112,190,266],124,66,3)};
+  E.beb={W:833,H:304,k:1.3,lbl:'tag',slots:grid([171,334,496,659],[106,184,260],124,66,3)};
+  E.con={W:832,H:304,k:1.15,lbl:'tag',slots:[192,410,632].flatMap(x=>[-64,0,64].map(o=>({x:x+o,b:140,w:104,h:104,t:156}))),
+    ov:[[80,38,752,130,.3],[52,128,780,292]]};
+  return E})();
+const pct=(v,t)=>(v/t*100).toFixed(3)+'%';
+function trozo(e,[x,y,x2,y2,op]){const w=x2-x,h=y2-y;
+  return `<i class="trozo" style="left:${pct(x,e.W)};top:${pct(y,e.H)};width:${pct(w,e.W)};height:${pct(h,e.H)};background-size:${(e.W/w*100).toFixed(2)}% ${(e.H/h*100).toFixed(2)}%;background-position:${(x/(e.W-w)*100).toFixed(2)}% ${(y/(e.H-h)*100).toFixed(2)}%;${op?`opacity:${op}`:''}"></i>`}
+function dibujoEsc(p){const k=imgDe(p),pk=p.sec==='pan'?(k&&IMGS_PAN.has(k)?k+'_pan':k):k;
+  if(pk)return `<img src="img/${pk}.webp" alt="" draggable="false" ${mbFiltro(p)?'class="mbf"':''}>`;
+  const i=ICO[p.id.replace('_mb','')]?`<img src="ui/${ICO[p.id.replace('_mb','')]}.webp" alt="">`:p.e;
+  return `<span class="mont ${p.sec==='fru'?'fruta':''}">${p.sec==='fru'?i.repeat(5):i}</span>`}
+const IMGS_PAN=new Set(['cruasan','barra','bollos','tostadas','molde','magdalena','galletas','rosquilla','tarta']);
+function escena(s,ids){const e=ESC[s.id],n=e.slots.length,pags=Math.max(1,Math.ceil(ids.length/n));
+  G.pg=G.pg||{};let pg=Math.min(G.pg[s.id]||0,pags-1);G.pg[s.id]=pg;const vis=ids.slice(pg*n,pg*n+n);
+  const prods=vis.map((id,i)=>{const p=BYID[id];if(!p)return '';const sl=e.slots[i],up=G.prices[id]!==G.orig[id],ag=G.agot.has(id);
+    const pos=`left:${pct(sl.x-sl.w/2,e.W)};width:${pct(sl.w,e.W)};bottom:${pct(e.H-sl.b,e.H)};height:${pct(sl.h,e.H)}`;
+    const lab=`left:${pct(sl.x,e.W)};top:${pct(sl.t,e.H)}`;
+    const nom=e.lbl==='nom'||!imgDe(p);
+    return `<button class="prod ep ${ag?'out':''}" data-p="${id}" ${ag?'disabled':''} style="${pos}" aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${dibujoEsc(p)}</button>
+     <button class="elab ${nom?'':'solo'}" data-p="${id}" ${ag?'disabled':''} style="${lab}" tabindex="-1" aria-hidden="true">${p.mb?'<i class="mbl">Marca blanca</i>':''}${nom?`<b>${esc(p.nm)}</b>`:''}<span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></button>`}).join('');
+  return `<div class="scwrap"><div class="scene sc-${s.id}" style="--ar:${e.W}/${Math.round(e.H*(e.k||1))};--bg:url(esc/${s.id}.webp)">${prods}${(e.ov||[]).map(o=>trozo(e,o)).join('')}
+    ${pags>1?`<button class="pgb prev" data-pg="-1" ${pg?'':'disabled'} aria-label="Productos anteriores">◀</button><button class="pgb next" data-pg="1" ${pg<pags-1?'':'disabled'} aria-label="Más productos">▶</button><span class="pgn">${pg+1} / ${pags}</span>`:''}</div></div>`}
 function tienda(){G.phase='tienda';draw();
   if(G.deadline&&!TT)TT=setInterval(()=>{const c=$('#tchip');const s=Math.round((G.deadline-Date.now())/1000);
     if(c){c.outerHTML=tiempoChip()}if(s<=0&&!G.timeUp){G.timeUp=true;stopTimer();say('¡Se acabó el tiempo! Ve a la caja.');modal(`<div class="big">⏰</div><h2>¡Se acabó el tiempo!</h2><p>Ve a la caja con lo que llevas en la cesta.</p><button class="go" id="mOk" style="width:100%">Ir a la caja</button>`,{onOpen:d=>d.querySelector('#mOk').onclick=()=>{cerrar();caja()}})}},1000)}
@@ -555,10 +622,9 @@ function draw(){if(!G||G.phase!=='tienda')return;
   vista(`<div class="view tv">${cabecera(extra)}
    <div class="shop">
     <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><img src="ui/${x.id==='con'?'con':x.id}.webp" alt="">${x.nm}</button>`).join('')}</nav>
-    <main class="shelf"><div class="rack m-${MUEBLE[s.id]}">${MUEBLE[s.id]==='nev'?`<div class="sign nsig"><img src="ui/lac.webp" alt=""><h2>${s.nm}</h2></div>`:`<div class="sign"><span class="ic ${SIG[s.id][1]}"><img src="ui/${SIG[s.id][0]}.webp" alt=""></span><h2>${s.nm}</h2></div>`}<div class="rtop">${MUEBLE[s.id]==='nev'?'<img class="copo a" src="ui/copo.webp" alt=""><img class="copo b" src="ui/copo.webp" alt="">':''}</div>
-     ${filas(ids,s.id).map(r=>`<div class="rrow"><div class="bay" style="--n:${nCol(s.id)}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];const conNom=MUEBLE[s.id]!=='rack'&&imgDe(p);
-      return `<button class="prod ${G.agot.has(id)?'out':''} ${conNom?'nom':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span>${conNom?`<span class="lbl"><b>${esc(p.nm)}</b><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></span>`:`<span class="tag ${up?'up':''}">${eur(G.prices[id])}</span>`}</button>`}).join('')}</div></div>`).join('')}<div class="rbot"></div></div>
-     <p class="shint"><i>i</i>${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
+    <main class="shelf ${ESC[s.id].propio?'sinletrero':''}">${ESC[s.id].propio?'':s.id==='lac'?`<div class="sign nsig"><img src="ui/lac.webp" alt=""><h2>${s.nm}</h2></div>`:`<div class="sign"><span class="ic ${SIG[s.id][1]}"><img src="ui/${SIG[s.id][0]}.webp" alt=""></span><h2>${s.nm}</h2></div>`}
+     ${escena(s,ids)}
+     <p class="shint"><i>i</i>${s.nm}: toca un producto para elegir cuántos quieres.<span class="desliza"> Desliza la estantería para verla entera.</span></p></main>
     <aside class="side"><div class="pane"><h3><img src="ui/lista.webp" alt=""> Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
      <div class="pane" style="flex:1"><h3><img src="ui/cesta.webp" alt=""> Mi cesta</h3>${cestaHTML()}</div>
      <div class="sidego"><button class="go green" id="bCaja"><img src="ui/caja.webp" alt=""> Ir a la caja</button></div></aside>
@@ -566,7 +632,8 @@ function draw(){if(!G||G.phase!=='tienda')return;
    <div class="mbar"><button class="ghost" id="mLista"><img src="ui/lista.webp" alt=""> Lista${G.c.ayudas?` ${nok}/${nlist}`:''}</button><button class="ghost" id="mCesta"><img src="ui/cesta.webp" alt=""> Cesta (${G.cart.reduce((a,x)=>a+x.q,0)})</button><button class="go green" id="mCaja"><img src="ui/caja.webp" alt=""> Caja</button></div></div>`);
   bindTop();
   $$('.ai').forEach(b=>b.onclick=()=>{G.sec=b.dataset.s;draw()});
-  $$('.prod').forEach(b=>b.onclick=()=>elegir(b.dataset.p));
+  $$('.prod,.elab').forEach(b=>b.onclick=()=>elegir(b.dataset.p));
+  $$('.pgb').forEach(b=>b.onclick=()=>{G.pg[G.sec]=(G.pg[G.sec]||0)+(+b.dataset.pg);draw()});
   bindCesta(document);
   $('#bSay').onclick=()=>say('Tu lista: '+G.list.map(l=>unidad(BYID[l.id],l.q)).join(', '));
   $('#bCaja').onclick=caja;$('#mCaja').onclick=caja;
