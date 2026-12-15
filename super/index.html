@@ -156,6 +156,44 @@ button:disabled{opacity:.5;cursor:default}
  .sign{top:-42px;padding:6px 20px 6px 8px;gap:10px}.sign .ic{width:50px;height:50px;font-size:1.7rem}
  .bay::after{margin:0 -12px}
 }
+
+/* ---------- gráficos del súper (recortes de la ilustración) ---------- */
+.view.tv{background:linear-gradient(rgba(255,247,236,.28),rgba(255,247,236,.28)),url(ui/fondo.webp) center/cover no-repeat}
+.tv .top{background:rgba(255,252,246,.78);backdrop-filter:blur(6px);border-bottom:0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.tv .shop{background:none}
+.ib.im{background:none;border:0;box-shadow:none;width:60px;height:56px;padding:0}.ib.im img{width:100%;height:100%;object-fit:contain}
+.ib.voz.off img{opacity:.45;filter:grayscale(1)}.ib.voz{position:relative}.ib.voz.off::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:4px;background:var(--red);border-radius:3px;transform:rotate(-40deg)}
+.top h1 .carro{height:1.6em;vertical-align:middle}
+.ai img{height:50px;width:auto;max-width:64px;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(0,0,0,.15))}
+.ai[data-s=con] img{height:52px}
+.tv .shelf{padding-top:64px}
+.rack{position:relative;background:none!important;padding:0;box-shadow:0 14px 24px rgba(60,35,10,.3);border-radius:8px;--post:50px}
+.rtop{height:66px;border-style:solid;border-width:0 var(--post);border-image:url(ui/techo.webp) 0 52 fill / 0 var(--post) stretch}
+.rrow{height:var(--rh,205px);border-style:solid;border-width:0 var(--post);border-image:url(ui/balda.webp) 0 52 fill / 0 var(--post) stretch}
+.rbot{height:16px;border-style:solid;border-width:0 var(--post);border-image:url(ui/base.webp) 0 52 fill / 0 var(--post) stretch;border-radius:0 0 8px 8px}
+.rrow .bay{height:100%;padding:0 4px;gap:0 clamp(6px,1.4vw,18px);align-items:stretch}
+.rrow .bay::after{display:none}
+.rrow+.rrow{margin-top:0}
+.rrow .prod{position:relative;display:block;height:100%;margin:0}
+.rrow .prod .art{position:absolute;left:4%;right:4%;bottom:23%;height:66%;width:auto}
+.rrow .prod .tag{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+.rrow .prod:hover{transform:none}.rrow .prod:hover .art{transform:translateY(-4px)}.rrow .prod .art{transition:transform .12s}
+.rrow .prod .mb{top:6%}
+.sign{border:0;padding:0 38px 0 4px;border-style:solid;border-width:0 38px 0 56px;border-image:url(ui/letrero.webp) 0 38 0 60 fill / 0 38px 0 56px stretch;background:none;box-shadow:none;height:96px;top:-60px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));gap:16px;border-radius:0}
+.sign .ic{width:70px;height:70px;background:#fff;border:4px solid #e7c393;box-shadow:0 2px 0 rgba(0,0,0,.15)}.sign .ic img{max-width:70%;max-height:70%}
+.sign .ic.full{background:none;border:0;box-shadow:none}.sign .ic.full img{max-width:100%;max-height:100%}
+.sign h2{font-size:clamp(1.7rem,3vw,2.6rem);color:#3a1d0e}
+.pane h3 img{height:1.7em;width:auto}
+.list li .e img{height:30px;width:30px;object-fit:contain;display:block;margin:auto}
+.step .trash{width:36px;min-height:36px;background:none;padding:0;margin-left:2px}.step .trash img{width:100%;display:block}
+.sidego .go{display:flex;align-items:center;justify-content:center;gap:14px}.sidego .go img{height:1.5em}
+@media(max-width:1200px){.rack{--post:40px}.rrow{--rh:180px}}
+@media(max-width:980px){.tv .shelf{padding-top:58px}.rack{--post:26px}.rrow{--rh:170px}.rtop{height:44px}.rbot{height:12px}
+ .sign{height:74px;top:-50px;border-width:0 28px 0 42px;gap:10px}.sign .ic{width:54px;height:54px}.ai img{height:38px}
+ .ib.im{width:50px;height:48px}}
+
+.mbar button{display:flex;align-items:center;justify-content:center;gap:6px}.mbar img{height:26px}
+@media(max-width:440px){.rrow{--rh:160px}.rack{--post:20px}}
 /* ---------- ventanas ---------- */
 .ov{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:14px;z-index:40;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -414,11 +452,11 @@ function sustitutos(id){const p=BYID[id];return CAT.filter(x=>x.id!==id&&x.tipo=
 /* ======================= DIBUJO ======================= */
 function vista(h){$('#app').innerHTML=h}
 function cabecera(extra){const c=G?G.c:CFG();
-  return `<header class="top"><button class="ib" id="bHome" aria-label="Salir">⬅</button>
-   <h1>🛒 ¡Vamos al súper! ${G?`<span class="lv">${SET.custom?'Personalizado':'Nivel '+SET.lv}</span>`:''}</h1>${extra||''}
-   <button class="ib" id="bVoz" aria-label="Voz">${VOZ?'🔊':'🔇'}</button>${G&&G.c.calc?'<button class="ib" id="bCalc" aria-label="Calculadora">🧮</button>':''}</header>`}
+  return `<header class="top"><button class="ib im" id="bHome" aria-label="Salir"><img src="ui/atras.webp" alt=""></button>
+   <h1><img class="carro" src="ui/carro.webp" alt=""> ¡Vamos al súper! ${G?`<span class="lv">${SET.custom?'Personalizado':'Nivel '+SET.lv}</span>`:''}</h1>${extra||''}
+   <button class="ib im voz ${VOZ?'':'off'}" id="bVoz" aria-label="Voz"><img src="ui/altavoz.webp" alt=""></button>${G&&G.c.calc?'<button class="ib" id="bCalc" aria-label="Calculadora">🧮</button>':''}</header>`}
 function bindTop(){const h=$('#bHome');if(h)h.onclick=()=>{if(G&&G.phase!=='fin'&&!confirm('¿Salir de la compra? Se perderá esta partida.'))return;stopTimer();G=null;portada()};
-  const v=$('#bVoz');if(v)v.onclick=()=>{VOZ=!VOZ;SET.voz=VOZ;saveSet();v.textContent=VOZ?'🔊':'🔇'};
+  const v=$('#bVoz');if(v)v.onclick=()=>{VOZ=!VOZ;SET.voz=VOZ;saveSet();v.classList.toggle('off',!VOZ)};
   const c=$('#bCalc');if(c)c.onclick=calculadora}
 
 /* ---------------- portada ---------------- */
@@ -448,10 +486,10 @@ function empezar(){nuevaPartida();G.phase='tienda';
 }
 function listaHTML(sinMarcas){return `<ul class="list">${G.list.map(l=>{const p=BYID[l.id];
   const done=!sinMarcas&&G.c.ayudas&&qtyOf(l)===l.q;const ag=G.agot.has(l.id);
-  return `<li class="${done?'done':''} ${G.news.has(l.id)?'new':''} ${G.chgs.has(l.id)?'chg':''}"><span class="e">${p.e}</span>${esc(p.nm)}${ag?' <small>(agotado)</small>':''}<span class="q">${l.q}${done?' ✔':''}</span></li>`}).join('')}</ul>`}
+  return `<li class="${done?'done':''} ${G.news.has(l.id)?'new':''} ${G.chgs.has(l.id)?'chg':''}"><span class="e">${icono(p)}</span>${esc(p.nm)}${ag?' <small>(agotado)</small>':''}<span class="q">${l.q}${done?' ✔':''}</span></li>`}).join('')}</ul>`}
 function cestaHTML(){if(!G.cart.length)return '<p class="small" style="color:var(--muted);font-weight:700;margin:4px 0">La cesta está vacía.</p>';
   return `<ul class="list cart">${G.cart.map(x=>{const p=BYID[x.id];return `<li>${thumb(p)}<span>${esc(p.nm)}${p.mb?' <small>(marca blanca)</small>':''}<span class="sub">${x.q} × ${eur(G.prices[x.id])}</span></span>
-   <span class="step"><button data-dec="${x.id}" aria-label="Quitar uno">−</button><b>${x.q}</b><button data-inc="${x.id}" aria-label="Añadir uno">+</button></span></li>`}).join('')}</ul>
+   <span class="step"><button data-dec="${x.id}" aria-label="Quitar uno">−</button><b>${x.q}</b><button data-inc="${x.id}" aria-label="Añadir uno">+</button><button class="trash" data-del="${x.id}" aria-label="Quitar de la cesta"><img src="ui/papelera.webp" alt=""></button></span></li>`}).join('')}</ul>
    ${G.c.ayudas?`<div class="tot"><span>Total:</span><span>${eur(total())}</span></div>`:''}`}
 let TT=null;function stopTimer(){clearInterval(TT);TT=null}
 function tiempoChip(){if(!G.deadline)return '';const s=Math.max(0,Math.round((G.deadline-Date.now())/1000));return `<span class="chip ${s<60?'warn':''}" id="tchip">⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`}
@@ -464,6 +502,8 @@ function arte(p){const k=imgDe(p);if(k)return `<img src="img/${k}.webp" alt="" l
   const h=p.mb?212:hueDe(p.tipo+p.id);
   if(p.sec==='fru'&&!p.mb)return `<span class="pk crate"><span class="em">${p.e}${p.e}${p.e}</span><span class="lb">${esc(p.nm)}</span></span>`;
   return `<span class="pk" style="--h:${h}"><span class="lb">${esc(p.nm)}</span><span class="em">${p.e}</span></span>`}
+const ICO={fritas:'i_fritas',agua:'i_agua',lentejas:'i_lentejas',cruasan:'i_cruasan',limon:'i_limon',manzana:'fru',queso:'lac',atun:'des'};
+function icono(p){const k=imgDe(p),b=p.id.replace('_mb','');if(ICO[b])return `<img src="ui/${ICO[b]}.webp" alt="">`;if(k)return `<img src="img/${k}.webp" alt="">`;return p.e}
 function thumb(p){const k=imgDe(p);return `<span class="th">${k?`<img src="img/${k}.webp" alt="">`:p.e}</span>`}
 const nCol=()=>{const w=innerWidth;return w<440?2:w<760?3:4};
 const filas=ids=>{const n=nCol(),r=[];for(let i=0;i<ids.length;i+=n)r.push(ids.slice(i,i+n));return r.length?r:[[]]};
@@ -475,18 +515,18 @@ function draw(){if(!G||G.phase!=='tienda')return;
   const s=SECC.find(x=>x.id===G.sec),ids=G.shelf[s.id]||[];
   const extra=`${G.budget?`<span class="chip">💶 Presupuesto ${eur(G.budget)}</span>`:''}${G.wallet?`<span class="chip">👛 Llevas ${eur(G.walletTotal)}</span>`:''}${tiempoChip()}`;
   const nlist=G.list.length,nok=G.list.filter(l=>qtyOf(l)===l.q).length;
-  vista(`<div class="view">${cabecera(extra)}
+  vista(`<div class="view tv">${cabecera(extra)}
    <div class="shop">
-    <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><span>${x.e}</span>${x.nm}</button>`).join('')}</nav>
-    <main class="shelf"><div class="rack" style="--sc:${s.ic}"><div class="sign"><span class="ic">${s.e}</span><h2>${s.nm}</h2></div><div class="back">
-     ${filas(ids).map(r=>`<div class="bay" style="--n:${nCol()}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
-      return `<button class="prod ${G.agot.has(id)?'out':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></button>`}).join('')}</div>`).join('')}</div></div>
+    <nav class="aisles" aria-label="Pasillos">${SECC.map(x=>`<button class="ai" data-s="${x.id}" aria-current="${x.id===G.sec}"><img src="ui/${x.id==='con'?'con':x.id}.webp" alt="">${x.nm}</button>`).join('')}</nav>
+    <main class="shelf"><div class="rack"><div class="sign"><span class="ic ${s.id==='con'?'full':''}"><img src="ui/${s.id}.webp" alt=""></span><h2>${s.nm}</h2></div><div class="rtop"></div>
+     ${filas(ids).map(r=>`<div class="rrow"><div class="bay" style="--n:${nCol()}">${r.map(id=>{const p=BYID[id];if(!p)return '';const up=G.prices[id]!==G.orig[id];
+      return `<button class="prod ${G.agot.has(id)?'out':''}" data-p="${id}" ${G.agot.has(id)?'disabled':''} aria-label="${esc(p.nm)}${p.mb?' marca blanca':''}, ${eur(G.prices[id])}">${p.mb?'<span class="mb">Marca blanca</span>':''}<span class="art">${arte(p)}</span><span class="tag ${up?'up':''}">${eur(G.prices[id])}</span></button>`}).join('')}</div></div>`).join('')}<div class="rbot"></div></div>
      <p class="shint"><i>i</i>${s.nm}: toca un producto para elegir cuántos quieres.</p></main>
-    <aside class="side"><div class="pane"><h3>📝 Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
-     <div class="pane" style="flex:1"><h3>🧺 Mi cesta</h3>${cestaHTML()}</div>
-     <div class="sidego"><button class="go green" id="bCaja">🧾 Ir a la caja</button></div></aside>
+    <aside class="side"><div class="pane"><h3><img src="ui/lista.webp" alt=""> Mi lista <button class="ghost" id="bSay" style="min-height:34px;padding:0 10px" aria-label="Leer la lista">🔊</button></h3>${listaHTML()}</div>
+     <div class="pane" style="flex:1"><h3><img src="ui/cesta.webp" alt=""> Mi cesta</h3>${cestaHTML()}</div>
+     <div class="sidego"><button class="go green" id="bCaja"><img src="ui/caja.webp" alt=""> Ir a la caja</button></div></aside>
    </div>
-   <div class="mbar"><button class="ghost" id="mLista">📝 Lista${G.c.ayudas?` ${nok}/${nlist}`:''}</button><button class="ghost" id="mCesta">🧺 Cesta (${G.cart.reduce((a,x)=>a+x.q,0)})</button><button class="go green" id="mCaja">🧾 Caja</button></div></div>`);
+   <div class="mbar"><button class="ghost" id="mLista"><img src="ui/lista.webp" alt=""> Lista${G.c.ayudas?` ${nok}/${nlist}`:''}</button><button class="ghost" id="mCesta"><img src="ui/cesta.webp" alt=""> Cesta (${G.cart.reduce((a,x)=>a+x.q,0)})</button><button class="go green" id="mCaja"><img src="ui/caja.webp" alt=""> Caja</button></div></div>`);
   bindTop();
   $$('.ai').forEach(b=>b.onclick=()=>{G.sec=b.dataset.s;draw()});
   $$('.prod').forEach(b=>b.onclick=()=>elegir(b.dataset.p));
@@ -496,7 +536,8 @@ function draw(){if(!G||G.phase!=='tienda')return;
   $('#mLista').onclick=()=>modal(`<h2>📝 Mi lista</h2>${listaHTML()}<button class="ghost" style="margin-top:10px;width:100%" id="mS">🔊 Escuchar</button>`,{onOpen:d=>d.querySelector('#mS').onclick=()=>say('Tu lista: '+G.list.map(l=>unidad(BYID[l.id],l.q)).join(', '))});
   $('#mCesta').onclick=()=>modal(`<h2>🧺 Mi cesta</h2><div id="mc">${cestaHTML()}</div>`,{onOpen:d=>bindCesta(d,true)});
 }
-function bindCesta(root,inModal){root.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{quitar(b.dataset.dec,1);if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}});
+function bindCesta(root,inModal){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const it=enCesta(b.dataset.del);if(it)quitar(it.id,it.q);if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}});
+  root.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{quitar(b.dataset.dec,1);if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}});
   root.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const it=enCesta(b.dataset.inc);if(it){it.q++;G.acts++;draw();if(inModal){const m=$('#mc');if(m){m.innerHTML=cestaHTML();bindCesta(m,true)}}}})}
 function elegir(id){const p=BYID[id];let q=1;
   modal(`<div class="bigart">${arte(p)}</div><h2 style="text-align:center;padding:0">${esc(p.nm)}${p.mb?' <small style="font-size:1rem;color:var(--blue)">(marca blanca)</small>':''}</h2>
