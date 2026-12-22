@@ -1104,6 +1104,9 @@
 @media(max-width:980px){.pt-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"logo logo" "me me" "rec dojo" "foot foot";gap:16px}}
 @media(max-width:620px){.pt-home{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "me" "rec" "dojo" "foot"}.pt-hlogo .pt-logo span{width:64px;height:64px;font-size:2.9rem}.pt-hlogo .pt-name{font-size:2.2rem}
  .pt-big .art{height:120px}.pt-big.dojo .art{height:140px;margin-top:-30px}.pt-big b{font-size:1.9rem}.pt-big .go{font-size:1.2rem}}
+.pt-home>.pt-big.dojo .art{height:auto;margin:-8px -10px 0;display:block;width:calc(100% + 20px)}
+.pt-home>.pt-big.dojo .art img{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover;border-radius:24px;display:block;box-shadow:0 6px 16px rgba(31,53,80,.18)}
+.pt-home>.pt-big.dojo b{margin-top:-28px}
 .pt-foot{display:flex;margin-top:26px}
 .pt-foot button{border:0;background:none;font:inherit;color:#1f3550;font-weight:700;font-size:1.15rem;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 30px;cursor:pointer}
 .pt-foot button+button{border-left:2px solid #c9dcd6}
@@ -3303,6 +3306,8 @@ window.addEventListener('resize',()=>{if(VIEW==='portada'||VIEW==='ptmod'){}});
 /* El alumno elegido se recuerda: no se vuelve a preguntar «¿Quién eres?» al moverse por la app */
 try{const c=localStorage.getItem('pt_cur'),u=c&&DB.users.find(x=>x.id===c);if(u&&!USER)USER=u}catch(e){}
 if(VIEW==='who')portada();
+/* Desde el dojo: …/#recursos abre las áreas y …/#minijuegos los minijuegos */
+try{const h=location.hash;if((h==='#recursos'||h==='#minijuegos')&&USER){history.replaceState(null,'',location.pathname+location.search);h==='#recursos'?ptAreas():ptModulos('rec')}}catch(e){}
 
 /* Si otro módulo (en otra pestaña) cambia el progreso, lo juntamos aquí para no pisarlo */
 window.addEventListener('storage',e=>{if(e.key!=='lecto_db'||!e.newValue)return;try{const x=JSON.parse(e.newValue);mergeDB({users:x.users||[],prog:x.prog||{}})}catch(_){}});
