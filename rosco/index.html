@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El rosco de las palabras</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: concurso de la tele en clase: emocionante pero tranquilo, letras grandes y claras.
+   IDEA: el rosco de letras como protagonista, en un plató azul noche; cada letra cambia de color al responder.
+   PICTURE: el propio rosco (verde acierto, rojo fallo, azul pendiente, amarillo la letra actual); en Infantil, el dibujo de la palabra.
+   COLOUR y TYPE: azul noche y azul rosco, verde y rojo de semáforo, amarillo para la letra activa; Fredoka + Nunito, como el resto de PT Para Todos.
+   LAYOUT: barra con aciertos/fallos/tiempo · rosco a la izquierda y pregunta a la derecha; en vertical, rosco arriba. */
+:root{--bg:#10204a;--bg2:#182c63;--card:#fffdf8;--ink:#1d2340;--muted:#69708f;--blue:#2f6fe0;--blue2:#1f4fb0;--ok:#2fb35c;--ok2:#208043;--bad:#e5484d;--bad2:#b3262b;--cur:#ffc83d;--line:#e3e6f2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#244290 0%,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:800;min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{background:var(--blue);color:#fff;font-family:Fredoka,sans-serif;font-size:22px;padding:6px 24px;box-shadow:0 5px 0 var(--blue2)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}
+.btn.pass{background:var(--cur);color:#3a2a00;box-shadow:0 5px 0 #c99400}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--blue2)}
+.gh{background:#eef1fb;color:var(--blue2);padding:0 16px;font-weight:900}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* barra */
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(2vw,10px);background:rgba(10,20,50,.85);backdrop-filter:blur(6px);color:#fff}
+.hud .home{background:rgba(255,255,255,.12);color:#fff;padding:0 14px}
+.hud h1{font-size:clamp(20px,2.6vw,28px);margin-right:auto;display:flex;align-items:center;gap:8px}
+.hud h1 i{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-style:normal;font-size:17px;box-shadow:0 0 0 3px #fff inset}
+.chip{display:flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;background:rgba(255,255,255,.12);font-size:15px}
+.chip b{font-family:Fredoka,sans-serif;font-size:20px}
+.chip.okc b{color:#7ee6a0}.chip.badc b{color:#ff9a9d}.chip.tc b{color:var(--cur)}
+.hud .snd{background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:15px}
+@media(max-width:620px){.hud h1{font-size:0}.hud h1 i{font-size:17px}}
+.wrap{max-width:1280px;margin:0 auto;padding:16px max(2vw,10px) 40px}
+</style>
+</head>
+<body>
+<header class="hud">
+<button class="home" onclick="location.href='../'" aria-label="Volver al inicio de PT Para Todos">🏠 Inicio</button>
+<h1><i>A</i>El rosco de las palabras</h1>
+<span class="chip okc" title="Aciertos">✓ <b id="hOk">0</b></span>
+<span class="chip badc" title="Fallos">✗ <b id="hBad">0</b></span>
+<span class="chip tc" id="hT" hidden title="Tiempo">⏱ <b id="hTime">0:00</b></span>
+<button class="snd" id="sndB">🔊 Audio</button>
+</header>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,3vw,40px);align-items:center;background:var(--card);border-radius:28px;padding:clamp(18px,3vw,36px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.start h2{font-size:clamp(34px,5vw,56px);color:var(--blue2)}
+.start .lead{color:var(--muted);font-size:clamp(16px,1.7vw,19px);margin:8px 0 16px;max-width:560px}
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvc{text-align:left;border:3px solid var(--line);background:#f6f8ff;border-radius:18px;padding:10px 14px;display:block}
+.lvc b{display:block;font-family:Fredoka,sans-serif;font-size:21px;color:var(--ink)}
+.lvc small{color:var(--muted);font-size:14px}
+.lvc[aria-pressed=true]{border-color:var(--blue);background:#e5eeff;box-shadow:0 4px 0 var(--blue)}
+.ref{font-size:14px;color:var(--muted);background:#f3f5fb;border-radius:12px;padding:8px 12px;margin:12px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:6px 0 16px}
+.opt>span{display:block;font-size:15px;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{background:#fff;border:2px solid var(--line);padding:0 12px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{aspect-ratio:1;max-width:420px;width:100%;margin:auto;position:relative}
+.mine{color:var(--muted);font-size:15px;margin-top:10px}
+@media(max-width:860px){.start{grid-template-columns:1fr}.demo{order:-1;max-width:300px}}
+</style>
+<main class="wrap">
+<section class="view on" id="v-start"><div class="start">
+<div>
+<h2>El rosco de las palabras</h2>
+<p class="lead">Para cada letra hay una palabra. Lee o escucha la pista y responde. Si no la sabes, di <b>«¡Pasapalabra!»</b> y vuelve a ella al final.</p>
+<div class="lvls" id="lvls"></div>
+<p class="ref" id="ref"></p>
+<div class="opts">
+ <div class="opt"><span>Cómo se responde</span><div class="seg" data-k="modo"><button data-v="escribir">⌨️ Escribir</button><button data-v="elegir">👆 Elegir entre 3</button></div></div>
+ <div class="opt"><span>Letras</span><div class="seg" data-k="letras"><button data-v="12">12</button><button data-v="18">18</button><button data-v="25">Todas (25)</button></div></div>
+ <div class="opt"><span>Tiempo</span><div class="seg" data-k="tiempo"><button data-v="0">Sin tiempo</button><button data-v="180">3 min</button><button data-v="300">5 min</button><button data-v="480">8 min</button></div></div>
+</div>
+<button class="btn" id="goB">¡A jugar!</button>
+<p class="mine" id="mine"></p>
+</div>
+<div class="demo" id="demo"></div>
+</div></section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(14px,2.5vw,30px);align-items:center}
+@media(max-width:900px){.game{grid-template-columns:1fr}}
+.ringw{aspect-ratio:1;width:100%;max-width:560px;margin:auto;position:relative}
+@media(max-width:900px){.ringw{max-width:min(440px,52vh)}}
+@media(max-width:520px){.ringw{max-width:min(330px,40vh)}}
+.ring{position:absolute;inset:0}
+.lt{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:calc(var(--s)*.5);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 4px 10px rgba(0,0,0,.3);transition:background .25s,transform .25s}
+.lt.ok{background:var(--ok)}.lt.bad{background:var(--bad)}
+.lt.cur{background:var(--cur);color:#3a2a00;transform:scale(1.22);z-index:2;box-shadow:inset 0 0 0 3px #fff,0 0 0 6px rgba(255,200,61,.35),0 6px 14px rgba(0,0,0,.35)}
+.lt.off{background:#3a4a78;color:#8b97bd;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.mid{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,#24418c,#152a5e);display:grid;place-items:center;text-align:center;color:#fff;box-shadow:inset 0 0 0 4px rgba(255,255,255,.12)}
+.mid .big{font-family:Fredoka,sans-serif;font-size:clamp(54px,9vw,110px);line-height:1;color:var(--cur)}
+.mid .how{font-size:clamp(13px,1.6vw,18px);letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.mid .cnt{font-size:clamp(12px,1.3vw,15px);opacity:.75;margin-top:6px}
+.qp{background:var(--card);border-radius:26px;padding:clamp(16px,2.4vw,28px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.qh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qtag{background:#e5eeff;color:var(--blue2);border-radius:999px;padding:4px 14px;font-family:Fredoka,sans-serif;font-size:clamp(18px,2vw,22px)}
+.qtag b{font-size:1.2em;color:var(--blue)}
+.qh .say{margin-left:auto;background:#eef1fb;color:var(--blue2);padding:0 14px}
+.pic{font-size:clamp(70px,10vw,110px);text-align:center;line-height:1.1;margin:8px 0 0}
+.def{font-size:clamp(20px,2.4vw,27px);line-height:1.35;margin:14px 0 16px;color:var(--ink);font-weight:800}
+.ans{display:flex;gap:8px}
+.ans input{flex:1;font:inherit;font-family:Fredoka,sans-serif;font-size:clamp(22px,2.6vw,30px);letter-spacing:.04em;border:3px solid var(--line);border-radius:16px;padding:6px 14px;min-height:56px;background:#f9faff;color:var(--ink);text-transform:lowercase}
+.ans input.okx{border-color:var(--ok);background:#ebfbef}.ans input.badx{border-color:var(--bad);background:#fff0f0;animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.kb button{background:#eef1fb;font-family:Fredoka,sans-serif;font-size:clamp(16px,2vw,21px);min-height:46px;border-radius:10px;padding:0;box-shadow:0 3px 0 #cfd5ea}
+.kb button:active{transform:translateY(2px);box-shadow:0 1px 0 #cfd5ea}
+.kb .w2{grid-column:span 2;font-size:15px}
+.kb .acc{background:#fff4d6;box-shadow:0 3px 0 #ecd28c}
+.ch{display:grid;gap:10px}
+.ch.pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cho{background:#f4f6ff;border:3px solid var(--line);border-radius:18px;padding:10px 14px;font-family:Fredoka,sans-serif;font-size:clamp(20px,2.4vw,26px);text-align:left;min-height:58px}
+.ch.pics .cho{text-align:center;display:grid;gap:2px;justify-items:center}
+.ch.pics .cho span{font-size:clamp(46px,7vw,70px);line-height:1.1}
+.cho.okx{border-color:var(--ok);background:#ebfbef}.cho.badx{border-color:var(--bad);background:#fff0f0;animation:sh .4s}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.acts .end{margin-left:auto;font-size:15px}
+.fb{min-height:1.6em;margin-top:12px;font-size:19px;font-weight:900}
+.fb.ok{color:var(--ok2)}.fb.bad{color:var(--bad2)}.fb.pass{color:#9a6b00}
+@media(max-width:520px){.kb{gap:4px}.kb button{min-height:42px}.acts .btn{flex:1;font-size:20px;padding:6px 10px}}
+/* final */
+.endbox{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,34px);box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:860px){.endbox{grid-template-columns:1fr}}
+.endbox h2{font-size:clamp(28px,4vw,44px);color:var(--blue2)}
+.sc{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.sc div{border-radius:16px;padding:8px 16px;text-align:center;font-size:14px;background:#f3f5fb}
+.sc b{display:block;font-family:Fredoka,sans-serif;font-size:34px;line-height:1.1}
+.sc .s1 b{color:var(--ok2)}.sc .s2 b{color:var(--bad2)}.sc .s3 b{color:var(--blue2)}
+.rev{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:360px;overflow:auto}
+.rev li{display:flex;gap:10px;align-items:flex-start;background:#f7f8fd;border-radius:12px;padding:6px 10px;font-size:16px}
+.rev .lb{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;background:var(--bad)}
+.rev .lb.p{background:var(--blue)}
+.rev small{display:block;color:var(--muted);font-size:14px;font-weight:700}
+.endbox .ringw{max-width:360px;background:var(--bg);border-radius:50%}
+</style>
+<section class="view" id="v-game"><div class="game">
+ <div class="ringw"><div class="ring" id="ring"></div><div class="mid"><div><div class="how" id="mHow">Empieza por</div><div class="big" id="mL">A</div><div class="cnt" id="mCnt"></div></div></div></div>
+ <div class="qp" id="qp">
+  <div class="qh"><span class="qtag" id="qTag"></span><button class="say" id="sayB">🔊 Escuchar</button></div>
+  <div class="pic" id="qPic" hidden></div>
+  <p class="def" id="qDef"></p>
+  <div id="qAns"></div>
+  <div class="acts"><button class="btn pass" id="passB">Pasapalabra</button><button class="btn ok" id="okB">Responder</button><button class="gh end" id="endB">Terminar</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-end"><div class="endbox" id="endBox"></div></section>
+</main>
+
+<script src="../voz.js"></script>
+<script src="../ptmod.js"></script>
+<script src="preguntas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().trim().replace(/ñ/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0001/g,'ñ').replace(/[^a-zñü ]/g,'').replace(/\s+/g,' ');
+const HAS=typeof PT!=='undefined';
+
+/* ---------- ajustes y progreso ---------- */
+let S={lv:'c1',modo:'elegir',letras:25,tiempo:0,audio:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('rosco-cfg')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('rosco-cfg',JSON.stringify(S))}catch(e){}};
+const MOD='rosco';
+const load=()=>{try{return HAS?(PT.load(MOD)||{}):{}}catch(e){return{}}};
+function saveProg(r){
+ if(!HAS)return;
+ try{const cur=PT.load(MOD)||{};
+  PT.save(MOD,{partidas:(cur.partidas||0)+1,aciertos:(cur.aciertos||0)+r.ok,fallos:(cur.fallos||0)+r.bad,['mejor_'+S.lv]:Math.max(cur['mejor_'+S.lv]||0,Math.round(r.ok/r.n*100))})}catch(e){}
+}
+try{if(HAS)PT.onMerge(()=>{if($('v-start').classList.contains('on'))drawStart()})}catch(e){}
+
+/* ---------- sonido ---------- */
+let ac=null;
+function beep(f,d=.1,t='sine',v=.12){if(!S.audio)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if(!S.audio)return;try{const u=new SpeechSynthesisUtterance(String(t).replace(/[«»…]/g,' ').replace(/¿\?/g,'de interrogación').replace(/¡!/g,'de exclamación'));u.lang='es-ES';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const paintSnd=()=>{$('sndB').textContent=S.audio?'🔊 Audio':'🔇 Audio';$('sndB').title=S.audio?'Audio activado':'Audio desactivado'};
+$('sndB').onclick=()=>{S.audio=!S.audio;saveS();paintSnd();if(!S.audio)try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---------- rosco (dibujo) ---------- */
+function drawRing(el,letters,state,cur){
+ const n=letters.length,w=el.clientWidth||400;const s=Math.max(26,Math.min(58,w*Math.PI/(n*1.28)));
+ const r=50-(s/w*50)-1.5;
+ el.style.setProperty('--s',s+'px');
+ el.innerHTML=letters.map((L,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const st=state?state[L]:'';
+  return `<span class="lt ${st||''}${L===cur?' cur':''}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%" aria-label="Letra ${L}${st==='ok'?', acertada':st==='bad'?', fallada':''}">${L}</span>`}).join('');
+}
+
+/* ---------- inicio ---------- */
+function drawStart(){
+ $('lvls').innerHTML=Object.keys(NIVELES).map(k=>`<button class="lvc" data-l="${k}" aria-pressed="${S.lv===k}"><b>${NIVELES[k].n}</b><small>${NIVELES[k].s}</small></button>`).join('');
+ $('ref').textContent=NIVELES[S.lv].ref;
+ document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v)));
+ const p=load();
+ $('mine').textContent=p.partidas?`Llevas ${p.partidas} rosco${p.partidas>1?'s':''} y ${p.aciertos||0} palabras acertadas.${p['mejor_'+S.lv]?` Tu mejor marca en este nivel: ${p['mejor_'+S.lv]} %.`:''}`:'';
+ const st={};LETRAS.forEach((L,i)=>st[L]=i<7?'ok':i===9?'bad':'');
+ drawRing($('demo'),LETRAS,st,'H');
+}
+$('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lv=b.dataset.l;S.modo=NIVELES[S.lv].modo;S.letras=NIVELES[S.lv].letras;saveS();drawStart();beep(620,.05)};
+document.querySelectorAll('.seg[data-k]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S[k]=k==='modo'?b.dataset.v:+b.dataset.v;saveS();drawStart()});
+
+/* ---------- partida ---------- */
+let G=null,tick=0,lock=false;
+function pickLetters(){
+ const bank=PREGUNTAS[S.lv];const avail=LETRAS.filter(L=>bank.some(q=>q.l===L));
+ if(S.letras>=25)return avail;
+ return (CORTO[S.letras]||avail).filter(L=>avail.includes(L));
+}
+function start(){
+ const bank=PREGUNTAS[S.lv];let hist={};try{hist=JSON.parse(localStorage.getItem('rosco-hist')||'{}')}catch(e){}
+ const letters=pickLetters();const qs={};
+ /* cada letra va rotando por sus palabras: no se repite ninguna hasta haber salido todas */
+ letters.forEach(L=>{const c=bank.filter(q=>q.l===L);const key=S.lv+L;const h=hist[key]&&Array.isArray(hist[key].c)?hist[key]:{c:[],u:''};
+  let fresh=c.filter(q=>!h.c.includes(q.a));
+  if(!fresh.length){h.c=[];fresh=c.filter(q=>q.a!==h.u);if(!fresh.length)fresh=c}
+  const q=fresh[R(fresh.length)];qs[L]=q;h.c.push(q.a);h.u=q.a;hist[key]=h});
+ try{localStorage.setItem('rosco-hist',JSON.stringify(hist))}catch(e){}
+ G={letters,qs,state:{},queue:letters.slice(),ok:0,bad:0,t0:Date.now(),left:S.tiempo,given:{}};
+ show('game');requestAnimationFrame(()=>{nextQ(true)});
+ clearInterval(tick);$('hT').hidden=!S.tiempo;
+ if(S.tiempo){paintTime();tick=setInterval(()=>{if(!G)return;G.left--;paintTime();if(G.left<=10&&G.left>0)beep(500,.04);if(G.left<=0){clearInterval(tick);finish(true)}},1000)}
+ paintHud();
+}
+const paintTime=()=>{const t=Math.max(0,G.left);$('hTime').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+function paintHud(){$('hOk').textContent=G?G.ok:0;$('hBad').textContent=G?G.bad:0}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));window.scrollTo(0,0)}
+const curL=()=>G.queue[0];
+function nextQ(first){
+ if(!G)return;
+ if(!G.queue.length)return finish(false);
+ const L=curL(),q=G.qs[L];lock=false;
+ drawRing($('ring'),G.letters,G.state,L);
+ $('mL').textContent=L;$('mHow').textContent=q.c==='e'?'Empieza por':'Contiene la';
+ const done=G.ok+G.bad;$('mCnt').textContent=`${done} de ${G.letters.length} respondidas`;
+ $('qTag').innerHTML=`${q.c==='e'?'Empieza por':'Contiene la'} <b>${L}</b>`;
+ $('qPic').hidden=!(S.lv==='inf'&&q.e&&S.modo==='escribir');$('qPic').textContent=q.e||'';
+ $('qDef').textContent=q.d;
+ $('fb').textContent='';$('fb').className='fb';
+ const mode=S.modo;
+ if(mode==='escribir'){
+  $('qAns').innerHTML=`<div class="ans"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe tu respuesta" placeholder="Escribe aquí…"></div>
+  <div class="kb" id="kb">${'qwertyuiopasdfghjklñzxcvbnm'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')}${'áéíóú'.split('').map(k=>`<button class="acc" data-k="${k}">${k}</button>`).join('')}<button class="w2" data-k="⌫" aria-label="Borrar">⌫ Borrar</button></div>`;
+  const inp=$('inp');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();answer(inp.value)}};
+  $('kb').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||lock)return;const k=b.dataset.k;inp.value=k==='⌫'?inp.value.slice(0,-1):inp.value+k;beep(700,.02)};
+  if(matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.focus(),50);
+  $('okB').hidden=false;
+ }else{
+  const opts=choices(L,q);
+  const pics=S.lv==='inf';
+  $('qAns').innerHTML=`<div class="ch${pics?' pics':''}">${opts.map((o,i)=>`<button class="cho" data-i="${i}">${pics&&o.e?`<span>${o.e}</span>`:''}${esc(o.a)}</button>`).join('')}</div>`;
+  $('qAns').onclick=e=>{const b=e.target.closest('.cho');if(!b||lock)return;answer(opts[+b.dataset.i].a,b)};
+  $('okB').hidden=true;
+ }
+ setTimeout(()=>say(`${q.c==='e'?'Empieza por':'Contiene la'} ${L}. ${q.d}`),first?350:250);
+}
+/* opciones: la correcta y dos palabras que también cumplen la condición de la letra */
+function choices(L,q){
+ const taken=new Set(Object.values(G.qs).map(x=>norm(x.a)));/* respuestas de este rosco: nunca como opción falsa */
+ const fits=x=>!taken.has(norm(x.a))&&(q.c==='e'?norm(x.a).startsWith(norm(L)):norm(x.a).includes(norm(L)));
+ let pool;
+ if(S.lv==='inf'){pool=PREGUNTAS.inf.filter(x=>x.a!==q.a&&x.e);const same=shuffle(pool.filter(x=>x.l===L&&fits(x)));const rest=shuffle(pool.filter(x=>!same.includes(x)&&x.l!==L&&!taken.has(norm(x.a))));pool=same.slice(0,1).concat(rest)}
+ else{const all=[].concat(...Object.keys(PREGUNTAS).filter(k=>k!=='inf').map(k=>PREGUNTAS[k]),PREGUNTAS.inf);
+  pool=shuffle(all.filter(x=>norm(x.a)!==norm(q.a)&&fits(x)));
+  const seen=new Set();pool=pool.filter(x=>{const k=norm(x.a);if(seen.has(k))return false;seen.add(k);return true});
+  if(pool.length<2)pool=pool.concat(shuffle(all.filter(x=>x.l===L&&!taken.has(norm(x.a)))))}
+ return shuffle([q,...pool.slice(0,2)]);
+}
+function isRight(q,v){const n=norm(v);if(!n)return null;return [q.a,...(q.ok||[])].some(a=>norm(a)===n)}
+function answer(v,btn){
+ if(!G||lock)return;const L=curL(),q=G.qs[L];
+ const r=isRight(q,v);
+ if(r===null){$('fb').textContent='Escribe una palabra o pulsa «Pasapalabra».';$('fb').className='fb pass';return}
+ lock=true;G.given[L]=v;
+ const inp=$('inp');
+ if(r){G.ok++;G.state[L]='ok';if(inp)inp.classList.add('okx');if(btn)btn.classList.add('okx');
+  $('fb').textContent=`¡Correcto! ${q.a.toUpperCase()}`;$('fb').className='fb ok';beep(880,.08);setTimeout(()=>beep(1320,.12),90);say('¡Correcto!')}
+ else{G.bad++;G.state[L]='bad';if(inp)inp.classList.add('badx');if(btn)btn.classList.add('badx');
+  document.querySelectorAll('.cho').forEach(b=>{if(norm(b.textContent).endsWith(norm(q.a)))b.classList.add('okx')});
+  $('fb').textContent=`¡Oh! La respuesta era: ${q.a.toUpperCase()}`;$('fb').className='fb bad';beep(220,.25,'triangle');say(`La respuesta era ${q.a}`)}
+ paintHud();G.queue.shift();
+ drawRing($('ring'),G.letters,G.state,null);
+ setTimeout(()=>nextQ(),r?1300:2600);
+}
+$('okB').onclick=()=>{const i=$('inp');if(i)answer(i.value)};
+$('passB').onclick=()=>{
+ if(!G||lock)return;lock=true;const L=G.queue.shift();G.queue.push(L);
+ $('fb').textContent='¡Pasapalabra! Volverás a esta letra al final.';$('fb').className='fb pass';beep(520,.08);setTimeout(()=>beep(390,.12),90);say('Pasapalabra');
+ setTimeout(()=>nextQ(),900);
+};
+$('sayB').onclick=()=>{if(!G||!G.queue.length)return;const L=curL(),q=G.qs[L];const was=S.audio;S.audio=true;say(`${q.c==='e'?'Empieza por':'Contiene la'} ${L}. ${q.d}`);S.audio=was};
+let endArm=0;
+$('endB').onclick=()=>{if(!G)return;if(!endArm){endArm=setTimeout(()=>{endArm=0;$('endB').textContent='Terminar'},3000);$('endB').textContent='¿Seguro? Toca otra vez';return}clearTimeout(endArm);endArm=0;$('endB').textContent='Terminar';finish(false)};
+
+/* ---------- final ---------- */
+function finish(timeUp){
+ if(!G)return;clearInterval(tick);
+ const n=G.letters.length,ok=G.ok,bad=G.bad,pend=n-ok-bad;
+ saveProg({ok,bad,n});
+ const pct=Math.round(ok/n*100);
+ const title=timeUp?'¡Se acabó el tiempo!':pct===100?'¡Rosco completo!':pct>=70?'¡Muy buen rosco!':pct>=40?'¡Buen trabajo!':'¡Sigue practicando!';
+ const items=G.letters.filter(L=>G.state[L]!=='ok').map(L=>{const q=G.qs[L];const p=!G.state[L];
+  return `<li><span class="lb${p?' p':''}">${L}</span><span><b>${esc(q.a.toUpperCase())}</b>${!p&&G.given[L]?` <small style="display:inline">· respondiste «${esc(G.given[L])}»</small>`:''}<small>${esc(q.d)}</small></span></li>`}).join('');
+ $('endBox').innerHTML=`<div><div class="ringw"><div class="ring" id="ring2"></div><div class="mid"><div><div class="big" style="font-size:clamp(40px,6vw,64px)">${ok}</div><div class="how">de ${n}</div></div></div></div></div>
+ <div><h2>${title}</h2><div class="sc"><div class="s1"><b>${ok}</b>aciertos</div><div class="s2"><b>${bad}</b>fallos</div><div class="s3"><b>${pend}</b>sin responder</div></div>
+ ${items?`<h3 style="font-size:20px;margin-top:8px">Palabras para repasar</h3><ul class="rev">${items}</ul>`:'<p>¡Has acertado todas las palabras!</p>'}
+ <div class="acts"><button class="btn" id="againB">Otro rosco</button><button class="gh" id="backB">Cambiar nivel</button></div></div>`;
+ show('end');requestAnimationFrame(()=>drawRing($('ring2'),G.letters,G.state,null));
+ [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*120));say(title);
+ $('againB').onclick=start;$('backB').onclick=()=>{G=null;paintHud();$('hT').hidden=true;drawStart();show('start')};
+}
+addEventListener('resize',()=>{if(G&&$('v-game').classList.contains('on'))drawRing($('ring'),G.letters,G.state,G.queue[0]);if($('v-start').classList.contains('on'))drawStart()});
+$('goB').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}start()};
+paintSnd();drawStart();try{if(HAS)PT.sync()}catch(e){}
+window.__rosco={get G(){return G},S:()=>S,choices};
+}
+</script>
+</body>
+</html>
