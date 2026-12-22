@@ -343,7 +343,7 @@ function finish(){playing=true;paintTurn();const R=rival(),ia=SET.mode==='ia';
   ST.j=(ST.j||0)+1;
   if(ia){if(over===1){ST['g'+SET.lv]=(ST['g'+SET.lv]||0)+1;say(pick(R.r.lose));confetti()}else if(over===2){ST['p'+SET.lv]=(ST['p'+SET.lv]||0)+1;say(pick(R.r.win))}else{ST.e=(ST.e||0)+1;say(pick(R.r.tie))}}
   else{ST.pvp=(ST.pvp||0)+1;if(over==='tie')say('¡Empate! Muy bien jugado los dos.');else{say(`¡${P(over).name} ha conectado cuatro! Enhorabuena.`);confetti()}}
-  try{PT.save('c4',ST)}catch(e){}
+  try{PT.save('c4',ST)}catch(e){}try{if(window.PT&&PT.premio)PT.premio('c4:partida',{nota:over==='tie'?.7:.85})}catch(e){}
   const pb=$('#play');if(pb)pb.querySelector('span').textContent='Revancha';render2()}
 function render2(){paintTurn();const st=document.querySelector('.setup');if(st){st.classList.remove('dim');st.querySelectorAll('select').forEach(x=>x.disabled=false)}}
 function hint(){if(!canHuman())return;const k=SET.mode==='pvp'&&turn===2?2:1;if(hints[k]<=0)return;hints[k]--;

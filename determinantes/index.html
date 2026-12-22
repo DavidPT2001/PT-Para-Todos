@@ -274,7 +274,7 @@ function check(){
 }
 function next(){if(!run)return;run.k++;if(run.k>=run.items.length)return finishSet();drawItem()}
 function finishSet(){
- const r=run,ratio=r.ok/r.items.length,st=ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;
+ const r=run,ratio=r.ok/r.items.length,st=ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;try{if(window.PT&&PT.premio)PT.premio('gram:practica',{nota:ratio,item:'determinantes'+r.i})}catch(e){}
  if(st>(stars[key(r.i)]||0)){stars[key(r.i)]=st;save()}
  report({tipo:'actividad',actividad:r.s.t,aciertos:r.ok,total:r.items.length,estrellas:st,chuleta:r.cheat});
  $('sheet').innerHTML=`<div class="done"><h2 class="big" style="font-size:40px">${st===3?'¡Genial!':st===2?'¡Muy bien!':'¡Sigue practicando!'}</h2>

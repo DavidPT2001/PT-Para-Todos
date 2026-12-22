@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel del Dojo · PT Para Todos</title>
+<meta name="color-scheme" content="light only">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ead6;--pap:#fffaf0;--pap2:#f7efdf;--ink:#2b2118;--mut:#76664f;--line:#e2d3b5;--red:#c92a2a;--red2:#9c1f1f;--ok:#2b8a3e;--gold:#ffd43b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+[hidden]{display:none!important}
+#ptBadge{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.card{background:var(--pap);border:2px solid var(--line);border-radius:20px;padding:16px}
+.mut{color:var(--mut)}
+.btn{background:var(--red);color:#fff;font-weight:800;padding:0 16px;box-shadow:0 4px 0 var(--red2)}
+.btn.sec{background:var(--pap);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #1e6b30}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.88rem}
+.pill{display:inline-block;font-size:.78rem;font-weight:900;border-radius:999px;padding:1px 9px;background:var(--gold);color:#4a3b00;white-space:nowrap}
+.pill.f{background:#ffe8a1;color:#6b4f00}.pill.t{background:var(--line);color:var(--ink)}
+.st{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:900;font-size:.78rem;white-space:nowrap}
+.st.pendiente{background:var(--line);color:var(--ink)}.st.proceso{background:#d0ebff;color:#1864ab}.st.completada{background:#fff3bf;color:#7a5b00}.st.validada{background:#d3f9d8;color:#2b8a3e}.st.agotada{background:var(--line);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:0}
+.top h1{font-size:clamp(1.3rem,3vw,1.8rem);display:flex;align-items:center;gap:10px;margin-right:auto}
+.top h1 svg{width:42px;flex:none}
+.lock{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem}
+.lock button{background:rgba(255,255,255,.18);color:#fff;min-height:36px;padding:0 12px;font-weight:800}
+.tabs{display:flex;gap:4px;overflow-x:auto;width:100%;margin-top:6px}
+.tabs a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:6px;opacity:.85}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a b{background:var(--gold);color:#4a3b00;border-radius:999px;font-size:.75rem;padding:0 7px}
+main{padding:18px 0 40px}
+.sample{font-size:.85rem;color:var(--mut);margin:0 0 12px;font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+ <a href="../" style="color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.18);border-radius:12px;padding:6px 12px">← Inicio</a>
+ <h1><svg viewBox="0 0 60 30" aria-hidden="true"><rect x="2" y="9" width="56" height="12" rx="3" fill="#1f1f1f"/><path d="M26 21l-7 8M34 21l7 8" stroke="#1f1f1f" stroke-width="6" stroke-linecap="round"/><rect x="25" y="7" width="10" height="16" rx="3" fill="#333"/></svg>Panel del Dojo</h1>
+ <div class="lock" id="lockBar"><span id="lockT"></span><button id="bLock">🔒 Bloquear</button></div>
+ <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+</div></header>
+
+<main class="wrap">
+<p class="sample" id="aviso0"></p>
+
+<!-- ============ HOY ============ -->
+<style>
+.hoy{display:grid;gap:14px;max-width:900px}
+.sec{padding:0;overflow:hidden}.sec>*:not(summary){margin-left:16px;margin-right:16px}.sec>*:last-child{margin-bottom:16px}
+.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;min-height:56px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"▾";margin-left:auto;font-size:1.3rem;transition:transform .2s}.sec[open]>summary::after{transform:rotate(180deg)}
+.sec[open]>summary{border-bottom:2px solid var(--line);margin-bottom:10px}
+.hoy h2{font-size:1.45rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vl{list-style:none;margin:0;padding:10px;display:grid;gap:8px;background:var(--pap)}
+.vl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--pap2);border-radius:14px;padding:8px 10px}
+.vl .ic{font-size:1.6rem;grid-row:span 2}
+.vl b{line-height:1.2}.vl small{color:var(--mut);font-weight:700}
+.vl .r{grid-row:span 2;display:flex;gap:6px;align-items:center}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.belt{display:inline-block;width:26px;height:9px;border-radius:3px;background:var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.15);vertical-align:middle}
+.todos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.todos select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--pap);padding:0 8px;font-size:16px;flex:1;min-width:200px}
+.fg{display:grid;gap:10px;margin-top:10px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--pap2);border-radius:14px;padding:10px}
+.fr .why{grid-column:1/-1;font-size:.82rem;color:var(--mut);font-weight:700}
+.seg{display:flex;gap:4px}
+.seg button{width:40px;min-height:40px;font-weight:900;background:var(--pap);border:2px solid var(--line);border-radius:50%}
+.seg button[aria-pressed=true]{background:radial-gradient(circle at 35% 30%,#ffe58a,#d4a017);border-color:#c79100;color:#4a3800}
+.fr .done{font-weight:900;color:var(--ok)}
+.empty{padding:14px;text-align:center;color:var(--mut);font-weight:700}
+@media(max-width:900px){.hoy{grid-template-columns:1fr}}
+</style>
+<section id="v-hoy" class="hoy">
+ <details class="card sec" id="secVal"><summary><h2>✋ Por validar <span class="pill t" id="nVal"></span></h2></summary>
+  <p class="mut" style="margin:0 16px 4px">La XP y las fichas de una misión solo se suman cuando la validas. Los juegos suman su XP solos.</p>
+  <div class="acc" id="valL" style="margin-top:10px"></div>
+  <div class="todos"><select id="todosSel" aria-label="Misión para toda la clase"></select><button class="btn ok" id="bTodos">Dar por hecha a todos</button></div>
+ </details>
+ <details class="card sec" id="secFic"><summary><h2>🪙 Fichas de hoy <span class="pill f" id="nFic"></span></h2></summary>
+  <p class="mut" style="margin:0 16px 4px">Propuesta según lo que ha hecho cada uno hoy. Cambia el número si quieres y pulsa «Apuntar».</p>
+  <div class="acc" id="fichasL" style="margin-top:10px"></div><div class="todos"><button class="btn" id="bFTodas">Apuntar todas las propuestas</button><span class="mut" style="font-weight:700" id="fTot"></span></div>
+ </details>
+</section>
+
+<!-- ============ ALUMNOS ============ -->
+<style>
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ac{background:var(--pap);border:2px solid var(--line);border-radius:20px;padding:14px;text-align:left;display:grid;gap:8px;min-height:0;box-shadow:0 4px 0 var(--line)}
+.ac:hover{border-color:var(--red)}
+.ac .h{display:flex;align-items:center;gap:10px}
+.ac .h svg{width:54px;flex:none}
+.ac b{font-family:"Baloo 2";font-size:1.25rem;line-height:1.1;display:block}
+.ac small{color:var(--mut);font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--red))}
+.ac .nums{display:flex;gap:6px;flex-wrap:wrap}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(30,20,10,.45);display:grid;place-items:center;padding:12px}
+.dlg .in{background:var(--pap);border-radius:22px;width:min(760px,100%);max-height:92dvh;overflow:auto;padding:18px;position:relative}
+.dlg .x{position:absolute;top:10px;right:10px;width:44px;background:var(--pap2)}
+.det{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.det svg{width:110px}
+.det h2{font-size:1.8rem}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.cols h3{font-size:1.15rem;margin-bottom:6px}
+.mini{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mini li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pap2);border-radius:12px;padding:6px 10px;font-weight:700;font-size:.92rem}
+.mini li span:first-child{flex:1;min-width:8em}
+.canje{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.canje input{width:84px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--pap);padding:0 10px;font-size:16px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}.det svg{width:80px}}
+</style>
+<section id="v-alumnos" hidden><div class="ag" id="alG"></div></section>
+
+<!-- ============ MISIONES ============ -->
+<style>
+.mg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cats button{display:flex;align-items:center;gap:6px;background:var(--pap2);border:2px solid var(--line);padding:4px 12px;font-weight:800;border-radius:999px;min-height:40px;text-align:left}
+.cats button[aria-pressed=true]{background:var(--cc);border-color:var(--cc);color:#fff}
+.acc{display:grid;gap:8px}
+.acc details{border:2px solid var(--line);border-radius:16px;background:var(--pap2);overflow:hidden}
+.acc details[open]{border-color:var(--cc)}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;min-height:48px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .ci{width:34px;height:34px;border-radius:50%;background:var(--cc);display:grid;place-items:center;font-size:1.1rem;flex:none}
+.acc summary .n{margin-left:auto;font-size:.8rem;color:var(--mut)}
+.acc summary::after{content:"▾";font-size:1.1rem;transition:transform .2s}
+.acc details[open] summary::after{transform:rotate(180deg)}
+.acc details[open] summary{background:var(--cc);color:#fff}.acc details[open] summary .n{color:#fff}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:10px;background:var(--pap)}
+.bm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;background:var(--pap2);border:2px solid var(--line);border-radius:14px;padding:8px 10px;line-height:1.2;min-height:0}
+.bm:hover,.bm[aria-pressed=true]{border-color:var(--cc)}
+.bm .ic{font-size:1.5rem;grid-row:span 3}
+.bm b{font-size:.93rem}.bm small{color:var(--mut);font-weight:700;font-size:.8rem}
+.bm .pr{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.form{display:grid;gap:10px}
+.form .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.form label{display:grid;gap:4px;font-weight:800;font-size:.9rem}
+.form input,.form select,.form textarea{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);padding:6px 10px;background:var(--pap)}
+.form textarea{min-height:56px;resize:vertical}.form .w{width:100%}
+.ics{display:flex;flex-wrap:wrap;gap:5px}.ics button{width:42px;min-height:42px;font-size:1.25rem;background:var(--pap2);border:2px solid var(--line)}.ics button[aria-pressed=true]{border-color:var(--red);background:#ffe3e3}
+.dest{display:flex;flex-wrap:wrap;gap:6px}.dest label{display:flex;align-items:center;gap:6px;background:var(--pap2);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:800;min-height:40px;font-size:.92rem}
+.dest input{width:18px;height:18px;min-height:0;accent-color:var(--red)}
+.asg{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.asg li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--pap2);border-radius:14px;padding:8px 10px}
+.asg .ic{font-size:1.5rem;grid-row:span 2}
+.asg .who2{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:960px){.mg{grid-template-columns:1fr}}
+</style>
+<section id="v-misiones" hidden>
+ <div class="mg">
+  <div class="card"><h2 style="font-size:1.45rem;margin-bottom:8px">Banco de misiones</h2><div class="acc" id="bank"></div></div>
+  <div class="card"><h2 style="font-size:1.45rem;margin-bottom:8px">Crear o ajustar</h2>
+   <form class="form" id="mForm">
+    <label>Nombre<input id="mNm" class="w" maxlength="80" placeholder="Escribe una misión o elige una del banco" required></label>
+    <label>Descripción<textarea id="mD" class="w" maxlength="200" placeholder="Qué tiene que hacer el alumno"></textarea></label>
+    <div class="row">
+     <label>XP<input id="mXp" type="number" min="0" max="300" value="25" style="width:84px"></label>
+     <label>Fichas<select id="mF"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+     <label>Tipo<select id="mTipo"><option value="puntual">Puntual</option><option value="recurrente">Recurrente</option><option value="progreso">De progreso</option></select></label>
+     <label id="lRep">Frecuencia<select id="mRep"><option value="dia">cada día</option><option value="semana">cada semana</option></select></label>
+     <label id="lMax">Máx. veces<input id="mMax" type="number" min="0" max="99" value="0" style="width:84px" title="0 = sin límite"></label>
+     <label id="lMeta">Pasos<input id="mMeta" type="number" min="2" max="100" value="5" style="width:84px"></label>
+    </div>
+    <label>Al tocarla, abre<select id="mIr" class="w"></select></label>
+    <div class="ics" id="mIc" aria-label="Icono"></div>
+    <div><b style="font-size:.9rem">Para</b><div class="dest" id="dest"></div></div>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="mGuardar" style="width:18px;height:18px;min-height:0;accent-color:var(--red)"> Guardar en «Mis misiones»</label>
+    <button class="btn" type="submit">Asignar misión</button><p id="mMsg" style="margin:0;font-weight:800" aria-live="polite"></p>
+   </form></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2 style="font-size:1.45rem">Misiones asignadas</h2><ul class="asg" id="asgL"></ul></div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<style>
+.aj{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.aj h2{font-size:1.3rem;margin-bottom:8px}
+.ajr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-weight:700}
+.ajr input{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--pap);padding:0 8px;font-size:16px;width:100%;text-align:right}
+.ajr .belt{width:34px;margin-right:8px}
+.prev{margin-top:10px;font-weight:800}
+.aji{background:var(--pap);padding:8px 16px 14px}.aj2{max-width:820px}
+.ajb{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<section id="v-ajustes" hidden>
+ <div class="acc aj2">
+  <details style="--cc:#1c7ed6"><summary><span class="ci">🎮</span>XP de cada actividad<span class="n" id="nAct"></span></summary><div class="aji" id="ajAct"></div></details>
+  <details style="--cc:#e8590c"><summary><span class="ci">🔁</span>Repetir un juego el mismo día y tope diario<span class="n" id="nRep"></span></summary><div class="aji"><div id="ajRep"></div>
+   <div class="ajr"><label for="ajTope">Tope de XP de juegos al día</label><input id="ajTope" type="number" min="20" max="1000"></div></div></details>
+  <details style="--cc:#1f1f1f"><summary><span class="ci">🥋</span>XP para cada cinturón<span class="n" id="nCin"></span></summary><div class="aji"><div id="ajCin"></div><p class="prev" id="ajPrev"></p></div></details>
+ </div>
+ <div class="ajb"><button class="btn" id="ajSave">Guardar ajustes</button><button class="btn sec" id="ajRec">Volver a los valores recomendados</button><span id="ajMsg" style="font-weight:800;align-self:center" aria-live="polite"></span></div>
+</section>
+</main>
+
+<!-- ============ PIN ============ -->
+<style>
+.pin{position:fixed;inset:0;z-index:60;background:var(--red);color:#fff;display:grid;place-items:center;padding:16px}
+.pin .in{width:min(340px,100%);text-align:center;display:grid;gap:12px}
+.pin h2{font-size:1.8rem}
+.dots{display:flex;gap:12px;justify-content:center}.dots i{width:18px;height:18px;border-radius:50%;border:3px solid #fff}.dots i.on{background:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kp button{background:rgba(255,255,255,.16);color:#fff;font-family:"Baloo 2";font-size:1.6rem;font-weight:800;min-height:60px;border-radius:16px}
+.pin .err{min-height:1.5em;font-weight:800;color:#ffe3e3}
+</style>
+<div class="pin" id="pin"><div class="in">
+ <svg viewBox="0 0 60 30" style="width:90px;margin:0 auto" aria-hidden="true"><rect x="2" y="9" width="56" height="12" rx="3" fill="#1f1f1f"/><path d="M26 21l-7 8M34 21l7 8" stroke="#1f1f1f" stroke-width="6" stroke-linecap="round"/><rect x="25" y="7" width="10" height="16" rx="3" fill="#333"/></svg>
+ <h2 id="pinT">Panel del docente</h2><p style="margin:0" id="pinP">Introduce tu PIN para entrar.</p>
+ <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="err" id="pinErr" aria-live="polite"></div>
+ <div class="kp" id="kp"></div>
+ <button id="pinOlv" style="background:none;color:#fff;text-decoration:underline;font-weight:800">He olvidado el PIN</button>
+ <div id="pinRes" hidden style="display:grid;gap:8px;text-align:left"><label for="pinPw" style="font-weight:800" id="pinResL"></label>
+  <input id="pinPw" type="password" autocomplete="current-password" style="min-height:46px;border-radius:12px;border:0;padding:0 12px;font-size:16px;color:#2b2118">
+  <button id="pinResB" style="background:#fff;color:#c92a2a;font-weight:900">Crear un PIN nuevo</button></div>
+</div></div>
+
+<div id="dlg"></div>
+
+<script>window.PT_SIN_ALUMNO=true</script>
+<script src="../ptmod.js"></script>
+<script src="recompensas.js"></script>
+<script src="banco.js"></script>
+<script src="dojo-core.js"></script>
+<script>
+{
+const D=DojoCore,R=DOJO_RECOMPENSAS,B=DOJO_BANCO,RC=DOJO_RECURSOS,$=i=>document.getElementById(i);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOW=()=>Date.now(),DISP='pc01';
+const ESTN={pendiente:'Pendiente',proceso:'En proceso',completada:'Completada',validada:'Validada',agotada:'Sin más veces'};
+const REP={dia:'cada día',semana:'cada semana'};
+const tipoTxt=m=>m.tipo==='recurrente'?REP[m.rep]+(m.max?' · máx. '+m.max:''):m.tipo==='progreso'?m.meta+' pasos':'una vez';
+const recNm=ir=>(RC.find(r=>r[0]===ir)||['',''])[1];
+const cinturon=(c,w=60)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="32" r="16" fill="#f1c27d"/><path d="M22 92c2-24 12-36 28-36s26 12 28 36z" fill="#fff" stroke="#d9d2c4" stroke-width="2"/><rect x="24" y="70" width="52" height="9" rx="3" fill="${c.c}" stroke="rgba(0,0,0,.25)"/><path d="M46 79l-6 14M54 79l6 14" stroke="${c.c}" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+/* ---------- alumnos de la clase (los mismos de la portada) ---------- */
+const LSj=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+let AL=[];
+function cargaAL(){const db=LSj('lecto_db')||{users:[],prog:{}};
+  AL=(db.users||[]).filter(u=>!u.guest&&u.id!=='invitado').map(u=>({id:u.id,nm:u.name,e:((db.prog||{})[u.id]||{})['@dojo']||D.nuevo(),sel:(AL.find(x=>x.id===u.id)||{}).sel}));
+  // ajustes del docente: los más recientes de cualquier alumno
+  let best=null,bt=0;AL.forEach(a=>Object.keys(a.e.cfgv||{}).forEach(k=>{if(+k>bt){bt=+k;best=a.e}}));D.aplicarCfg(best||D.nuevo(),R);
+  $('aviso0').textContent=AL.length?'':'Todavía no hay alumnos. Créalos desde la portada (Iniciar sesión → Mi clase).'}
+const guarda=i=>PT.saveFor(AL[i].id,'dojo',AL[i].e);
+const setE=(i,e)=>{AL[i].e=e;guarda(i)};
+cargaAL();
+/* ---------- PIN y bloqueo automático ---------- */
+let pin='',pin1='',hasta=0;const MIN=5;
+const hash=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pt-dojo|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let GUARD=null;try{GUARD=localStorage.getItem('pt_dojo_pin')}catch(e){}
+const modoPin=()=>{if(!GUARD){$('pinT').textContent=pin1?'Repite el PIN':'Crea tu PIN del Dojo';$('pinP').textContent=pin1?'Escríbelo otra vez para confirmar.':'Elige 4 cifras. Lo pedirá cada vez que abras este panel, para que los alumnos no puedan validarse misiones.';$('pinOlv').hidden=true}
+  else{$('pinT').textContent='Panel del docente';$('pinP').textContent='Introduce tu PIN para entrar.';$('pinOlv').hidden=false}};
+$('kp').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Borrar':k}">${k}</button>`:'<span></span>').join('');
+const dots=()=>$('dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+const entra=()=>{$('pin').hidden=true;$('pinErr').textContent='';hasta=NOW()+MIN*6e4;$('pinRes').hidden=true};
+async function tecla(k){if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length<4)return;
+  const p=pin;pin='';setTimeout(dots,250);
+  if(!GUARD){if(!pin1){pin1=p;modoPin();return}if(p!==pin1){pin1='';$('pinErr').textContent='No coinciden. Vuelve a empezar.';modoPin();return}
+    GUARD=await hash(p);try{localStorage.setItem('pt_dojo_pin',GUARD)}catch(e){}pin1='';modoPin();entra();return}
+  if(await hash(p)===GUARD)entra();else $('pinErr').textContent='PIN incorrecto'}
+const NB=LSj('lecto_nube')||{};
+$('pinOlv').onclick=()=>{$('pinRes').hidden=false;$('pinResL').textContent=NB.usuario?`Escribe la contraseña de tu usuario «${NB.usuario}»`:NB.pin?'Escribe el PIN de la clase':'Este aparato no tiene la clase conectada: escribe «NUEVO»';$('pinPw').focus()};
+$('pinResB').onclick=async()=>{const v=$('pinPw').value;let ok=false;
+  try{if(NB.usuario){const r=await fetch(NB.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'login',usuario:NB.usuario,clave:v})});const j=await r.json();ok=!!(j&&j.ok)}
+    else if(NB.pin)ok=v.trim()===String(NB.pin);else ok=v.trim().toUpperCase()==='NUEVO'}catch(e){$('pinErr').textContent='No se ha podido comprobar. Revisa internet.';return}
+  if(!ok){$('pinErr').textContent='No es correcto.';return}
+  GUARD=null;try{localStorage.removeItem('pt_dojo_pin')}catch(e){}$('pinPw').value='';$('pinRes').hidden=true;$('pinErr').textContent='';modoPin()};
+modoPin();
+$('kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)tecla(b.dataset.k)};
+addEventListener('keydown',e=>{if(!$('pin').hidden&&/^[0-9]$|^Backspace$/.test(e.key))tecla(e.key==='Backspace'?'⌫':e.key)});
+['pointerdown','keydown'].forEach(x=>addEventListener(x,()=>{if($('pin').hidden)hasta=NOW()+MIN*6e4},true));
+const bloquear=()=>{$('pin').hidden=false;pin='';dots();modoPin();$('dlg').innerHTML=''};
+$('bLock').onclick=bloquear;
+setInterval(()=>{if($('pin').hidden){const s=Math.max(0,Math.round((hasta-NOW())/1000));$('lockT').textContent=`Se bloquea en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s<=0)bloquear()}},1000);
+
+/* ---------- pestañas (#hoy, #alumnos, #misiones, #ajustes) ---------- */
+const TABS=[['hoy','Hoy'],['alumnos','Alumnos'],['misiones','Misiones'],['ajustes','Ajustes']];
+function ruta(){const h=(location.hash||'#hoy').slice(1),v=TABS.some(t=>t[0]===h)?h:'hoy';
+  TABS.forEach(([k])=>$('v-'+k).hidden=k!==v);pintaTabs(v);pinta()}
+function pintaTabs(v){const n=porValidar().filter(x=>x.m.estado==='completada').length;
+  $('tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${t}${k==='hoy'&&n?` <b>${n}</b>`:''}</a>`).join('')}
+addEventListener('hashchange',ruta);
+
+/* ---------- HOY ---------- */
+function porValidar(){const o=[];AL.forEach((a,i)=>D.misiones(a.e,NOW()).forEach(m=>{if(!m.agotada&&(m.estado==='completada'||m.estado==='proceso'))o.push({i,m})}));
+  return o.sort((x,y)=>(y.m.estado==='completada')-(x.m.estado==='completada'))}
+const who=i=>{const n=D.nivel(D.xpTotal(AL[i].e));return `<span class="who"><span class="belt" style="--c:${n.cint.c}"></span>${AL[i].nm}</span>`};
+const apuntadas={},abiertos=new Set(),abF=new Set();
+function pintaHoy(){const pv=porValidar();$('nVal').textContent=pv.filter(x=>x.m.estado==='completada').length+' terminadas';
+  const por={};pv.forEach(x=>(por[x.i]=por[x.i]||[]).push(x.m));
+  $('valL').innerHTML=pv.length?Object.entries(por).map(([i,ms])=>{const n=D.nivel(D.xpTotal(AL[i].e)),term=ms.filter(m=>m.estado==='completada');
+    return `<details style="--cc:${n.cint.id==='blanco'?'#868e96':n.cint.c}" ${abiertos.has(+i)||(abiertos.size===0&&term.length)?'open':''} data-alv="${i}"><summary><span class="belt" style="--c:${n.cint.c}"></span>${AL[i].nm}
+     <span class="n">${term.length?term.length+' terminada'+(term.length>1?'s':''):''}${term.length&&ms.length>term.length?' · ':''}${ms.length>term.length?(ms.length-term.length)+' en proceso':''}</span></summary>
+     <ul class="vl">${ms.map(m=>`<li><span class="ic">${m.ic}</span><b>${esc(m.nm)}</b>
+      <span class="r"><span class="pill">${m.xp} XP</span>${m.f?`<span class="pill f">${m.f} 🪙</span>`:''}<button class="btn ok sm" data-val="${i}:${m.id}">Validar</button></span>
+      <small><span class="st ${m.estado}">${ESTN[m.estado]}</span>${m.tipo==='progreso'?` ${m.p}/${m.meta}`:''}</small></li>`).join('')}</ul>
+     ${term.length>1?`<div style="padding:0 10px 10px"><button class="btn ok sm" data-valall="${i}">Validar las ${term.length} terminadas</button></div>`:''}</details>`}).join('')
+   :'<p class="empty">No hay nada pendiente de validar.</p>';
+  $('valL').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const i=+d.dataset.alv;d.open?abiertos.add(i):abiertos.delete(i);abiertos.add(-1)}));
+  const vistas={};AL.forEach(a=>D.misiones(a.e,NOW()).forEach(m=>{if(!vistas[m.id])vistas[m.id]=m}));
+  $('todosSel').innerHTML=Object.values(vistas).map(m=>`<option value="${m.id}">${m.ic} ${esc(m.nm)}</option>`).join('')||'<option value="">No hay misiones asignadas</option>';
+  let tot=0;
+  $('fichasL').innerHTML=AL.map((a,i)=>{const s=D.fichasSugeridas(a.e,NOW()),ap=apuntadas[a.id],sel=ap?ap.n:(a.sel??s.fichas),n=D.nivel(D.xpTotal(a.e));if(!ap)tot+=sel;
+    return `<details style="--cc:${n.cint.id==='blanco'?'#868e96':n.cint.c}" data-fd="${i}" ${abF.has(i)?'open':''}><summary><span class="belt" style="--c:${n.cint.c}"></span>${a.nm}
+      <span class="n">${ap?`✔ ${ap.n} apuntada${ap.n===1?'':'s'}`:`propuesta: ${sel} 🪙`} · tiene ${D.fichas(a.e)}</span></summary>
+     <div class="fr" style="border-radius:0;background:var(--pap)">${ap?`<span class="done">✔ Apuntadas ${ap.n}. Ahora tiene ${D.fichas(a.e)} fichas.</span><span></span>`
+      :`<span class="seg" role="group" aria-label="Fichas para ${a.nm}">${[0,1,2,3].map(k=>`<button data-fs="${i}:${k}" aria-pressed="${k===sel}">${k}</button>`).join('')}</span><button class="btn sm" data-fa="${i}">Apuntar</button>`}
+      <span class="why">${s.motivos.length?s.motivos.join(' · '):'Hoy aún no ha hecho lo suficiente para proponer fichas.'}</span></div></details>`}).join('');
+  $('fichasL').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const i=+d.dataset.fd;d.open?abF.add(i):abF.delete(i)}));
+  $('nFic').textContent=Object.keys(apuntadas).length===AL.length?'todas apuntadas':tot+' propuestas';
+  $('bFTodas').hidden=Object.keys(apuntadas).length===AL.length;$('fTot').textContent=$('bFTodas').hidden?'Todas apuntadas':`${tot} fichas en total`}
+$('v-hoy').addEventListener('click',e=>{const v=e.target.closest('[data-val]'),fs=e.target.closest('[data-fs]'),fa=e.target.closest('[data-fa]');
+  if(v)validar(v.dataset.val);
+  const va=e.target.closest('[data-valall]');if(va){const i=+va.dataset.valall;let x=0,f=0;D.misiones(AL[i].e,NOW()).filter(m=>m.estado==='completada'&&!m.agotada).forEach(m=>{const r=D.validar(AL[i].e,m.id,DISP,NOW());if(r.ok){AL[i].e=r.est;x+=r.xp;f+=r.fichas}});guarda(i);aviso(`${AL[i].nm}: +${x} XP${f?` · dale ${f} ficha${f>1?'s':''}`:''}`);pinta()}
+  if(fs){const [i,n]=fs.dataset.fs.split(':').map(Number);AL[i].sel=n;pinta()}
+  if(fa){const i=+fa.dataset.fa,a=AL[i],n=a.sel??D.fichasSugeridas(a.e,NOW()).fichas;if(n)setE(i,D.entregar(a.e,n,DISP));apuntadas[a.id]={n};pinta()}});
+$('bFTodas').onclick=()=>{AL.forEach((a,i)=>{if(apuntadas[a.id])return;const n=a.sel??D.fichasSugeridas(a.e,NOW()).fichas;if(n)setE(i,D.entregar(a.e,n,DISP));apuntadas[a.id]={n}});aviso('Fichas apuntadas a toda la clase');pinta()};
+$('bTodos').onclick=()=>{const id=$('todosSel').value;if(!id)return;let n=0;
+  AL.forEach((a,i)=>{if(a.e.mis[id]&&!a.e.mis[id].baja){const r=D.validar(a.e,id,DISP,NOW());if(r.ok){setE(i,r.est);n++}}});aviso(n?`Validada a ${n} alumno${n>1?'s':''}`:'Ya estaba validada a todos');pinta()};
+function validar(k){const [i,id]=k.split(':');const r=D.validar(AL[+i].e,id,DISP,NOW());
+  if(r.ok){setE(+i,r.est);aviso(`${AL[+i].nm}: +${r.xp} XP${r.fichas?` · dale ${r.fichas} ficha${r.fichas>1?'s':''}`:''}${r.cinturonNuevo?' · ¡cinturón '+r.cinturonNuevo.nm.toLowerCase()+'!':r.subeRaya?' · ¡nueva raya!':''}`)}pinta()}
+let tAv=null;function aviso(t){let d=$('aviso');if(!d){d=document.createElement('div');d.id='aviso';d.setAttribute('role','status');
+  Object.assign(d.style,{position:'fixed',left:'50%',bottom:'20px',transform:'translateX(-50%)',background:'var(--ink)',color:'var(--bg)',fontWeight:'800',padding:'10px 18px',borderRadius:'999px',zIndex:50,maxWidth:'92vw',textAlign:'center'});document.body.append(d)}
+  d.textContent=t;d.hidden=false;clearTimeout(tAv);tAv=setTimeout(()=>d.hidden=true,2600)}
+
+/* ---------- ALUMNOS ---------- */
+function pintaAl(){$('alG').innerHTML=AL.map((a,i)=>{const xp=D.xpTotal(a.e),n=D.nivel(xp),ms=D.misiones(a.e,NOW()),pend=ms.filter(m=>m.estado==='completada').length;
+  return `<button class="ac" data-al="${i}" style="--c:${n.cint.c}"><span class="h">${cinturon(n.cint)}<span><b>${a.nm}</b><small>Cinturón ${n.cint.nm.toLowerCase()}${n.dan?' · '+n.dan+'.º dan':' · raya '+(n.raya+1)}</small></span></span>
+   <span class="bar"><i style="width:${Math.round(n.pct*100)}%"></i></span>
+   <span class="nums"><span class="pill t">${xp} XP</span><span class="pill">+${D.xpSemana(a.e,NOW())} esta semana</span><span class="pill f">${D.fichas(a.e)} 🪙</span>${pend?`<span class="st completada">${pend} por validar</span>`:''}</span></button>`}).join('')}
+$('alG').onclick=e=>{const b=e.target.closest('[data-al]');if(b)detalle(+b.dataset.al)};
+function detalle(i){const a=AL[i],xp=D.xpTotal(a.e),n=D.nivel(xp),ms=D.misiones(a.e,NOW());
+  const ult=Object.values(a.e.log).sort((x,y)=>y.t-x.t).slice(0,8);
+  $('dlg').innerHTML=`<div class="dlg" id="dlgO"><div class="in" role="dialog" aria-modal="true" aria-label="${a.nm}"><button class="x" id="dX" aria-label="Cerrar">✕</button>
+   <div class="det">${cinturon(n.cint)}<div><h2>${a.nm}</h2><div class="mut" style="font-weight:800">Cinturón ${n.cint.nm.toLowerCase()} · ${n.dan?n.dan+'.º dan':'raya '+(n.raya+1)+' de 3'} · ${xp} XP</div>
+    <div class="bar" style="--c:${n.cint.c};margin:8px 0 4px"><i style="width:${Math.round(n.pct*100)}%"></i></div><small class="mut" style="font-weight:700">Faltan ${n.falta} XP para ${n.dan?'el siguiente dan':n.raya<2?'la siguiente raya':'el cinturón '+D.CINT[n.ci+1].nm.toLowerCase()}</small></div></div>
+   <div class="cols"><div><h3>Misiones</h3><ul class="mini">${ms.length?ms.map(m=>{const st=m.agotada?'agotada':m.estado;return `<li><span>${m.ic} ${esc(m.nm)}</span><span class="st ${st}">${ESTN[st]}${m.tipo==='progreso'&&st!=='validada'?' '+m.p+'/'+m.meta:''}</span>${st==='validada'||st==='agotada'?'':`<button class="btn ok sm" data-val="${i}:${m.id}">Validar</button>`}</li>`}).join(''):'<li>Sin misiones</li>'}</ul>
+     <h3 style="margin-top:14px">Fichas: ${D.fichas(a.e)} 🪙</h3><div class="canje"><label for="cj">Ha canjeado</label><input id="cj" type="number" min="1" max="99" value="5"><button class="btn sec sm" id="bCj">Restar</button></div></div>
+    <div><h3>Últimos premios</h3><ul class="mini">${ult.map(r=>`<li><span>${r.a.startsWith('mision:')?'🎯 '+esc((a.e.mis[r.a.slice(7)]||{}).nm||'Misión'):(R[r.a]||{nm:r.a}).nm}</span><b>+${r.xp} XP</b><small class="mut">${new Date(r.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</small></li>`).join('')}</ul></div></div></div></div>`;
+  const cerrar=()=>{$('dlg').innerHTML='';pinta()};$('dX').onclick=cerrar;$('dlgO').onclick=e=>{if(e.target.id==='dlgO')cerrar()};
+  $('dlgO').querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>{validar(b.dataset.val);detalle(i)});
+  $('bCj').onclick=()=>{const k=Math.min(+$('cj').value||0,D.fichas(a.e));if(k>0){setE(i,D.canjear(a.e,k,DISP));aviso(`${a.nm}: canjeadas ${k} fichas`)}detalle(i)}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').innerHTML){$('dlg').innerHTML='';pinta()}});
+
+/* ---------- MISIONES ---------- */
+let PROP=[];try{PROP=JSON.parse(localStorage.getItem('dojo_mis_propias')||'[]')}catch(_){}
+const cats=()=>[...B,{id:'propias',nm:'Mis misiones',ic:'⭐',c:'#495057',m:PROP}];
+let cat='',sel=null,icSel='🎯';
+const ICS=['🎯','📚','✍️','📖','🔢','✖️','🧠','❤️','🎒','🎮','🌟','🤝','⏱️','🧩','🏅','🚀'];
+$('mIr').innerHTML=RC.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('dest').innerHTML=`<label><input type="checkbox" id="dTodos" checked> Toda la clase</label>`+AL.map((a,i)=>`<label><input type="checkbox" class="dA" value="${i}" checked> ${a.nm}</label>`).join('');
+$('dTodos').onchange=e=>document.querySelectorAll('.dA').forEach(x=>x.checked=e.target.checked);
+$('dest').addEventListener('change',e=>{if(e.target.classList.contains('dA'))$('dTodos').checked=[...document.querySelectorAll('.dA')].every(x=>x.checked)});
+function campos(){const t=$('mTipo').value;$('lRep').hidden=$('lMax').hidden=t!=='recurrente';$('lMeta').hidden=t!=='progreso'}
+function pintaIcs(){$('mIc').innerHTML=ICS.concat(ICS.includes(icSel)?[]:[icSel]).map(i=>`<button type="button" data-ic="${i}" aria-pressed="${i===icSel}" aria-label="Icono ${i}">${i}</button>`).join('')}
+function pintaBanco(){
+  $('bank').innerHTML=cats().map(c=>`<details name="banco" data-cat="${c.id}" style="--cc:${c.c}" ${c.id===cat?'open':''}><summary><span class="ci">${c.ic}</span>${c.nm}<span class="n">${c.m.length} misiones</span></summary>
+   <div class="bank">${tarjetas(c)}</div></details>`).join('');
+  $('bank').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)cat=d.dataset.cat}))}
+function tarjetas(c){const cat=c.id;
+  return c.m.length?c.m.map((m,i)=>`<button type="button" class="bm" data-c="${cat}" data-b="${i}" aria-pressed="${sel===cat+':'+i}"><span class="ic">${m.ic}</span><b>${esc(m.nm)}</b><small>${esc(m.d||'')}</small>
+    <span class="pr"><span class="pill">${m.xp} XP</span>${m.f?`<span class="pill f">${m.f} 🪙</span>`:''}<span class="pill t">${tipoTxt(m)}</span>${m.ir?`<span class="pill t">↗ ${recNm(m.ir)}</span>`:''}</span></button>`).join('')
+   :'<p class="mut" style="margin:0">Aquí salen las misiones que guardes con «Guardar en Mis misiones».</p>'}
+$('bank').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;cat=b.dataset.c;const m=cats().find(x=>x.id===cat).m[b.dataset.b];sel=cat+':'+b.dataset.b;
+  $('mNm').value=m.nm;$('mD').value=m.d||'';$('mXp').value=m.xp;$('mF').value=m.f||0;$('mTipo').value=m.tipo;$('mRep').value=m.rep==='semana'?'semana':'dia';
+  $('mMax').value=m.max||0;$('mMeta').value=m.meta||5;$('mIr').value=m.ir||'';icSel=m.ic;pintaIcs();campos();pintaBanco();$('mMsg').textContent='Cargada: ajústala si quieres y asígnala.';
+  if(innerWidth<960)$('mForm').scrollIntoView({behavior:'smooth'})};
+$('mIc').onclick=e=>{const b=e.target.closest('[data-ic]');if(b){icSel=b.dataset.ic;pintaIcs()}};
+$('mTipo').onchange=campos;
+$('mForm').onsubmit=e=>{e.preventDefault();const nm=$('mNm').value.trim();if(!nm)return;
+  const quien=[...document.querySelectorAll('.dA:checked')].map(x=>+x.value);if(!quien.length){$('mMsg').textContent='Elige al menos un alumno.';return}
+  const m={nm,d:$('mD').value.trim(),ic:icSel,xp:+$('mXp').value,f:+$('mF').value,tipo:$('mTipo').value,rep:$('mRep').value,max:+$('mMax').value,meta:+$('mMeta').value,ir:$('mIr').value};
+  const id=D.nuevoIdMision(NOW());quien.forEach(i=>setE(i,D.asignar(AL[i].e,m,NOW(),id).est));
+  if($('mGuardar').checked&&!PROP.some(p=>p.nm===m.nm)){PROP.push(D.limpia(m));try{localStorage.setItem('dojo_mis_propias',JSON.stringify(PROP))}catch(_){}}
+  $('mMsg').textContent='✔ Asignada a '+(quien.length===AL.length?'toda la clase':quien.map(i=>AL[i].nm).join(', '));
+  $('mNm').value='';$('mD').value='';$('mGuardar').checked=false;sel=null;pinta()};
+function pintaAsg(){const g={};AL.forEach((a,i)=>D.misiones(a.e,NOW()).forEach(m=>{(g[m.id]=g[m.id]||{m,al:[]}).al.push({i,st:m.agotada?'agotada':m.estado,p:m.p})}));
+  const L=Object.values(g).sort((a,b)=>b.m.c-a.m.c);
+  $('asgL').innerHTML=L.length?L.map(({m,al})=>`<li><span class="ic">${m.ic}</span><span><b>${esc(m.nm)}</b> <small class="mut">· ${m.xp} XP${m.f?' · '+m.f+' 🪙':''} · ${tipoTxt(m)}${m.ir?' · abre '+recNm(m.ir):''}</small></span>
+   <button class="btn sec sm" data-ret="${m.id}" aria-label="Retirar misión">Retirar</button>
+   <span class="who2">${al.map(x=>`<span class="st ${x.st}">${AL[x.i].nm}${x.st==='validada'?' ✔':x.st==='completada'?' ✋':m.tipo==='progreso'&&x.p?' '+x.p+'/'+m.meta:''}</span>`).join('')}</span></li>`).join('')
+   :'<li class="empty" style="display:block">Todavía no hay misiones asignadas.</li>'}
+$('asgL').onclick=e=>{const b=e.target.closest('[data-ret]');if(!b)return;AL.forEach((a,i)=>{if(a.e.mis[b.dataset.ret])setE(i,D.retirar(a.e,b.dataset.ret,NOW()))});aviso('Misión retirada');pinta()};
+
+/* ---------- AJUSTES ---------- */
+function pintaAj(){const a=D.ajustes(),c=(()=>{let b=null,bt=0;AL.forEach(x=>Object.keys(x.e.cfgv||{}).forEach(k=>{if(+k>bt){bt=+k;b=x.e}}));return D.leerCfg(b)||{}})(),XPA=k=>(c.act||{})[k]??R[k].xp;
+  $('ajAct').innerHTML=Object.entries(R).map(([k,v])=>`<div class="ajr"><label for="aa-${k.replace(':','-')}">${v.nm}</label><input id="aa-${k.replace(':','-')}" data-act="${k}" type="number" min="0" max="200" value="${XPA(k)}"></div>`).join('');
+  $('ajRep').innerHTML=a.repe.map((f,i)=>`<div class="ajr"><label for="ar${i}">${i+1}.ª vez en el día (%)</label><input id="ar${i}" data-rep="${i}" type="number" min="0" max="100" value="${Math.round(f*100)}"></div>`).join('');
+  $('ajTope').value=a.tope;$('nAct').textContent=Object.keys(R).length+' actividades';$('nRep').textContent=a.repe.map(f=>Math.round(f*100)).join(' · ')+' % · tope '+a.tope;
+  $('nCin').textContent='negro con '+D.CINT[D.CINT.length-1].xp+' XP';
+  $('ajCin').innerHTML=D.CINT.map((c,i)=>i?`<div class="ajr"><label for="ac${i}"><span class="belt" style="--c:${c.c}"></span>${c.nm}</label><input id="ac${i}" data-cin="${i}" type="number" min="30" max="99999" step="10" value="${c.xp}"></div>`:'').join('');
+  prev()}
+function prev(){const v=[...document.querySelectorAll('[data-cin]')].map(x=>+x.value),neg=v[v.length-1]||0;
+  $('ajPrev').textContent=`Con unas 3 sesiones por semana (~80 XP cada una), el negro llegaría en unas ${Math.round(neg/240)} semanas de clase.`}
+$('v-ajustes').addEventListener('input',e=>{if(e.target.dataset.cin)prev()});
+function guardaCfg(cfg){const t=NOW();AL.forEach((a,i)=>setE(i,D.guardarCfg(a.e,cfg,t)));cargaAL()}
+$('ajSave').onclick=()=>{const act={};document.querySelectorAll('[data-act]').forEach(x=>act[x.dataset.act]=Math.max(0,+x.value||0));
+  guardaCfg({act,repe:[...document.querySelectorAll('[data-rep]')].map(x=>(+x.value||0)/100),tope:+$('ajTope').value,cint:[0,...[...document.querySelectorAll('[data-cin]')].map(x=>+x.value)]});
+  if(!AL.length)$('ajMsg').textContent='No hay alumnos a los que aplicar los ajustes.';else
+  $('ajMsg').textContent='✔ Ajustes guardados';pintaAj();pinta()};
+$('ajRec').onclick=()=>{guardaCfg({});$('ajMsg').textContent='Valores recomendados restaurados';pintaAj();pinta()};
+
+/* ---------- arranque ---------- */
+function pinta(){const v=(location.hash||'#hoy').slice(1);pintaTabs(TABS.some(t=>t[0]===v)?v:'hoy');pintaHoy();pintaAl();pintaAsg()}
+pintaBanco();pintaIcs();campos();pintaAj();ruta();
+PT.alSincronizar(()=>{if(!$('dlg').innerHTML){cargaAL();pinta()}});try{PT.sync()}catch(e){}
+setInterval(()=>{try{PT.sync()}catch(e){}},60000);
+}
+</script>
+</body>
+</html>

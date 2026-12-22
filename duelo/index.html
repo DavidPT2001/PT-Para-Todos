@@ -359,6 +359,7 @@ function finish(){
  $('endT').textContent=passed?`¡Has llegado al nivel ${S.lv}!`:'¡Robi ha ganado esta vez!';
  $('endP').textContent=passed?`Superaste ${passed} nivel${passed>1?'es':''}. Robi acabó tardando unos ${Math.round(tFor(S.lv)*10)/10} s.`:'Prueba la revancha o pon a Robi más lento en los ajustes.';
  const sec=Math.round((Date.now()-S.t0)/1000);
+try{if(window.PT&&PT.premio)PT.premio('duelo:partida',{id:'du'+S.t0,nota:Math.min(1,.45+(S.lv-1)*.15),seg:sec})}catch(e){}
  $('sum').innerHTML=[['Rondas ganadas',S.ok],['Fallos',S.bad],['Nivel',S.lv],['Tiempo',`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`]].map(([k,v])=>`<span class="pill">${k}: ${v}</span>`).join('');
  const f=$('fails');f.innerHTML='';if(S.fails.length){const h=document.createElement('b');h.textContent='Para repasar:';f.append(h);const ul=document.createElement('ul');S.fails.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});f.append(ul)}
 }

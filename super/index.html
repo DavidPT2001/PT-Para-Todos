@@ -1011,7 +1011,7 @@ function final(){G.phase='fin';stopTimer();const secs=Math.round((Date.now()-G.t
   PR.ins=PR.ins||{};ins.forEach(([e,t])=>{PR.ins[t]=(PR.ins[t]||0)+1});
   PR.hist=PR.hist||{};PR.hist['t'+Date.now()]={l:SET.custom?0:SET.lv,s:st,e:G.errors,a:G.helps,tm:secs,imp:G.evSolved||0,n:G.list.length};
   const ks=Object.keys(PR.hist).sort();if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete PR.hist[k]);
-  saveProg();
+  saveProg();try{if(window.PT&&PT.premio)PT.premio('super:compra',{id:'sp'+G.t0,nota:st/3,seg:secs})}catch(e){}
   vista(`<div class="view">${cabecera()}<div class="res"><div class="rescard">
    <div class="big" style="font-size:4rem">🛍️</div><h1 style="font-size:2.3rem;color:var(--red)">${st===3?'¡Compra perfecta!':st===2?'¡Muy buena compra!':'¡Compra terminada!'}</h1>
    <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>

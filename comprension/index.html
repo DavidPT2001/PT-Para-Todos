@@ -188,7 +188,8 @@ const PT=(()=>{
     for(const k in b){const v=b[k];
       if(typeof v==='number'){if(a[k]==null||v>a[k])o[k]=v}
       else if(k==='rev'&&v){const r=a.rev||{m:0},nw=(v.t||0)>(r.t||0);o.rev={m:Math.max(r.m||0,v.m||0),t:Math.max(r.t||0,v.t||0),d:nw?v.d:r.d,last:nw?v.last:r.last}}
-      else if(v&&typeof v==='object')o[k]=mergeUnit(a[k]||{},v)}
+      else if(v&&typeof v==='object')o[k]=mergeUnit(a[k]||{},v)
+      else if((typeof v==='string'||typeof v==='boolean')&&a[k]==null)o[k]=v}
     return o}
   let T=null,busy=false,again=false,MOD=null,onMerge=null;
   const write=db=>{try{localStorage.setItem('lecto_db',JSON.stringify(db))}catch(e){}};

@@ -548,7 +548,7 @@ function serve(){
  const coins=st*10+O.impDone*5+(O.urgent?5:0);
  G.stars+=st;G.coins+=coins;G.done+=O.urgent?0:1;G.steps+=O.slots.length;G.helps+=O.helps;
  G.log.push({n:O.r.n,steps:O.slots.length,errors:O.errors,helps:O.helps,imp:O.impDone,st,sec,urgent:O.urgent});
- addProg({completadas:1,pasos:O.slots.length,errores:O.errors,ayudas:O.helps,imprevistos:O.impDone,tiempo:sec,estrellas:st,monedas:coins,['modo_'+C.modo]:1});
+ addProg({completadas:1,pasos:O.slots.length,errores:O.errors,ayudas:O.helps,imprevistos:O.impDone,tiempo:sec,estrellas:st,monedas:coins,['modo_'+C.modo]:1});try{if(window.PT&&PT.premio)PT.premio('cocina:pedido',{nota:st/3,seg:sec})}catch(e){}
  maxProg({nivel:C.lv});
  O.finished=true;paintHud();
  const msgs=['¡Excelente trabajo, chef!','¡Has organizado todos los pasos correctamente!','¡Tu cliente está encantado!'];

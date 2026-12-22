@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Mi Dojo · PT Para Todos</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ead6;--pap:#fffaf0;--pap2:#f7efdf;--ink:#2b2118;--mut:#76664f;--line:#e2d3b5;--red:#c92a2a;--red2:#9c1f1f;--ok:#2b8a3e;--gold:#ffd43b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.top a{color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 14px}
+.top h1{font-size:1.6rem;margin-right:auto}
+.hero{background:var(--red);color:#fff;padding:6px 0 26px}
+.hero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.av{width:150px;height:150px;border-radius:50%;background:#fffaf0;display:grid;place-items:center;position:relative;box-shadow:0 8px 0 var(--red2)}
+.av img{width:120px;height:120px;object-fit:contain}.av svg{width:120px}
+.av .obi{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:120px;height:20px;border-radius:6px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 0 0 2px rgba(0,0,0,.15)}
+.hero h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+.rayas{display:flex;gap:6px;margin:8px 0}.rayas i{width:34px;height:10px;border-radius:4px;background:rgba(255,255,255,.3)}.rayas i.on{background:var(--gold)}
+.bar{height:18px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;max-width:460px}.bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#fffaf0;color:var(--ink);border-radius:999px;padding:3px 14px;font-weight:900}
+main{padding:20px 0 50px;display:grid;gap:20px}
+.card{background:var(--pap);border:2px solid var(--line);border-radius:22px;padding:18px}
+.card h2{font-size:1.6rem;margin-bottom:10px}
+.mis{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.m{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;background:var(--pap2);border:3px solid var(--line);border-radius:20px;padding:14px;text-align:left}
+.m .ic{font-size:2.2rem;width:60px;height:60px;border-radius:50%;background:var(--pap);display:grid;place-items:center;grid-row:span 3}
+.m b{font-family:"Baloo 2";font-size:1.25rem;line-height:1.1}
+.m p{margin:0;color:var(--mut);font-weight:700;font-size:.95rem;line-height:1.3}
+.m .ft{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font-size:.85rem;font-weight:900;border-radius:999px;padding:1px 10px;background:var(--gold);color:#4a3b00;white-space:nowrap}
+.pill.f{background:#ffe8a1;color:#6b4f00}
+.st{border-radius:999px;padding:1px 10px;font-weight:900;font-size:.82rem}
+.st.pendiente{background:var(--line)}.st.proceso{background:#d0ebff;color:#1864ab}.st.completada{background:#fff3bf;color:#7a5b00}.st.validada{background:#d3f9d8;color:#2b8a3e}
+.m.completada{border-color:#f2b705}.m.validada{border-color:var(--ok);background:#e6f6e9}
+.m .pg{height:12px;background:var(--line);border-radius:999px;overflow:hidden;flex:1;min-width:90px}.m .pg i{display:block;height:100%;background:#1c7ed6}
+.m .acc{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.b{background:var(--red);color:#fff;font-weight:800;padding:0 16px;box-shadow:0 4px 0 var(--red2)}
+.b.sec{background:var(--pap);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.b.go{background:#1c7ed6;box-shadow:0 4px 0 #1864ab}
+.camino{display:flex;gap:8px;flex-wrap:wrap}
+.cn{flex:1;min-width:110px;background:var(--pap2);border-radius:16px;padding:10px;text-align:center;font-weight:800;border:3px solid transparent}
+.cn i{display:block;height:16px;border-radius:5px;background:var(--c);margin:4px auto 6px;width:80%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.15)}
+.cn small{display:block;color:var(--mut);font-weight:700}
+.cn.no{opacity:.5}.cn.yo{border-color:var(--red);background:#fff}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{display:flex;gap:10px;align-items:center;background:var(--pap2);border-radius:12px;padding:6px 12px;font-weight:700}
+.log li span{flex:1}.log li b{color:var(--ok)}
+.empty{color:var(--mut);font-weight:700}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}.rayas,.chips{justify-content:center}.bar{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="../">← Inicio</a><h1>🥋 Mi Dojo</h1></div></header>
+<section class="hero"><div class="wrap" id="hero"></div></section>
+<main class="wrap">
+ <div class="card"><h2>🎯 Mis misiones</h2><div class="mis" id="mis"></div></div>
+ <div class="card"><h2>Mi camino de cinturones</h2><div class="camino" id="camino"></div></div>
+ <div class="card"><h2>Últimos premios</h2><ul class="log" id="log"></ul></div>
+</main>
+<script src="../ptmod.js"></script>
+<script src="recompensas.js"></script>
+<script src="dojo-core.js"></script>
+<script src="dojo-ui.js"></script>
+<script>
+{
+const D=DojoCore,R=DOJO_RECOMPENSAS,$=i=>document.getElementById(i),U=PT.user,uid=PT.uid;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ESTN={pendiente:'Pendiente',proceso:'En proceso',completada:'Esperando a tu profe ✋',validada:'¡Conseguida!'};
+const invitado=!U||U.guest||U.id==='invitado';
+const est=()=>{try{const db=JSON.parse(localStorage.getItem('lecto_db')||'{}');return ((db.prog||{})[uid]||{})['@dojo']||D.nuevo()}catch(e){return D.nuevo()}};
+const guarda=e=>PT.saveFor(uid,'dojo',e);
+const abre=ir=>{if(!ir)return;location.href=ir==='lecto'?'../':'../'+ir};
+function pinta(){const e=est();D.aplicarCfg(e,R);const xp=D.xpTotal(e),n=D.nivel(xp),c=n.cint;
+  $('hero').innerHTML=`<div class="av" style="--c:${c.c}">${U&&U.pj?`<img src="../pj/${esc(U.pj)}.webp" alt="" onerror="this.outerHTML=DojoUI.fig('${c.c}')">`:DojoUI.fig(c.c)}<span class="obi"></span></div>
+   <div><h2>${invitado?'Modo invitado':esc(U.name)}</h2>
+    <div style="font-weight:800;font-size:1.15rem">Cinturón ${c.nm.toLowerCase()}${n.dan?' · '+n.dan+'.º dan':''}</div>
+    ${n.dan?'':`<div class="rayas" aria-label="Raya ${n.raya+1} de 3">${[0,1,2].map(i=>`<i class="${i<=n.raya?'on':''}"></i>`).join('')}</div>`}
+    <div class="bar" aria-label="Progreso"><i style="width:${Math.round(n.pct*100)}%"></i></div>
+    <div style="margin-top:6px;font-weight:700">${invitado?'Como invitado no se guardan los puntos.':`Te faltan <b>${n.falta} XP</b> para ${n.dan?'el siguiente dan':n.raya<2?'la siguiente raya':'el cinturón '+D.CINT[n.ci+1].nm.toLowerCase()}`}</div>
+    <div class="chips"><span class="chip">⭐ ${xp} XP</span><span class="chip">🪙 ${D.fichas(e)} fichas</span><span class="chip">Hoy: ${D.xpHoy(e,Date.now())} XP</span></div></div>`;
+  const ms=D.misiones(e,Date.now()).filter(m=>!m.agotada);
+  $('mis').innerHTML=ms.length?ms.map(m=>{const st=m.estado;
+    const acc=st==='validada'?'':`${m.ir?`<button class="b go" data-ir="${esc(m.ir)}">Ir a la actividad ➜</button>`:''}${
+      st==='completada'?'':m.tipo==='progreso'?`<button class="b sec" data-av="${m.id}">+1 paso</button>`:st==='pendiente'?`<button class="b sec" data-emp="${m.id}">Empezar</button>`:`<button class="b" data-fin="${m.id}">¡La he terminado!</button>`}`;
+    return `<div class="m ${st}"><span class="ic">${st==='validada'?'✅':esc(m.ic)}</span><b>${esc(m.nm||'Misión')}</b><p>${esc(m.d||'')}</p>
+     <div class="ft"><span class="st ${st}">${ESTN[st]}</span><span class="pill">${st==='validada'?'+':''}${m.xp} XP</span>${m.f?`<span class="pill f">${m.f} 🪙</span>`:''}
+      ${m.tipo==='progreso'&&st!=='validada'?`<span class="pg"><i style="width:${m.p/m.meta*100}%"></i></span><small>${m.p}/${m.meta}</small>`:m.tipo==='recurrente'?`<small class="empty">${m.rep==='semana'?'Esta semana':'Hoy'}</small>`:''}</div>
+     ${acc?`<div class="acc">${acc}</div>`:''}</div>`}).join(''):`<p class="empty">${invitado?'Entra con tu explorador para tener misiones.':'Todavía no tienes misiones. ¡Tu profe te las pondrá pronto!'}</p>`;
+  $('camino').innerHTML=D.CINT.map((x,i)=>`<div class="cn ${i>n.ci?'no':''} ${i===n.ci?'yo':''}" style="--c:${x.c}">${x.nm}<i></i><small>${i<n.ci?'✔ conseguido':i===n.ci?'¡Aquí estás!':x.xp+' XP'}</small></div>`).join('');
+  const ult=Object.values(e.log||{}).sort((a,b)=>b.t-a.t).slice(0,10);
+  $('log').innerHTML=ult.length?ult.map(r=>`<li><span>${r.a.startsWith('mision:')?'🎯 '+esc((e.mis[r.a.slice(7)]||{}).nm||'Misión'):esc((R[r.a]||{nm:r.a}).nm)}</span><b>+${r.xp} XP</b><small class="empty">${new Date(r.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</small></li>`).join(''):'<li class="empty">Juega a las actividades para ganar XP.</li>'}
+$('mis').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.ir!=null)return abre(b.dataset.ir);if(invitado)return;
+  const e=est(),id=b.dataset.emp||b.dataset.av||b.dataset.fin,r=b.dataset.emp?D.empezar(e,id):b.dataset.av?D.avanzar(e,id,1):D.terminar(e,id);
+  if(r.ok){guarda(r.est);if(b.dataset.fin||(r.est.mp&&Object.values(r.est.mp).some(x=>x.hecha)&&b.dataset.av&&r.p>=(e.mis[id]||{}).meta))DojoUI.toast('✋ Se lo diremos a tu profe para que la valide')}pinta()});
+PT.alSincronizar(pinta);try{PT.sync()}catch(e){}
+pinta();
+}
+</script>
+</body>
+</html>

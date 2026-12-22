@@ -219,7 +219,7 @@ const STEPN={both:'Copiar y recordar',copy:'Solo copiar',mem:'Solo recordar'},DI
 function drawRecs(){let r={};try{r=PT.load(MODK)}catch(e){}
  const l=Object.keys(STEPN).flatMap(st=>Object.keys(DIFN).filter(d=>r[st+'_'+d]).map(d=>`${STEPN[st]} (${DIFN[d]}): ${r[st+'_'+d]}%`));
  $('recs').textContent=l.length?'Tu mejor resultado: '+l.join(' · '):''}
-function saveProg(pct,memOk){try{const r=PT.load(MODK)||{};const o={};o[C.step+'_'+C.dif]=pct;o.partidas=(r.partidas||0)+1;if(C.step!=='copy')o.recordados=(r.recordados||0)+memOk;PT.save(MODK,o)}catch(e){}}
+function saveProg(pct,memOk){try{if(window.PT&&PT.premio)PT.premio('sandwich:pedido',{nota:pct/100})}catch(e){}try{const r=PT.load(MODK)||{};const o={};o[C.step+'_'+C.dif]=pct;o.partidas=(r.partidas||0)+1;if(C.step!=='copy')o.recordados=(r.recordados||0)+memOk;PT.save(MODK,o)}catch(e){}}
 try{PT.onMerge(()=>{if(document.getElementById('v-setup').classList.contains('on'))drawRecs()})}catch(e){}
 /* ---------- recetas al azar, sin repetir ---------- */
 let recent=[];try{recent=JSON.parse(localStorage.getItem('sw-recent')||'[]')}catch(e){}

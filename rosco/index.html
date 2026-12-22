@@ -182,7 +182,7 @@ const MOD='rosco';
 const load=()=>{try{return HAS?(PT.load(MOD)||{}):{}}catch(e){return{}}};
 function saveProg(r){
  if(!HAS)return;
- try{const cur=PT.load(MOD)||{};
+ try{const cur=PT.load(MOD)||{};try{if(window.PT&&PT.premio)PT.premio('rosco:partida',{nota:r.n?r.ok/r.n:0})}catch(e){}
   PT.save(MOD,{partidas:(cur.partidas||0)+1,aciertos:(cur.aciertos||0)+r.ok,fallos:(cur.fallos||0)+r.bad,['mejor_'+S.lv]:Math.max(cur['mejor_'+S.lv]||0,Math.round(r.ok/r.n*100))})}catch(e){}
 }
 try{if(HAS)PT.onMerge(()=>{if($('v-start').classList.contains('on'))drawStart()})}catch(e){}

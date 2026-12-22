@@ -11,7 +11,8 @@ function mergeUnit_(a,b){const o=Object.assign({},a);let ch=false;
   for(const k in b){const v=b[k];
     if(typeof v==='number'){if(a[k]==null||v>a[k]){o[k]=v;ch=true}}
     else if(k==='rev'&&v){const r=a.rev||{m:0},newer=(v.t||0)>(r.t||0);const n={m:Math.max(r.m||0,v.m||0),t:Math.max(r.t||0,v.t||0),d:newer?v.d:r.d,last:newer?v.last:r.last};if(n.m!==(r.m||0)||n.t!==(r.t||0))ch=true;o.rev=n}
-    else if(v&&typeof v==='object'){const sub=mergeUnit_(a[k]||{},v);o[k]=sub.o;if(sub.ch)ch=true}}
+    else if(v&&typeof v==='object'){const sub=mergeUnit_(a[k]||{},v);o[k]=sub.o;if(sub.ch)ch=true}
+    else if((typeof v==='string'||typeof v==='boolean')&&a[k]==null){o[k]=v;ch=true}}
   return {o:o,ch:ch}}
 const ALFA_='ACDEFHJKMNPRTUVWXY3479';
 const esCodigo_=s=>new RegExp('^['+ALFA_+']{4}$').test(String(s||''));

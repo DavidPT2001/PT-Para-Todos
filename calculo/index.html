@@ -308,7 +308,7 @@ function finish(){
  const min=Math.round((Date.now()-S.t0)/1000);
  $('sum').innerHTML=[['Aciertos',S.ok],['Fallos',S.bad],['Puntos',S.pts],['Tiempo',`${Math.floor(min/60)}:${String(min%60).padStart(2,'0')}`]].map(([k,v])=>`<span class="pill">${k}: ${v}</span>`).join('');
  const f=$('fails');f.innerHTML='';if(S.fails.length){const h=document.createElement('b');h.textContent='Para repasar:';f.append(h);const ul=document.createElement('ul');S.fails.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});f.append(ul)}
- try{const rec=PT.load('calc');if(!rec[cfg.lvl]||S.pts>rec[cfg.lvl]){rec[cfg.lvl]=S.pts;PT.save('calc',rec)}}catch(e){}
+ try{const rec=PT.load('calc');try{if(window.PT&&PT.premio)PT.premio('calc:ronda',{id:'ca'+S.t0,nota:ratio,seg:min})}catch(e){}if(!rec[cfg.lvl]||S.pts>rec[cfg.lvl]){rec[cfg.lvl]=S.pts;PT.save('calc',rec)}}catch(e){}
  beep(523,.12);setTimeout(()=>beep(659,.12),130);setTimeout(()=>beep(784,.2),260);
 }
 function toMenu(){clearInterval(timerId);$('game').classList.remove('on');$('end').classList.remove('on');$('menu').style.display='';$('menuBtn').hidden=true;drawMenu()}
