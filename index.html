@@ -1088,6 +1088,22 @@
 .pt-go{background:#1f7a6e;color:#fff;border:0;border-radius:40px;font:inherit;font-weight:900;font-size:2.4rem;padding:14px 0;width:min(460px,90%);box-shadow:0 7px 0 #165a51;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:18px}
 .pt-go:active{transform:translateY(4px);box-shadow:0 3px 0 #165a51}
 .pt-go svg{width:38px;height:38px}
+.pt-home{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px) minmax(0,1fr);grid-template-areas:"logo logo logo" "rec me dojo" "foot foot foot";gap:14px 30px;align-items:center;justify-items:center;padding:0 3vw 30px;max-width:1400px;margin:0 auto;width:100%}
+.pt-home>.pt-hlogo{grid-area:logo}.pt-hlogo .pt-logo span{width:96px;height:96px;font-size:4.4rem}.pt-hlogo .pt-name{font-size:3.4rem}.pt-hlogo .pt-line{margin:10px 0 0}
+.pt-home>.pt-hme{grid-area:me}.pt-home>.pt-hfoot{grid-area:foot;margin-top:0}
+.pt-big{width:min(100%,440px);border:6px solid #fff;border-radius:34px;box-shadow:0 10px 26px rgba(31,53,80,.12);display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 20px 22px;cursor:pointer;font:inherit;color:#1f3550;text-align:center;transition:transform .15s}
+.pt-big:hover,.pt-big:focus-visible{transform:translateY(-4px)}
+.pt-home>.pt-big.rec{grid-area:rec;background:#def1fd}.pt-home>.pt-big.dojo{grid-area:dojo;background:#fef5d8}
+.pt-big .art{height:170px;display:grid;place-items:end center;margin-top:-6px}.pt-big .art img{max-height:100%;max-width:100%;object-fit:contain}
+.pt-big.dojo .art{height:200px;margin-top:-46px}
+.pt-big b{background:#fff;border-radius:999px;padding:4px 34px;font-weight:900;font-size:clamp(2rem,3.4vw,3rem);line-height:1.1;box-shadow:0 4px 10px rgba(31,53,80,.08);margin-top:-30px;position:relative}
+.pt-big small{font-weight:700;font-size:1.05rem;line-height:1.35;max-width:22em;color:#1f3550}
+.pt-big .go{margin-top:8px;border-radius:999px;padding:12px 0;width:92%;font-weight:900;font-size:1.4rem;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.pt-big.rec .go{background:#1f8a7a;color:#fff}.pt-big.dojo .go{background:#f5c242;color:#1f3550}
+.pt-hfoot button span{display:block}
+@media(max-width:980px){.pt-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"logo logo" "me me" "rec dojo" "foot foot";gap:16px}}
+@media(max-width:620px){.pt-home{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "me" "rec" "dojo" "foot"}.pt-hlogo .pt-logo span{width:64px;height:64px;font-size:2.9rem}.pt-hlogo .pt-name{font-size:2.2rem}
+ .pt-big .art{height:120px}.pt-big.dojo .art{height:140px;margin-top:-30px}.pt-big b{font-size:1.9rem}.pt-big .go{font-size:1.2rem}}
 .pt-foot{display:flex;margin-top:26px}
 .pt-foot button{border:0;background:none;font:inherit;color:#1f3550;font-weight:700;font-size:1.15rem;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 30px;cursor:pointer}
 .pt-foot button+button{border-left:2px solid #c9dcd6}
@@ -3059,6 +3075,7 @@ const PT_IC={
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>',
  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg>',
  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M15 9l6-6M17 3h4v4"/></svg>'};
@@ -3193,45 +3210,75 @@ function ptInvitado(){document.querySelectorAll('.pt-modal').forEach(x=>x.remove
   portada()}
 function portada(){
   VIEW='portada';const me=USER&&DB.users.includes(USER)?USER:null;
-  const col=k=>PT_AREAS.filter(a=>a.col===k).map(a=>ptCard(a)).join('');
   const ring=['#f2c14e','#239a8a','#e8645e','#7cb342','#3d87d9'];
   app.innerHTML=`<div class="pt">${ptBg()}<div class="pt-in">
    <div class="pt-top"><div class="pt-menu"><button id="pt_ses" class="${nubeOn()?'on':''}" title="${nubeOn()?'Mi clase':'Iniciar sesión'}">${PT_IC.cloud}<span>${nubeOn()?esc(NUBE.usuario||('Clase '+NUBE.clase)):'Iniciar sesión'}</span></button><button id="pt_adm" title="Administrador">${PT_IC.shield}<span>Administrador</span></button></div></div>
-   <div class="pt-grid"><div class="pt-col l">${col('l')}</div>
-    <div class="pt-mid">
-     ${me?'':`<div class="pt-circ">${[0,1,2,3,4].map(i=>`<img src="${PTPIC['c'+i]}" alt="" style="border-color:${ring[i]}">`).join('')}</div>`}
-     <div class="pt-logo"><span class="p">P</span><span class="t">T</span></div>
-     <h1 class="pt-name"><span class="p">P</span>ara <span class="t">T</span>odos</h1><div class="pt-line"></div>
-     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">${me.guest?'Estás explorando como invitado: tu progreso no se guarda.':'¿Qué quieres trabajar hoy?'}</p><button class="pt-chg" id="pt_chg">${me.guest?'Salir del modo invitado':'Cambiar de explorador'}</button></div>
-     <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button id="pt_dojo">${PT_IC.target}Dojo</button></div>`
-      :`<p class="pt-sub">Recursos, actividades y seguimiento<br>para la atención a la diversidad</p>
+   <div class="pt-home">
+    <div class="pt-mid pt-hlogo"><div class="pt-logo"><span class="p">P</span><span class="t">T</span></div>
+     <h1 class="pt-name"><span class="p">P</span>ara <span class="t">T</span>odos</h1><div class="pt-line"></div></div>
+    <button class="pt-big rec" id="pt_rutaRec"><span class="art"><img src="portadas/home_recursos.webp" alt=""></span><b>Recursos</b><small>Materiales, actividades y herramientas organizadas por áreas.</small><span class="go">Explorar recursos ➜</span></button>
+    <div class="pt-mid pt-hme">
+     ${me?`<div class="pt-me"><span class="av">${PJURL[me.pj]?`<img src="${PJURL[me.pj]}" alt="">`:''}</span><b class="txt">¡Hola, ${esc(me.name)}!</b><p class="txt">${me.guest?'Estás explorando como invitado: tu progreso no se guarda.':'¿Qué quieres hacer hoy?'}</p><button class="pt-chg" id="pt_chg">${me.guest?'Salir del modo invitado':'Cambiar de explorador'}</button></div>`
+      :`<div class="pt-circ">${[0,1,2,3,4].map(i=>`<img src="${PTPIC['c'+i]}" alt="" style="border-color:${ring[i]}">`).join('')}</div>
+     <p class="pt-sub">Recursos, actividades y seguimiento<br>para la atención a la diversidad</p>
      <button class="pt-go" id="pt_go">${PT_IC.play}Entrar</button>
-     <button class="pt-guest" id="pt_guest">👀 Continuar como invitado</button>
-     <div class="pt-foot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button id="pt_rec">${PT_IC.layers}Recursos</button><button id="pt_dojo">${PT_IC.target}Dojo</button></div>`}
-    </div><div class="pt-col r">${col('r')}</div></div>
+     <button class="pt-guest" id="pt_guest">👀 Continuar como invitado</button>`}
+    </div>
+    <button class="pt-big dojo" id="pt_rutaDojo"><span class="art"><img src="portadas/home_dojo.webp" alt=""></span><b>El Dojo</b><small>Tu mundo de aprendizaje, misiones y recompensas.</small><span class="go">Entrar al dojo ➜</span></button>
+    <div class="pt-foot pt-hfoot"><button id="pt_prog">${PT_IC.bars}Progreso</button><button data-soon="Retos">${PT_IC.target}Retos</button><button id="pt_aj">${PT_IC.gear}Ajustes</button></div>
+   </div>
    ${typeof nubeOn==='function'&&nubeOn()?`<div class="pt-st nube-st">${nubeTxt()}</div>`:''}
   </div></div>`;
   const g=id=>document.getElementById(id);
-  g('pt_ses').onclick=ptSesion;g('pt_adm').onclick=ptAdmin;if(g('pt_inf'))g('pt_inf').onclick=ptInfo;
+  g('pt_ses').onclick=ptSesion;g('pt_adm').onclick=ptAdmin;
   if(g('pt_go'))g('pt_go').onclick=()=>{PT_PEND=null;who()};
-  if(g('pt_prog'))g('pt_prog').onclick=()=>nubeOn()?ptGestion():ptSesion();
-  if(g('pt_rec'))g('pt_rec').onclick=()=>ptModulos('rec');if(g('pt_dojo'))g('pt_dojo').onclick=()=>{location.href='dojo/'};
+  g('pt_prog').onclick=()=>nubeOn()?ptGestion():ptSesion();
+  g('pt_rutaRec').onclick=ptAreas;
+  g('pt_rutaDojo').onclick=()=>{if(!me){PT_PEND='@dojo';return who()}location.href='dojo/'};
+  g('pt_aj').onclick=ptAjustes;
   if(g('pt_guest'))g('pt_guest').onclick=ptInvitado;
   if(g('pt_chg'))g('pt_chg').onclick=()=>{ptQuitaInvitado();USER=null;PT_PEND=null;try{localStorage.removeItem('pt_cur')}catch(e){}portada()};
   app.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>ptToast(b.dataset.soon+': muy pronto'));
+  if(me){try{speak(`¡Hola, ${me.name}! ¿Qué quieres hacer hoy?`)}catch(e){}}
+  if(typeof nubeOn==='function'&&nubeOn()&&Date.now()-NUBE_LAST>15000)nubeSync();
+}
+/* ruta «Recursos»: el menú de áreas y minijuegos de siempre */
+function ptAreas(){
+  VIEW='ptareas';const me=USER&&DB.users.includes(USER)?USER:null;
+  const col=k=>PT_AREAS.filter(a=>a.col===k).map(a=>ptCard(a)).join('');
+  app.innerHTML=`<div class="pt">${ptBg()}<div class="pt-in">
+   <div class="pt-head"><button class="pt-back" id="pt_back">⬅ Inicio</button><h1><img src="portadas/home_recursos.webp" alt="" style="width:auto;height:56px;background:none;box-shadow:none">Recursos</h1></div>
+   <div class="pt-grid"><div class="pt-col l">${col('l')}</div>
+    <div class="pt-mid"><div class="pt-logo"><span class="p">P</span><span class="t">T</span></div>
+     <p class="pt-sub" style="margin-top:14px">Elige un área para trabajar</p>
+     <div class="pt-foot"><button id="pt_rec">${PT_IC.layers}Minijuegos y recursos</button></div></div>
+    <div class="pt-col r">${col('r')}</div></div></div></div>`;
+  document.getElementById('pt_back').onclick=portada;
+  document.getElementById('pt_rec').onclick=()=>ptModulos('rec');
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const a=PT_AREAS.find(x=>x.id===b.dataset.a);
     if(a.soon)return ptToast(a.nm+': muy pronto');
     if(!me){PT_PEND=a.id;return who()}
     ptModulos(a.id)});
-  if(me){try{speak(`¡Hola, ${me.name}! ¿Qué quieres trabajar hoy?`)}catch(e){}}
-  if(typeof nubeOn==='function'&&nubeOn()&&Date.now()-NUBE_LAST>15000)nubeSync();
 }
+/* ajustes de lectura y voz */
+function ptAjustes(){document.querySelectorAll('.pt-modal').forEach(x=>x.remove());const d=document.createElement('div');d.className='pt-modal';
+  const pinta=()=>{d.innerHTML=`<div><h2>⚙️ Ajustes</h2>
+   <p><label style="display:flex;gap:10px;align-items:center;font-weight:800"><input type="checkbox" id="aj_up" ${S.upper?'checked':''} style="width:22px;height:22px"> Letras en MAYÚSCULAS</label></p>
+   <p><label style="display:flex;gap:10px;align-items:center;font-weight:800"><input type="checkbox" id="aj_au" ${S.audio?'checked':''} style="width:22px;height:22px"> Voz y sonidos</label></p>
+   <p style="font-weight:800">Tamaño del texto <button id="aj_m" class="pt-chg" aria-label="Más pequeño">A−</button> <button id="aj_p" class="pt-chg" aria-label="Más grande">A+</button></p>
+   <button class="pt-chg" id="aj_x">Cerrar</button></div>`;
+   d.querySelector('#aj_up').onchange=e=>{S.upper=e.target.checked;save();applySet()};
+   d.querySelector('#aj_au').onchange=e=>{S.audio=e.target.checked;save();applySet()};
+   d.querySelector('#aj_m').onclick=()=>{S.fs=Math.max(.8,Math.round((+S.fs-.1)*10)/10);save();applySet()};
+   d.querySelector('#aj_p').onclick=()=>{S.fs=Math.min(1.5,Math.round((+S.fs+.1)*10)/10);save();applySet()};
+   d.querySelector('#aj_x').onclick=()=>d.remove()};
+  pinta();d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}
 function ptModulos(id){
   VIEW='ptmod';PT_MOD=id||PT_MOD;const A=PT_MODS[PT_MOD];
   app.innerHTML=`<div class="pt">${ptBg()}<div class="pt-in">
    <div class="pt-head"><button class="pt-back" id="pt_back">⬅ Volver</button><h1><img src="${PTPIC[A.pic]}" alt="">${A.nm}</h1></div>
    <div class="pt-mods">${A.mods.map(m=>ptCard(m,1)).join('')}</div></div></div>`;
-  document.getElementById('pt_back').onclick=()=>A.parent?ptModulos(A.parent):portada();
+  document.getElementById('pt_back').onclick=()=>A.parent?ptModulos(A.parent):ptAreas();
   app.querySelectorAll('.ptc').forEach(b=>b.onclick=()=>{const m=A.mods.find(x=>x.id===b.dataset.a);
     if(m.soon)return ptToast(m.nm+': muy pronto');
     if(m.id==='lecto'){PT_FROM='ptmod';home();return}
@@ -3246,7 +3293,7 @@ let PT_FROM=null;
 area=function(){
   try{if(USER)localStorage.setItem('pt_cur',USER.id)}catch(e){}
   if(PT_LECTO.includes(VIEW))return ptModulos('len');
-  if(PT_PEND){const p=PT_PEND;PT_PEND=null;return ptModulos(p)}
+  if(PT_PEND==='@dojo'){PT_PEND=null;location.href='dojo/';return}if(PT_PEND){const p=PT_PEND;PT_PEND=null;return ptModulos(p)}
   return portada()};
 const _renderPT=render;render=function(){if(VIEW==='portada')return portada();if(VIEW==='ptmod')return ptModulos();if(VIEW==='area')return portada();return _renderPT()};
 const _whoPT=who;who=function(){const r=_whoPT.apply(this,arguments);
