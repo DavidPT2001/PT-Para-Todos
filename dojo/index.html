@@ -91,12 +91,53 @@ h3{font-family:'Baloo 2','Nunito',sans-serif;color:#4a2a10;margin:10px 0 8px;fon
 .log li span{flex:1;font-weight:700}
 .aj{display:grid;gap:10px}
 .aj .b{width:100%;font-size:1.05rem;padding:13px}
-/* aviso de girar el móvil */
-.gira{position:fixed;inset:0;z-index:30;background:#1b1209;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-weight:800;font-size:1.2rem}
-.gira .e{font-size:4rem;animation:gira 2s ease-in-out infinite}
-@keyframes gira{50%{transform:rotate(-90deg)}}
-.gira button{background:transparent;color:#ffd8a8;border:2px solid #ffd8a8;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
-@media (orientation:portrait) and (max-width:700px){body:not(.verIgual) .gira{display:flex}}
+/* salas en construcción: apagadas y con candado */
+.lock{pointer-events:none;border-radius:calc(26*var(--u));-webkit-backdrop-filter:grayscale(1) brightness(.58);backdrop-filter:grayscale(1) brightness(.58);display:grid;place-items:center}
+.lock.btn{border-radius:calc(36*var(--u))}
+.lock span{font-size:calc(52*var(--u));line-height:1;filter:drop-shadow(0 calc(3*var(--u)) calc(3*var(--u)) rgba(0,0,0,.6))}
+.lock.btn{place-items:start end}
+.lock.btn span{font-size:calc(36*var(--u));margin:calc(-12*var(--u)) calc(-6*var(--u)) 0 0}
+/* guía: lo que toca hacer ahora brilla */
+.hot.guia{box-shadow:0 0 0 calc(6*var(--u)) #ffd43b,0 0 calc(40*var(--u)) calc(6*var(--u)) rgba(255,212,59,.8);animation:guia 1.8s ease-in-out infinite}
+@keyframes guia{50%{box-shadow:0 0 0 calc(11*var(--u)) #ffe066,0 0 calc(70*var(--u)) calc(14*var(--u)) rgba(255,224,102,.9)}}
+.globo{display:flex;align-items:center;gap:calc(12*var(--u));background:#fff;border:calc(5*var(--u)) solid #1d2a44;border-radius:calc(30*var(--u));padding:0 calc(14*var(--u)) 0 calc(18*var(--u));
+  box-shadow:0 calc(6*var(--u)) 0 rgba(0,0,0,.25);font-weight:900;font-size:calc(25*var(--u));line-height:1.15;color:#1d2a44;cursor:pointer;text-align:left}
+.globo::after{content:'';position:absolute;left:50%;bottom:calc(-30*var(--u));border:calc(15*var(--u)) solid transparent;border-top:calc(16*var(--u)) solid #1d2a44;transform:translateX(-50%)}
+.globo .ic{font-size:calc(44*var(--u));flex:none}
+.globo .t{flex:1}
+.voz{flex:none;border:0;background:#e7f1ff;color:#1c4f8f;border-radius:50%;width:calc(56*var(--u));height:calc(56*var(--u));font-size:calc(28*var(--u));cursor:pointer;display:grid;place-items:center}
+.ven .voz{width:46px;height:46px;font-size:1.35rem}
+body.sinvoz .voz{display:none}
+body.calma .esc{filter:saturate(.5) brightness(.98)}
+body.calma *{animation:none!important}
+body.upper .txt,body.upper .ven,body.upper .globo,body.upper .lst,body.upper .toast{text-transform:uppercase}
+.m b{font-size:1.3rem}.m p{font-size:1.12rem}
+.sw{display:flex;align-items:center;gap:12px;width:100%;border:2px solid #ead7b8;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;font-size:1.08rem;cursor:pointer;text-align:left;color:#1d2a44}
+.sw span{flex:1}.sw i{font-style:normal;border-radius:999px;padding:3px 12px;background:#f1f3f5;font-weight:900}
+.sw[aria-pressed=true] i{background:#2f9e44;color:#fff}
+/* vista en lista: sencilla, grande y sin decorado (sale sola con el móvil en vertical) */
+.lst{display:none;position:fixed;inset:0;overflow:auto;background:#fff8ec;padding:16px 14px 30px;z-index:5}
+.lst .in{max-width:760px;margin:0 auto}
+@media (orientation:portrait) and (max-width:700px){.lst{display:block}.esc{display:none}}
+body.lista .lst{display:block}body.lista .esc{display:none}
+.lst .cab{display:flex;gap:12px;align-items:center;background:#1d2a44;color:#fff;border-radius:20px;padding:10px 14px}
+.lst .cab img{width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#b7dcf5;flex:none}
+.lst .cab div{flex:1;min-width:0}
+.lst .cab b{font-size:1.4rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst .bb{height:16px;background:#0d2347;border:2px solid #fcc419;border-radius:9px;overflow:hidden;margin-top:6px}
+.lst .bb i{display:block;height:100%;background:#fcc419}
+.lst .cnt2{display:flex;gap:12px;font-weight:900;margin-top:4px;flex-wrap:wrap}
+.lst .ayu{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #ffd43b;border-radius:18px;padding:10px 12px;margin-top:14px;font-weight:900;font-size:1.15rem}
+.lst .ayu .t{flex:1}
+.lst .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.lst .op{position:relative;border:3px solid #e6d2b0;background:#fff;border-radius:20px;padding:18px 10px;font:inherit;font-weight:900;font-size:1.3rem;color:#1d2a44;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.lst .op span{font-size:2.8rem;line-height:1}
+.lst .op.guia{border-color:#f59f00;box-shadow:0 0 0 5px #ffe066}
+.lst .op em{position:absolute;top:-10px;right:-6px;background:#e03131;color:#fff;font-style:normal;border-radius:999px;min-width:34px;height:34px;display:grid;place-items:center;border:3px solid #fff}
+.lst .pr{margin-top:16px;color:#7a6a5a;font-weight:800;text-align:center}
+.lst .gir{margin-top:6px;text-align:center;color:#7a6a5a;font-weight:700;display:none}
+@media (orientation:portrait) and (max-width:700px){.lst .gir{display:block}.lst .vesc{display:none}}
+.lst .vesc{display:block;margin:16px auto 0}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1d2a44;color:#fff;font-weight:800;padding:10px 18px;border-radius:14px;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:92vw;text-align:center}
 /* panel de la demo (solo fuera de la app) */
 .demo{position:fixed;left:50%;transform:translateX(-50%);top:4px;z-index:25;background:rgba(255,248,236,.96);border:2px solid #7a4a22;border-radius:14px;padding:8px 10px;font-weight:800;font-size:.85rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 16px)}
@@ -139,9 +180,18 @@ h3{font-family:'Baloo 2','Nunito',sans-serif;color:#4a2a10;margin:10px 0 8px;fon
   <button class="p hot btn" data-z="inicio" aria-label="Inicio" style="--x:932;--y:795;--w:180;--h:130"></button>
   <button class="p hot btn" data-z="progreso" aria-label="Progreso" style="--x:1124;--y:795;--w:182;--h:130"></button>
   <button class="p hot btn" data-z="vestuario" aria-label="Inventario" style="--x:1368;--y:825;--w:248;--h:90"></button>
+  <!-- salas que aún no existen -->
+  <div class="p lock" style="--x:58;--y:435;--w:300;--h:225"><span>🔒</span></div>
+  <div class="p lock" style="--x:372;--y:438;--w:275;--h:222"><span>🔒</span></div>
+  <div class="p lock" style="--x:1038;--y:438;--w:275;--h:222"><span>🔒</span></div>
+  <div class="p lock" style="--x:1340;--y:438;--w:287;--h:222"><span>🔒</span></div>
+  <div class="p lock btn" style="--x:744;--y:795;--w:178;--h:130"><span>🔒</span></div>
+  <div class="p lock btn" style="--x:1368;--y:825;--w:248;--h:90"><span>🔒</span></div>
+  <!-- bocadillo que dice qué hacer ahora -->
+  <div class="p globo" id="globo" role="button" tabindex="0" style="--x:620;--y:292;--w:430;--h:100"></div>
   <div class="p txt badge" id="badge" style="--x:238;--y:810;--w:46;--h:46"></div>
 </div>
-<div class="gira"><div class="e">📱</div><div>Gira el móvil para entrar en el dojo</div><button onclick="document.body.classList.add('verIgual')">Verlo así</button></div>
+<div class="lst" id="lst"></div>
 
 <script src="../ptmod.js"></script>
 <script src="recompensas.js"></script>
@@ -169,6 +219,16 @@ else{
   e=D.validar(e,'m4','d0',t-8e5).est;e.xp.d0=1240;
   let E=e;est=()=>E;guarda=x=>{E=x}}
 const invitado=!U||U.guest||U.id==='invitado';
+/* ajustes: mayúsculas y voz vienen de la app; modo tranquilo y lista son de este dispositivo */
+const SET=(()=>{try{return JSON.parse(localStorage.getItem('lecto_db')||'{}').set||{}}catch(e){return {}}})();
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const PREF={voz:()=>LS.get('pt_dojo_voz')!==null?LS.get('pt_dojo_voz')==='1':SET.audio!==false,calma:()=>LS.get('pt_dojo_calma')==='1',lista:()=>LS.get('pt_dojo_lista')==='1'};
+function aplicaPref(){document.body.classList.toggle('upper',!!SET.upper);document.body.classList.toggle('sinvoz',!PREF.voz());
+  document.body.classList.toggle('calma',PREF.calma());document.body.classList.toggle('lista',PREF.lista())}
+let vozES=null;const buscaVoz=()=>{try{const vs=speechSynthesis.getVoices();vozES=vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}catch(e){}};
+try{buscaVoz();speechSynthesis.onvoiceschanged=buscaVoz}catch(e){}
+function habla(t){if(!PREF.voz()||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[^\p{L}\p{N}\s.,¡!¿?:;«»'-]/gu,' '));
+  u.lang='es-ES';u.rate=.9;if(vozES)u.voice=vozES;speechSynthesis.speak(u)}catch(e){}}
 /* color de la cinta según el cinturón (la cinta pintada es naranja) */
 const FILTRO={blanco:'grayscale(1) brightness(2.3)',amarillo:'hue-rotate(38deg) saturate(1.6) brightness(1.45)',naranja:'none',
   verde:'hue-rotate(100deg) saturate(.85) brightness(.95)',azul:'hue-rotate(195deg) saturate(1.1)',marron:'sepia(.5) saturate(.55) brightness(.62)',
@@ -193,8 +253,28 @@ function pinta(){
   $('fichas').textContent=fmt(D.fichas(e));$('gemas').textContent=fmt(superadas(e));
   const pend=D.misiones(e,Date.now()).filter(m=>!m.agotada&&(m.estado==='pendiente'||m.estado==='proceso')).length;
   $('badge').textContent=pend||'✓';$('badge').classList.toggle('ok',!pend);
+  /* guía: si tiene misiones, brillan «Mis tareas»; si no, «Juegos» */
+  const obj=invitado?'inicio':pend?'tareas':'juegos';GUIA.obj=obj;
+  document.querySelectorAll('.hot.guia').forEach(b=>b.classList.remove('guia'));
+  const sel={tareas:'[aria-label="Mis tareas"]',juegos:'[data-z=juegos]',inicio:'[data-z=inicio]'}[obj];document.querySelector('.esc '+sel).classList.add('guia');
+  GUIA.txt=invitado?'Entra con tu explorador para ganar XP.':pend?`¡Tienes ${pend} ${pend===1?'misión':'misiones'}! Toca «Mis tareas».`:'¡Misiones al día! Toca «Juegos» para ganar XP.';
+  GUIA.ic=invitado?'👋':pend?'📜':'🎮';
+  $('globo').innerHTML=`<span class="ic">${GUIA.ic}</span><span class="t">${esc(GUIA.txt)}</span><button class="voz" aria-label="Escuchar">🔊</button>`;
+  $('globo').setAttribute('aria-label',GUIA.txt);
+  pintaLista(e,xp,n,ini,fin,pct,pend);
   if(document.querySelector('.velo[data-v="misiones"]'))verMisiones(true);
 }
+const GUIA={};
+function pintaLista(e,xp,n,ini,fin,pct,pend){
+  const op=(z,ic,t,extra='')=>`<button class="op ${({tareas:'misiones'}[GUIA.obj]||GUIA.obj)===z?'guia':''}" data-z="${z}">${extra}<span aria-hidden="true">${ic}</span>${t}</button>`;
+  $('lst').innerHTML=`<div class="in"><div class="cab"><img src="${$('avImg').src}" alt=""><div><b>${esc(invitado?'Invitado':U.name)}</b>
+     <span>Cinturón ${esc(n.cint.nm)} · ${fmt(xp)} / ${fmt(fin)} XP</span><div class="bb" role="progressbar" aria-valuenow="${Math.round(pct*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct*100}%"></i></div>
+     <div class="cnt2"><span>🪙 ${fmt(D.fichas(e))} fichas</span><span>💎 ${fmt(superadas(e))} ${superadas(e)===1?'misión superada':'misiones superadas'}</span></div></div></div>
+   <div class="ayu"><span aria-hidden="true" style="font-size:1.8rem">${GUIA.ic}</span><span class="t">${esc(GUIA.txt)}</span><button class="voz" data-voz="1" aria-label="Escuchar">🔊</button></div>
+   <div class="grid">${op('misiones','📜','Mis tareas',pend?`<em>${pend}</em>`:'')}${op('actividades','📚','Actividades')}${op('juegos','🎮','Juegos')}${op('progreso','📈','Mi progreso')}${op('inicio','🏠','Inicio')}${op('ajustes','⚙️','Ajustes')}</div>
+   <p class="pr">🔒 Muy pronto: tienda, vestuario, habitación, trofeos y retos.</p>
+   <p class="gir">📱 Gira el móvil para ver el dojo.</p>
+   ${PREF.lista()?'<button class="b go vesc" data-z="verDojo">🏯 Ver el dojo</button>':''}</div>`}
 /* ---------- ventanas ---------- */
 function ventana(id,tit,html){cierra();const v=document.createElement('div');v.className='velo';v.dataset.v=id;
   v.innerHTML=`<div class="ven" role="dialog" aria-modal="true" aria-label="${esc(tit)}"><header><h2>${tit}</h2><button aria-label="Cerrar">✕</button></header><div class="cu">${html}</div></div>`;
@@ -219,13 +299,14 @@ function htmlMisiones(){const e=est(),ms=D.misiones(e,Date.now()).filter(m=>!m.a
     const acc=st==='validada'?'':`${m.ir?`<button class="b go" data-ir="${esc(m.ir)}">Ir a la actividad ➜</button>`:''}${
       st==='completada'?'':m.tipo==='progreso'?`<button class="b sec" data-av="${m.id}">+1 paso</button>`:st==='pendiente'?`<button class="b sec" data-emp="${m.id}">Empezar</button>`:`<button class="b" data-fin="${m.id}">¡La he terminado!</button>`}`;
     return `<div class="m ${st}"><span class="ic">${st==='validada'?'✅':esc(m.ic)}</span><b>${esc(m.nm||'Misión')}</b><p>${esc(m.d||'')}</p>
-     <div class="ft"><span class="st ${st}">${ESTN[st]}</span><span class="pill">${st==='validada'?'+':''}${m.xp} XP</span>${m.f?`<span class="pill f">${m.f} 🪙</span>`:''}
+     <div class="ft"><button class="voz" data-voz="${esc((m.nm||'Misión')+'. '+(m.d||''))}" aria-label="Escuchar la misión">🔊</button><span class="st ${st}">${ESTN[st]}</span><span class="pill">${st==='validada'?'+':''}${m.xp} XP</span>${m.f?`<span class="pill f">${m.f} 🪙</span>`:''}
       ${m.tipo==='progreso'&&st!=='validada'?`<span class="pg"><i style="width:${m.p/m.meta*100}%"></i></span><small>${m.p}/${m.meta}</small>`:m.tipo==='recurrente'?`<small class="vacio" style="padding:0">${m.rep==='semana'?'Esta semana':'Hoy'}</small>`:''}</div>
      ${acc?`<div class="acc">${acc}</div>`:''}</div>`}).join('')+'</div>'}
 function verMisiones(refresca){const v=document.querySelector('.velo[data-v="misiones"]');
   if(refresca&&v){v.querySelector('.cu').innerHTML=htmlMisiones();return}
   const w=ventana('misiones','📜 Mis misiones',htmlMisiones());
   w.querySelector('.cu').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.voz)return habla(b.dataset.voz);
     if(b.dataset.ir!=null)return ir(b.dataset.ir);if(invitado)return;
     const e=est(),id=b.dataset.emp||b.dataset.av||b.dataset.fin,r=b.dataset.emp?D.empezar(e,id):b.dataset.av?D.avanzar(e,id,1):D.terminar(e,id);
     if(r.ok){guarda(r.est);const m=r.est.mis[id];if(b.dataset.fin||(b.dataset.av&&r.p>=(m||{}).meta))toast('✋ Se lo diremos a tu profe para que la valide')}
@@ -234,28 +315,38 @@ function verProgreso(){const e=est(),xp=D.xpTotal(e),n=D.nivel(xp);
   const falta=invitado?'Como invitado no se guardan los puntos.':`Te faltan <b>${fmt(n.falta)} XP</b> para ${n.dan?'el siguiente dan':n.raya<2?'la siguiente raya':'el cinturón '+D.CINT[n.ci+1].nm.toLowerCase()}.`;
   const ult=Object.values(e.log||{}).sort((a,b)=>b.t-a.t).slice(0,10);
   ventana('progreso','📈 Mi progreso',`<p style="font-weight:700;font-size:1.05rem">${falta}</p>
-   <div class="res"><span>⭐ ${fmt(xp)} XP</span><span>🪙 ${fmt(D.fichas(e))} fichas</span><span>💎 ${fmt(superadas(e))} misiones superadas</span><span>Hoy: ${fmt(D.xpHoy(e,Date.now()))} XP</span></div>
+   <div class="res"><span>⭐ ${fmt(xp)} XP</span><span>🪙 ${fmt(D.fichas(e))} fichas</span><span>💎 ${fmt(superadas(e))} ${superadas(e)===1?'misión superada':'misiones superadas'}</span><span>Hoy: ${fmt(D.xpHoy(e,Date.now()))} XP</span></div>
    <h3>Mi camino de cinturones</h3>
    <div class="camino">${D.CINT.map((x,i)=>`<div class="cnb ${i>n.ci?'no':''} ${i===n.ci?'yo':''}" style="--c:${x.c}">${x.nm}<i></i><small>${i<n.ci?'✔ conseguido':i===n.ci?'¡Aquí estás!':fmt(x.xp)+' XP'}</small></div>`).join('')}</div>
    <h3>Últimos premios</h3>
    <ul class="log">${ult.length?ult.map(r=>`<li><span>${r.a.startsWith('mision:')?'🎯 '+esc((e.mis[r.a.slice(7)]||{}).nm||'Misión'):esc((R[r.a]||{nm:r.a}).nm)}</span><b>+${r.xp} XP</b><small>${new Date(r.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</small></li>`).join(''):'<li class="vacio">Juega a las actividades para ganar XP.</li>'}</ul>`)}
 function verAjustes(){const w=ventana('ajustes','⚙️ Ajustes',`<div class="aj">
    <button class="b go" data-a="inicio">🏠 Volver al inicio</button>
+   <button class="sw" data-p="voz" aria-pressed="${PREF.voz()}"><span>🔊 Leer en voz alta</span><i>${PREF.voz()?'Sí':'No'}</i></button>
+   <button class="sw" data-p="calma" aria-pressed="${PREF.calma()}"><span>🌿 Modo tranquilo (menos colores y sin movimiento)</span><i>${PREF.calma()?'Sí':'No'}</i></button>
+   <button class="sw" data-p="lista" aria-pressed="${PREF.lista()}"><span>📋 Ver el dojo como lista sencilla</span><i>${PREF.lista()?'Sí':'No'}</i></button>
    <button class="b sec" data-a="pantalla">⛶ Pantalla completa</button></div>`);
   w.querySelector('.aj').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.p){const k=b.dataset.p,v=!PREF[k]();LS.set('pt_dojo_'+k,v?'1':'0');aplicaPref();pinta();verAjustes();return}
     if(b.dataset.a==='inicio')return ir('inicio');
     try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}cierra()})}
 /* ---------- a dónde lleva cada cosa ---------- */
 function ir(dest){
   const url=dest==='inicio'||dest==='lecto'?'../':dest==='recursos'?'../#recursos':dest==='minijuegos'?'../#minijuegos':'../'+dest;
   if(DEMO){toast('En la app abriría: '+({inicio:'la portada',lecto:'Lectoescritura',recursos:'las áreas de Recursos',minijuegos:'los minijuegos'}[dest]||dest));return}
-  location.href=url}
+  setTimeout(()=>location.href=url,PREF.voz()?650:0)}
 const ACC={perfil:verProgreso,progreso:verProgreso,misiones:()=>verMisiones(),ajustes:verAjustes,
   entreno:()=>ir('minijuegos'),juegos:()=>ir('minijuegos'),actividades:()=>ir('recursos'),inicio:()=>ir('inicio'),
   fichas:()=>toast(`🪙 Tienes ${fmt(D.fichas(est()))} fichas. Te las da tu profe en clase.`),
-  gemas:()=>toast(`💎 Has superado ${fmt(superadas(est()))} misiones.`),
+  gemas:()=>toast(`💎 Has superado ${fmt(superadas(est()))} ${superadas(est())===1?'misión':'misiones'}.`),
+  tareas:()=>verMisiones(),verDojo:()=>{LS.set('pt_dojo_lista','0');aplicaPref();pinta()},
   yo:()=>{const p=$('pj');p.classList.remove('salta');void p.offsetWidth;p.classList.add('salta')}};
-$('esc').addEventListener('click',ev=>{const b=ev.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;(ACC[z]||(()=>pronto(z)))()});
+const toca=ev=>{const v=ev.target.closest('.voz');if(v){ev.stopPropagation();return habla(v.dataset.voz?($('globo').getAttribute('aria-label')):$('globo').getAttribute('aria-label'))}
+  if(ev.target.closest('#globo'))return (ACC[GUIA.obj]||ACC.inicio)();
+  const b=ev.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
+  if(!['yo'].includes(z))habla(b.getAttribute('aria-label')||b.textContent);(ACC[z]||(()=>pronto(z)))()};
+$('esc').addEventListener('click',toca);$('lst').addEventListener('click',toca);
+$('globo').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();(ACC[GUIA.obj]||ACC.inicio)()}});
 /* ---------- demo: probar skins y cinturones ---------- */
 if(DEMO){const PJS=['astronico','buhugo','camalia','conejandra','dragrian','erizabel','lincesio','loberto','magaluz','mapacholo'];
   const d=document.createElement('div');d.className='demo';
@@ -265,7 +356,7 @@ if(DEMO){const PJS=['astronico','buhugo','camalia','conejandra','dragrian','eriz
   $('dX').oninput=ev=>{const e=est();e.xp={d0:+ev.target.value};guarda(e);pinta()}}
 const reajusta=()=>{ajusta($('nm'),36);ajusta($('cn'),25)};addEventListener('resize',reajusta);try{document.fonts.ready.then(reajusta)}catch(e){}
 if(!DEMO){PT.alSincronizar(pinta);try{PT.sync()}catch(e){}}
-pinta();
+aplicaPref();pinta();
 }
 </script>
 </body>
